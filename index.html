@@ -111,7 +111,45 @@ details[open] summary{margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--won);color:#3b0a1a;font-weight:700;
   padding:10px 16px;border-radius:12px;z-index:30;max-width:calc(100% - 32px);text-align:center}
 .big{font-size:42px;font-weight:900;letter-spacing:-.02em}
-@media (prefers-reduced-motion:reduce){.cell.last{animation:none}}
+/* Weihnachtsbaum */
+body.xmas{transition:background .6s}
+body.xmas[data-scene="0"]{background:radial-gradient(120% 80% at 50% 0%,#1c3a63 0%,#0b1630 55%,#070d1f 100%) fixed}
+body.xmas[data-scene="1"]{background:radial-gradient(120% 80% at 50% 10%,#5a1d22 0%,#2f0f14 60%,#1a080b 100%) fixed}
+body.xmas[data-scene="2"]{background:linear-gradient(170deg,#0c2b2f 0%,#123d3a 30%,#1d2b4f 65%,#0b1222 100%) fixed}
+body.xmas[data-scene="3"]{background:radial-gradient(120% 90% at 50% 100%,#6b4318 0%,#2c1d14 55%,#130d0b 100%) fixed}
+body.xmas::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 80px,#fff,transparent),radial-gradient(2.5px 2.5px at 150px 20px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 140px,#fff,transparent),radial-gradient(2px 2px at 180px 120px,#fff,transparent);
+  background-size:200px 160px;animation:snow 14s linear infinite}
+@keyframes snow{from{background-position:0 0}to{background-position:40px 160px}}
+body.xmas .app{position:relative;z-index:1}
+.scene-name{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tree-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;align-self:center}
+.tree-wrap.mini{max-width:200px}
+.tree-top{color:#ffd45c;font-size:34px;line-height:1;text-shadow:0 0 14px #ffd45c99;margin-bottom:-4px}
+.tree-wrap.mini .tree-top{font-size:18px}
+.tree{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr);gap:2px;width:100%;aspect-ratio:12/12;touch-action:manipulation}
+.tree-wrap.mini .tree{gap:1px}
+.tree .void{background:none}
+.tree .cell{background:#1f6b3f;border-radius:5px;display:flex;align-items:center;justify-content:center;container-type:inline-size;overflow:visible}
+.tree .cell:nth-child(odd){background:#1b603a}
+.tree-wrap.mini .tree .cell{border-radius:2px}
+.tree .cell.ball::after{content:"";width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 12%,var(--bc) 40%,color-mix(in srgb,var(--bc) 60%,#000) 100%);box-shadow:0 1px 2px #0006}
+.tree .cell.ball.preview::after{opacity:.5}
+.tree .cell.heart::after{content:"♥";color:#ff3b5c;font-size:72cqw;line-height:1;text-shadow:0 1px 2px #0007;background:none;width:auto;height:auto;box-shadow:none}
+.tree .cell.star{background:#2a7a4a}
+.tree .cell.star::after{content:"★";color:#ffd45c;font-size:86cqw;line-height:1;text-shadow:0 0 6px #ffd45c,0 0 14px #ffb300;background:none;width:auto;height:auto;box-shadow:none;animation:twinkle 1.6s ease-in-out infinite}
+.tree .cell.ball.star::after{content:"★"}
+.tree .cell.ball.heart::after{content:"♥"}
+@keyframes twinkle{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.15);filter:brightness(1.4)}}
+.tree.target .cell:not(.heart):not(.star):hover{background:#2b8a52}
+.tree.locked{opacity:.8}
+.trunk{width:16%;height:22px;background:#5b3a22;border-radius:0 0 4px 4px}
+.tree-wrap.mini .trunk{height:10px}
+.theme-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme-pick button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:12px;padding:10px;font:600 14px/1.2 var(--font);cursor:pointer}
+.theme-pick button[aria-pressed="true"]{border-color:var(--hull);background:var(--water)}
+.counter{font:700 15px/1 var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.cell.last{animation:none}body.xmas::after,.tree .cell.star::after{animation:none}}
 </style>
 <!--CUT-->
 </head>
@@ -134,6 +172,17 @@ const N = 10;
 const FLEET = [5, 4, 3, 3, 2];
 const SHIP_NAMES = {5: "Traumschiff", 4: "Segelboot", 3: "Ruderboot", 2: "Tretboot"};
 const COLS = "ABCDEFGHIJ";
+/* Weihnachtsbaum: 12 breit, 12 hoch, Reihen werden nach unten breiter (84 Felder) */
+const TW = 12, BALLS = 24;
+const TREE = new Set();
+for (let y = 0; y < TW; y++) { const w = 2 * Math.floor(y / 2) + 2, x0 = (TW - w) / 2; for (let x = x0; x < x0 + w; x++) TREE.add(x + "," + y); }
+const BALL_COLORS = ["#e2263c", "#f2b630", "#c9d3dc", "#3f7fe0", "#b04ad6", "#ff7a2f"];
+const ballColor = (x, y) => BALL_COLORS[(x * 7 + y * 13) % BALL_COLORS.length];
+const SCENES = ["Winternacht", "Warme Stube", "Polarlicht", "Kerzenschein"];
+const isTree = () => S.theme === "tree";
+const validCell = (x, y) => isTree() ? TREE.has(x + "," + y) : inside(x, y);
+function randomBalls() { const all = [...TREE]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all.slice(0, BALLS); }
+function ballsToShips(list) { return list.map(k => { const [x, y] = k.split(",").map(Number); return { l: 1, h: true, x, y }; }); }
 const $app = document.getElementById("app");
 const key = (x, y) => x + "," + y;
 const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
@@ -217,6 +266,7 @@ function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
 /* ---------- Zustand ---------- */
 const S = {
   view: "menu", mode: null, // "ai" | "net"
+  theme: null, scene: 0, balls: [],
   ships: [], sel: 0, horiz: true,
   fleet: null, incoming: new Map(), enemy: new Map(), enemySunk: [],
   myTurn: false, busy: false, round: 0, ready: false, peerReady: false,
@@ -227,7 +277,7 @@ const S = {
 /* ---------- Rendering ---------- */
 function header() {
   const h = el("header");
-  const b = el("div", "brand", "Send Hearts"); b.append(el("small", null, "Herzen übers Wasser schicken"));
+  const b = el("div", "brand", "Send Hearts"); b.append(el("small", null, isTree() ? "Herzen in den Baum schicken" : "Herzen übers Wasser schicken"));
   const r = el("div", "row");
   const m = el("button", "icon-btn", muted ? "🔇" : "🔊"); m.type = "button"; m.title = muted ? "Ton an" : "Ton aus";
   m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };
@@ -249,6 +299,20 @@ function boardEl(opts) {
   }
   wrap.append(el("div"), cols, rows, b); return wrap;
 }
+function treeEl(opts) {
+  const wrap = el("div", "tree-wrap" + (opts.mini ? " mini" : ""));
+  wrap.append(el("div", "tree-top", "★"));
+  const b = el("div", "tree" + (opts.cls ? " " + opts.cls : ""));
+  for (let y = 0; y < TW; y++) for (let x = 0; x < TW; x++) {
+    if (!TREE.has(x + "," + y)) { b.append(el("div", "void")); continue; }
+    const c = el("button", "cell"); c.type = "button"; c.setAttribute("aria-label", "Zweig " + (x + 1) + "-" + (y + 1));
+    const extra = opts.cell(x, y); if (extra) c.className += " " + extra;
+    if (extra && extra.includes("ball")) c.style.setProperty("--bc", ballColor(x, y));
+    if (opts.onTap) c.onclick = () => opts.onTap(x, y); else c.tabIndex = -1;
+    b.append(c);
+  }
+  wrap.append(b, el("div", "trunk")); return wrap;
+}
 function fleetChips(sunkLens, label) {
   const f = el("div", "fleet"); const left = [...sunkLens];
   for (const l of FLEET) {
@@ -261,17 +325,28 @@ function fleetChips(sunkLens, label) {
 }
 
 function render() {
+  document.body.classList.toggle("xmas", isTree());
+  document.body.dataset.scene = String(S.scene % SCENES.length);
   $app.replaceChildren(header());
   ({ menu: viewMenu, pair: viewPair, place: viewPlace, battle: viewBattle }[S.view])();
 }
 
 function viewMenu() {
   const s = el("div", "stack");
-  s.append(el("h1", null, "Versteck deine Boote. Gewinn ihre Herzen."));
+  s.append(el("h1", null, isTree() ? "Schmück deinen Baum. Lass ihre Sterne leuchten." : "Versteck deine Boote. Gewinn ihre Herzen."));
   s.append(el("p", "muted", "Zwei Handys im selben WLAN, kein Internet nötig. Ihr verbindet euch, indem ihr gegenseitig einen QR-Code scannt."));
-  const demo = randomFleet();
-  const preview = boardEl({ cell: (x, y) => demo.some(sh => shipCells(sh).some(([a, b]) => a === x && b === y)) ? "ship" : "", cls: "locked" });
-  preview.style.maxWidth = "260px"; preview.style.alignSelf = "center";
+  const pick = el("div", "theme-pick");
+  [["boats", "⛵ Boote"], ["tree", "🎄 Weihnachtsbaum"]].forEach(([v, t]) => {
+    const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(S.theme === v));
+    b.onclick = () => { S.theme = v; store.set("theme", v); render(); }; pick.append(b);
+  });
+  let preview;
+  if (isTree()) { const demo = new Set(randomBalls()); preview = treeEl({ mini: true, cls: "locked", cell: (x, y) => demo.has(key(x, y)) ? "ball" : "" }); }
+  else {
+    const demo = randomFleet();
+    preview = boardEl({ cell: (x, y) => demo.some(sh => shipCells(sh).some(([a, b]) => a === x && b === y)) ? "ship" : "", cls: "locked" });
+    preview.style.maxWidth = "260px"; preview.style.alignSelf = "center";
+  }
   const b1 = el("button", "btn primary"); b1.type = "button"; b1.append("Spiel erstellen", el("span", null, "Du zeigst einen QR-Code, dein Mitspieler scannt ihn"));
   b1.onclick = () => startHost();
   const b2 = el("button", "btn"); b2.type = "button"; b2.append("Spiel beitreten", el("span", null, "Scanne den QR-Code auf dem anderen Handy"));
@@ -280,19 +355,55 @@ function viewMenu() {
   b3.onclick = () => { S.mode = "ai"; newRound(); };
   const rules = el("details", "panel"); rules.append(el("summary", null, "Spielregeln"));
   const ul = el("ul", "rules");
-  ["Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
+  (isTree() ? ["Jeder hängt heimlich 24 Kugeln in seinen Weihnachtsbaum.",
+   "Ihr schickt euch abwechselnd ein Herz in den Baum des anderen.",
+   "Hängt dort keine Kugel, bleibt ein rotes Herz im Zweig. Triffst du eine Kugel, strahlt ein goldener Stern auf und du darfst gleich noch ein Herz schicken.",
+   "Wer zuerst alle 24 Kugeln gefunden hat und den ganzen Baum leuchten lässt, gewinnt.",
+   "Jede Runde gibt es einen neuen Hintergrund."] : ["Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
    "Boote liegen waagerecht oder senkrecht und brauchen etwas Platz: Sie dürfen sich nicht berühren, auch nicht über Eck.",
    "Ihr schickt euch abwechselnd ein Herz aufs Wasser. Kommt es bei einem Boot an, darfst du gleich noch eins schicken.",
    "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert.",
-   "Wer zuerst alle Boote des anderen verliebt gemacht hat, gewinnt."].forEach(t => ul.append(el("li", null, t)));
+   "Wer zuerst alle Boote des anderen verliebt gemacht hat, gewinnt."]).forEach(t => ul.append(el("li", null, t)));
   rules.append(ul);
-  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau kannst du nur mit dem Computer spielen. Zu zweit klappt es in der installierten Web-App.")); s.append(preview, n, b3, rules); }
-  else s.append(preview, b1, b2, b3, rules);
+  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau kannst du nur mit dem Computer spielen. Zu zweit klappt es in der installierten Web-App.")); s.append(pick, preview, n, b3, rules); }
+  else s.append(pick, preview, b1, b2, b3, rules);
   $app.append(s);
 }
 
 /* ---------- Platzieren ---------- */
+function viewTreePlace() {
+  const s = el("div", "stack");
+  s.append(el("h2", null, "Baum schmücken"));
+  const set = new Set(S.balls), n = set.size, locked = S.ready;
+  s.append(el("p", "muted", n < BALLS ? "Tippe auf die Zweige, um Kugeln aufzuhängen. Nochmal tippen nimmt sie wieder ab." : "Alle Kugeln hängen. Wenn dir dein Baum gefällt, tippe auf „Bereit“."));
+  const info = el("div", "row"); info.style.justifyContent = "space-between"; info.style.alignItems = "center";
+  info.append(el("span", "counter", `${n} / ${BALLS} Kugeln`), el("span", "scene-name", SCENES[S.scene % SCENES.length]));
+  s.append(info);
+  s.append(treeEl({ cls: locked ? "locked" : "", cell: (x, y) => set.has(key(x, y)) ? "ball" : "",
+    onTap: locked ? null : (x, y) => {
+      const k = key(x, y);
+      if (set.has(k)) S.balls = S.balls.filter(b => b !== k);
+      else if (n >= BALLS) { toast("Alle 24 Kugeln hängen schon. Nimm erst eine ab."); return; }
+      else S.balls = [...S.balls, k];
+      render();
+    } }));
+  const r = el("div", "row");
+  const rnd = el("button", "btn small", "Zufällig"); rnd.type = "button"; rnd.onclick = () => { S.balls = randomBalls(); render(); };
+  const clr = el("button", "btn small", "Abnehmen"); clr.type = "button"; clr.onclick = () => { S.balls = []; render(); };
+  const bg = el("button", "btn small", "Hintergrund wechseln"); bg.type = "button"; bg.onclick = () => { S.scene++; if (S.mode === "net") send({ t: "scene", v: S.scene }); render(); };
+  rnd.disabled = clr.disabled = locked;
+  r.append(rnd, clr, bg); s.append(r);
+  const go = el("button", "btn primary"); go.type = "button";
+  if (S.ready) { go.append("Warte auf Mitspieler …", el("span", null, "Dein Gegenüber schmückt noch seinen Baum")); go.disabled = true; }
+  else go.append("Bereit", el("span", null, S.mode === "net" ? (S.peerReady ? "Dein Gegenüber ist schon bereit" : "Dein Gegenüber schmückt noch") : "Los geht's mit dem Computer"));
+  go.disabled = go.disabled || n < BALLS;
+  go.onclick = () => imReady();
+  s.append(go);
+  if (S.netLost) s.prepend(lostBanner());
+  $app.append(s);
+}
 function viewPlace() {
+  if (isTree()) return viewTreePlace();
   const s = el("div", "stack");
   s.append(el("h2", null, "Boote verstecken"));
   const placedCount = S.ships.filter(Boolean).length;
@@ -349,7 +460,9 @@ function viewPlace() {
   $app.append(s);
 }
 function imReady() {
-  S.fleet = armFleet(S.ships); S.ready = true; store.set("lastFleet", S.ships);
+  if (isTree()) { S.fleet = armFleet(ballsToShips(S.balls)); store.set("lastTree", S.balls); }
+  else { S.fleet = armFleet(S.ships); store.set("lastFleet", S.ships); }
+  S.ready = true;
   if (S.mode === "ai") { AI.start(); startBattle(); return; }
   send({ t: "ready" });
   if (S.peerReady) startBattle(); else render();
@@ -365,7 +478,50 @@ function startBattle() {
   render();
   if (!S.myTurn && S.mode === "ai") setTimeout(AI.turn, 900);
 }
+function overBox(s, winT, winP, loseT, loseP) {
+  const box = el("div", "panel stack");
+  box.append(el("div", "big", S.over === "win" ? winT : loseT));
+  box.append(el("p", "muted", S.over === "win" ? winP : loseP));
+  const r = el("div", "row");
+  const again = el("button", "btn primary small"); again.type = "button";
+  again.textContent = S.wantAgain ? "Warte auf Mitspieler …" : "Noch eine Runde";
+  again.disabled = S.wantAgain || (S.mode === "net" && S.netLost);
+  again.onclick = () => askAgain();
+  if (S.mode === "net" && S.peerAgain && !S.wantAgain) again.textContent = "Ja, noch eine Runde";
+  const menu = el("button", "btn small", "Hauptmenü"); menu.type = "button"; menu.onclick = () => quitToMenu();
+  r.append(again, menu); box.append(r); s.append(box);
+}
+function viewTreeBattle() {
+  const s = el("div", "battle");
+  if (S.netLost) s.append(lostBanner());
+  const found = [...S.enemy.values()].filter(v => v === "star").length;
+  const lost = [...S.incoming.values()].filter(v => v === "star").length;
+  if (S.over) overBox(s, "Alles strahlt!", "Du hast alle 24 Kugeln gefunden. Der ganze Baum leuchtet für dich.", "Dein Baum leuchtet.", "Dein Gegenüber hat alle deine Kugeln gefunden. Noch eine Runde?");
+  else {
+    const st = el("div", "status");
+    st.append(el("span", "dot " + (S.myTurn ? "go" : "wait")), document.createTextNode(S.myTurn ? "Du bist dran. Schick ein Herz in den Baum." : (S.mode === "ai" ? "Der Computer schickt ein Herz …" : "Dein Gegenüber schickt ein Herz …")));
+    s.append(st);
+  }
+  const head = el("div", "row"); head.style.justifyContent = "space-between"; head.style.alignItems = "center";
+  head.append(el("div", "label", "Baum deines Gegenübers"), el("span", "counter", `★ ${found} / ${BALLS}`));
+  s.append(head);
+  s.append(treeEl({ cls: "target" + (!S.myTurn || S.over ? " locked" : ""),
+    cell: (x, y) => { const v = S.enemy.get(key(x, y)) || ""; return v + (S.last === key(x, y) ? " last" : ""); },
+    onTap: (x, y) => fireAt(x, y) }));
+  const mine = el("div", "mine");
+  const set = new Set(S.balls);
+  mine.append(treeEl({ mini: true, cell: (x, y) => {
+    const k = key(x, y), v = S.incoming.get(k); let c = set.has(k) ? "ball" : "";
+    if (v) c += " " + v; if (S.lastMine === k) c += " last"; return c;
+  } }));
+  const info = el("div", "fleet-info");
+  info.append(el("div", "label", "Dein Baum"), el("span", "counter", `${BALLS - lost} Kugeln noch versteckt`));
+  info.append(el("p", "muted", `Herzen geschickt: ${S.enemy.size}`), el("span", "scene-name", SCENES[S.scene % SCENES.length]));
+  mine.append(info); s.append(mine);
+  $app.append(s);
+}
 function viewBattle() {
+  if (isTree()) return viewTreeBattle();
   const s = el("div", "battle");
   if (S.netLost) s.append(lostBanner());
   const st = el("div", "status");
@@ -407,6 +563,7 @@ function viewBattle() {
   $app.append(s);
 }
 function fireAt(x, y) {
+  if (!validCell(x, y)) return;
   if (!S.myTurn || S.busy || S.over || S.enemy.has(key(x, y))) return;
   S.busy = true;
   if (S.mode === "ai") applyMyResult(resolveShot(AI.fleet, x, y));
@@ -414,6 +571,13 @@ function fireAt(x, y) {
 }
 function applyMyResult(r) {
   S.busy = false; S.last = key(r.x, r.y);
+  if (isTree()) {
+    if (r.r === "miss") { S.enemy.set(key(r.x, r.y), "heart"); S.myTurn = false; tone("miss"); }
+    else { S.enemy.set(key(r.x, r.y), "star"); tone(r.over ? "sunk" : "hit"); buzz(40); if (r.over) { S.over = "win"; S.round++; } }
+    render();
+    if (!S.myTurn && !S.over && S.mode === "ai") setTimeout(AI.turn, 800);
+    return;
+  }
   if (r.r === "miss") { S.enemy.set(key(r.x, r.y), "miss"); S.myTurn = false; tone("miss"); }
   else if (r.r === "hit") { S.enemy.set(key(r.x, r.y), "hit"); tone("hit"); buzz(40); }
   else {
@@ -429,6 +593,11 @@ function applyMyResult(r) {
 function takeShot(x, y) {
   const r = resolveShot(S.fleet, x, y);
   S.lastMine = key(x, y);
+  if (isTree()) {
+    if (r.r === "miss") { S.incoming.set(key(x, y), "heart"); S.myTurn = true; }
+    else { S.incoming.set(key(x, y), "star"); buzz(80); tone("hit"); if (r.over) { S.over = "lose"; S.round++; } }
+    render(); return r;
+  }
   if (r.r === "miss") { S.incoming.set(key(x, y), "miss"); S.myTurn = true; }
   else if (r.r === "hit") { S.incoming.set(key(x, y), "hit"); buzz(80); tone("hit"); }
   else { r.ship.forEach(([a, b]) => S.incoming.set(key(a, b), "sunk")); S.mySunk.push(r.l); buzz([100, 50, 200]); tone("sunk");
@@ -443,6 +612,9 @@ function askAgain() {
 }
 function newRound() {
   S.view = "place"; S.ready = false; S.peerReady = false; S.wantAgain = S.peerAgain = false; S.over = null;
+  if (S.mode === "ai" || S.isHost) { S.scene = S.round; if (S.mode === "net") send({ t: "scene", v: S.scene }); }
+  const lastT = store.get("lastTree", null);
+  S.balls = Array.isArray(lastT) && lastT.length === BALLS && lastT.every(k => TREE.has(k)) ? lastT : [];
   const last = store.get("lastFleet", null);
   S.ships = Array.isArray(last) && last.length === FLEET.length ? last : []; S.sel = S.ships.length ? null : 0;
   render();
@@ -451,8 +623,9 @@ function newRound() {
 /* ---------- Computer-Mitspieler ---------- */
 const AI = {
   fleet: null, shots: new Set(), hunt: [], blocked: new Set(),
-  start() { this.fleet = armFleet(randomFleet()); this.shots = new Set(); this.hunt = []; this.blocked = new Set(); },
+  start() { this.fleet = armFleet(isTree() ? ballsToShips(randomBalls()) : randomFleet()); this.shots = new Set(); this.hunt = []; this.blocked = new Set(); },
   pick() {
+    if (isTree()) { const o = [...TREE].filter(k => !this.shots.has(k)); return o[Math.floor(Math.random() * o.length)].split(",").map(Number); }
     const free = (x, y) => inside(x, y) && !this.shots.has(key(x, y)) && !this.blocked.has(key(x, y));
     if (this.hunt.length) {
       const hs = this.hunt; let cands = [];
@@ -527,7 +700,7 @@ function gathered(p) {
 }
 function wireDC(ch) {
   dc = ch;
-  dc.onopen = () => { S.netLost = false; S.round = 0; buzz(60); toast("Verbunden!"); newRound(); };
+  dc.onopen = () => { S.netLost = false; S.round = 0; buzz(60); toast("Verbunden!"); if (S.isHost) send({ t: "theme", v: S.theme }); newRound(); };
   dc.onclose = () => netDown();
   dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } onMsg(m); };
 }
@@ -542,10 +715,12 @@ function lostBanner() {
   const x = el("button", "btn small", "Neu verbinden"); x.type = "button"; x.style.flex = "0 0 auto"; x.onclick = () => quitToMenu(); b.append(x); return b;
 }
 function onMsg(m) {
-  if (m.t === "ready") { S.peerReady = true; if (S.ready && S.view === "place") startBattle(); else if (S.view === "place") render(); }
+  if (m.t === "theme") { const v = m.v === "tree" ? "tree" : "boats"; if (v !== S.theme) { S.theme = v; if (S.view === "place" && !S.ready) newRound(); else render(); } }
+  else if (m.t === "scene") { S.scene = Math.max(0, m.v | 0); render(); }
+  else if (m.t === "ready") { S.peerReady = true; if (S.ready && S.view === "place") startBattle(); else if (S.view === "place") render(); }
   else if (m.t === "shot") {
     if (S.view !== "battle" || S.myTurn || S.over) return;
-    const x = m.x | 0, y = m.y | 0; if (!inside(x, y) || S.incoming.has(key(x, y))) return;
+    const x = m.x | 0, y = m.y | 0; if (!validCell(x, y) || S.incoming.has(key(x, y))) return;
     const r = takeShot(x, y); send({ t: "res", ...r });
   }
   else if (m.t === "res") { if (S.busy) applyMyResult(m); }
@@ -696,6 +871,7 @@ function quitToMenu() {
 }
 window.addEventListener("pagehide", () => send({ t: "bye" }));
 
+S.theme = store.get("theme", "boats") === "tree" ? "tree" : "boats";
 const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
 if (joinCode) startGuest(safeDecode(joinCode)); else render();
 
