@@ -543,7 +543,7 @@ function viewMenu() {
   b2.onclick = () => startGuest();
   const b3 = el("button", "btn"); b3.type = "button"; b3.append("Mit dem Computer spielen", el("span", null, "Zum Üben, allein auf diesem Handy"));
   b3.onclick = () => { hostInit(); addAI(); hostStartRound(); };
-  const b4 = el("button", "btn challenge"); b4.type = "button"; b4.append("🏆 Challenge accepted", el("span", null, "Friedrichstadt: Wer findet alle Boote mit den wenigsten Herzen?"));
+  const b4 = el("button", "btn challenge"); b4.type = "button"; b4.append("🏆 Challenge accepted", el("span", null, "Friedrichstadt: Wer findet alle Boote mit den wenigsten Versuchen?"));
   b4.onclick = () => chEnter();
   const rules = el("details", "panel"); rules.append(el("summary", null, "Spielregeln"));
   const ul = el("ul", "rules");
@@ -1278,7 +1278,7 @@ function closeScanner() {
 document.getElementById("scanCancel").onclick = () => closeScanner();
 
 /* ---------- Challenge accepted ----------
-   Allein gegen eine feste Computer-Flotte in Friedrichstadt. Gezählt werden die Herzen, bis alle 21 Boote gefunden sind.
+   Allein gegen eine feste Computer-Flotte in Friedrichstadt. Gezählt werden die Versuche (geschickte Herzen), bis alle 21 Boote gefunden sind.
    Die Flotte liegt nur auf dem Server (Supabase, siehe challenge/ANLEITUNG.md), die App fragt pro Herz nach.
    Ohne Server-Einstellungen (challenge-config.js) gibt es nur den Probelauf mit einer zufälligen Flotte. */
 const CH = window.HS_CHALLENGE || {};
@@ -1287,8 +1287,8 @@ const C = { on: false, mode: null, info: null, top: null, loadErr: "", entry: nu
   shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "", sending: false };
 const CH_MSG = {
   consent: "Bitte stimm den Teilnahmebedingungen und dem Datenschutzhinweis zu.",
-  closed: "Die Challenge ist gerade nicht offen. Es werden keine Herzen mehr gezählt.",
-  done: "Mit dieser E-Mail-Adresse wurde in dieser Runde schon gespielt. Jede Person hat einen Versuch.",
+  closed: "Die Challenge ist gerade nicht offen. Es werden keine Versuche mehr gezählt.",
+  done: "Mit dieser E-Mail-Adresse wurde in dieser Runde schon gespielt. Jede Person kann einmal mitmachen.",
   started: "Mit dieser E-Mail-Adresse läuft schon ein Spiel. Spiel auf dem Handy weiter, auf dem du angefangen hast.",
   name: "Bitte gib einen Namen mit 1 bis 30 Zeichen an.",
   email: "Bitte prüf deine E-Mail-Adresse.",
@@ -1377,7 +1377,7 @@ async function chShot(x, y) {
       C.busy = false;
       if (e.code === "again") return chResume();      // Antwort ging verloren, Stand vom Server holen
       if (e.code === "closed") C.closed = true;
-      toast(e.net ? "Keine Verbindung. Dieses Herz wurde nicht gezählt, versuch es nochmal." : chMsg(e));
+      toast(e.net ? "Keine Verbindung. Dieser Versuch wurde nicht gezählt, probier es nochmal." : chMsg(e));
       render(); return;
     }
     C.busy = false; C.shots = res.shots; C.rank = res.rank;
@@ -1391,13 +1391,13 @@ function chTop(list, me) {
   box.append(el("div", "label", "Bestenliste"));
   if (!list || !list.length) { box.append(el("p", "muted", "Noch hat niemand alle Boote gefunden. Du kannst die oder der Erste sein.")); return box; }
   const ol = el("ol");
-  list.forEach(r => { const li = el("li"); li.append(el("span", null, r.name), el("b", null, `${r.shots} ♥`)); ol.append(li); });
+  list.forEach(r => { const li = el("li"); li.append(el("span", null, r.name), el("b", null, `${r.shots} ${r.shots === 1 ? "Versuch" : "Versuche"}`)); ol.append(li); });
   box.append(ol); return box;
 }
 function viewChallenge() {
   const s = el("div", "stack");
   s.append(el("h1", null, "🏆 Challenge accepted"));
-  s.append(el("p", null, "Der Computer hat 21 Boote in den Grachten, auf der Treene und im alten Hafen von Friedrichstadt versteckt. Er herzelt nicht zurück. Finde alle Boote mit so wenigen Herzen wie möglich."
+  s.append(el("p", null, "Der Computer hat 21 Boote in den Grachten, auf der Treene und im alten Hafen von Friedrichstadt versteckt. Finde alle Boote mit so wenig Versuchen wie möglich."
     + (CH.prize ? ` Wer die wenigsten braucht, gewinnt: ${CH.prize}.` : " Wer die wenigsten braucht, gewinnt.")));
   const live = chLive();
   if (!live) {
@@ -1420,8 +1420,8 @@ function viewChallenge() {
       const em = el("input", "name-in"); em.name = "email"; em.type = "email"; em.maxLength = 254; em.placeholder = "E-Mail-Adresse"; em.autocomplete = "email"; em.setAttribute("aria-label", "E-Mail-Adresse");
       const chk = (txt, href, linkTxt, rest) => { const l = el("label", "check"); const c = el("input"); c.type = "checkbox"; const a = el("a", null, linkTxt); a.href = href; a.target = "_blank"; a.rel = "noopener"; const sp = el("span"); sp.append(txt, a, rest); l.append(c, sp); return [l, c]; };
       const [l1, c1] = chk(`Ich bin mindestens ${CH.minAge || 16} Jahre alt und akzeptiere die `, "../challenge/bedingungen.html#bedingungen", "Teilnahmebedingungen", ".");
-      const [l2, c2] = chk("Ich habe den ", "../challenge/bedingungen.html#datenschutz", "Datenschutzhinweis", " gelesen. Mein Name und meine Herzen erscheinen in der Bestenliste, meine E-Mail-Adresse nicht.");
-      const go = el("button", "btn primary"); go.type = "submit"; go.append("Challenge annehmen", el("span", null, "Ein Versuch pro Person. Jedes Herz zählt."));
+      const [l2, c2] = chk("Ich habe den ", "../challenge/bedingungen.html#datenschutz", "Datenschutzhinweis", " gelesen. Mein Name und meine Anzahl an Versuchen erscheinen in der Bestenliste, meine E-Mail-Adresse nicht.");
+      const go = el("button", "btn primary"); go.type = "submit"; go.append("Challenge annehmen", el("span", null, "Jede Person spielt einmal. Jeder Versuch zählt."));
       const check = () => { go.disabled = C.sending || !nm.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()) || !c1.checked || !c2.checked; };
       [nm, em, c1, c2].forEach(x => x.oninput = x.onchange = check); check();
       f.onsubmit = ev => { ev.preventDefault(); check(); if (!go.disabled) chStart(nm.value.trim(), em.value.trim()); };
@@ -1441,13 +1441,13 @@ function viewCGame() {
   const s = el("div", "battle");
   const practice = C.mode === "practice";
   const head = el("div", "ch-head");
-  const cnt = el("div", "ch-count"); cnt.append(el("b", null, String(C.shots)), el("span", null, C.shots === 1 ? "Herz" : "Herzen"));
+  const cnt = el("div", "ch-count"); cnt.append(el("b", null, String(C.shots)), el("span", null, C.shots === 1 ? "Versuch" : "Versuche"));
   const lab = el("div"); lab.append(el("div", "label", practice ? "Probelauf, zählt nicht" : "Challenge"), el("div", "counter", `${C.sunk.length} / ${FLEET.length} Boote begeistert`));
   head.append(cnt, lab); s.append(head);
   if (C.over) {
     const box = el("div", "panel stack");
     box.append(el("div", "big", "Geschafft!"));
-    box.append(el("p", null, `Du hast alle ${FLEET.length} Boote mit ${C.shots} Herzen gefunden.` + (practice ? " Das war ein Probelauf und zählt nicht." : C.rank ? ` Damit bist du gerade auf Platz ${C.rank}.` : "")));
+    box.append(el("p", null, `Du hast alle ${FLEET.length} Boote mit ${C.shots} ${C.shots === 1 ? "Versuch" : "Versuchen"} gefunden.` + (practice ? " Das war ein Probelauf und zählt nicht." : C.rank ? ` Damit bist du gerade auf Platz ${C.rank}.` : "")));
     if (C.mode === "live") box.append(el("p", "muted", "Die Gewinnerin oder der Gewinner wird nach dem Ende per E-Mail benachrichtigt."));
     const r = el("div", "row");
     if (practice) { const again = el("button", "btn primary small", "Nochmal üben"); again.type = "button"; again.onclick = () => chPractice(); r.append(again); }
@@ -1456,7 +1456,7 @@ function viewCGame() {
     if (C.mode === "live" && C.top) s.append(chTop(C.top));
   } else if (C.closed) {
     const n = el("div", "banner"); n.append(el("span", null, CH_MSG.closed)); s.append(n);
-  } else s.append(el("p", "muted", practice ? "Tippe aufs Wasser, um ein Herz zu schicken. Kommt es bei einem Boot an, wird es markiert." : "Tippe aufs Wasser. Jedes Herz zählt, überleg also gut."));
+  } else s.append(el("p", "muted", practice ? "Tippe aufs Wasser, um ein Herz zu schicken. Kommt es bei einem Boot an, wird es markiert." : "Tippe aufs Wasser, um ein Herz zu schicken. Jeder Versuch zählt, überleg also gut."));
   const cellFn = (x, y) => (C.marks.get(key(x, y)) || "") + (C.last === key(x, y) ? " last" : "");
   s.append(boardEl({ cls: "target" + (C.over || C.closed || C.busy ? " locked" : ""), cell: cellFn, onTap: chShot }));
   s.append(fleetChips(C.sunk));

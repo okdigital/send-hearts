@@ -2,7 +2,7 @@
 // Neue Version veröffentlichen: VERSION hier UND in sw.js gleich hochzählen, NOTES in sw.js anpassen.
 (function () {
   "use strict";
-  var VERSION = "2.9";
+  var VERSION = "3.0";
   var me = document.currentScript && document.currentScript.src;
   var base = me ? me.replace(/hs-update\.js(\?.*)?$/, "") : "./";
   window.HS_VERSION = VERSION;

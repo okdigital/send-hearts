@@ -58,12 +58,12 @@ limit 20;
 ```
 
 Plausibel prüfen, bevor du jemanden benachrichtigst:
-- **31 Herzen** ist das absolute Minimum (jedes Bootsfeld genau einmal, kein Herz daneben).
+- **31 Versuche** ist das absolute Minimum (jedes Bootsfeld genau einmal, kein Herz daneben).
   Wer bei 31 oder knapp darüber liegt, kannte die Boote wahrscheinlich.
 - Sehr kurze **dauer** (unter etwa einer Minute) spricht für ein Programm.
 - Viele Anmeldungen mit ähnlichen Namen oder E-Mails sprechen für Mehrfachteilnahme.
 
-Die Herzen zählt immer der Server. Die App kann keine eigene Zahl melden.
+Die Versuche zählt immer der Server. Die App kann keine eigene Zahl melden.
 
 ## 7. Neue Runde
 ```sql
