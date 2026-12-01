@@ -1,3 +1,16 @@
+# Challenges in Send Hearts
+
+Im Menü gibt es zwei Varianten:
+
+- **🏠 Inhouse-Challenge**: ohne Server, ohne Anmeldung, sofort nutzbar. Alle bekommen dieselbe Bootsaufstellung.
+  Am Ende zeigt die App einen Ergebniscode mit Name und Herzen, den man per WhatsApp schickt oder vorzeigt.
+  Du prüfst ihn in der App unter „Ergebniscode prüfen“ und kürst den Gewinner selbst.
+  Neue Runde mit neuer Aufstellung: in `challenge-config.js` `houseRound` ändern (z. B. `"2"`) und Version hochzählen.
+  Optional `housePrize` und `houseEnds` eintragen. Der Code ist nicht einfach abzutippen oder zu ändern,
+  wer sich mit Technik auskennt, könnte ihn aber fälschen oder die Boote im Code nachsehen. Pro Handy gibt es einen Versuch;
+  wer die App-Daten löscht, kann neu anfangen.
+- **🏆 Challenge accepted**: die offizielle Variante mit Anmeldung (Name und E-Mail) und Bestenliste. Sie braucht den Server unten.
+
 # Challenge accepted: was du selbst einrichten musst
 
 Die App ist fertig. Solange `challenge-config.js` leer ist, gibt es in Send Hearts unter

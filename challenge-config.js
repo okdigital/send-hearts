@@ -11,4 +11,9 @@ window.HS_CHALLENGE = {
   minAge: 16,           // Mindestalter für die Teilnahme
   hosting: "GitHub Pages (GitHub Inc., USA)", // wo die App liegt (steht im Datenschutzhinweis)
   termsDate: "",        // Stand der Bedingungen, z. B. "1. Dezember 2026"
+
+  /* Inhouse-Challenge (ohne Server und Anmeldung). Eine neue Runde, z. B. "2", gibt allen eine neue Bootsaufstellung. */
+  houseRound: "1",
+  housePrize: "",       // optional, z. B. "Ein Stück Kuchen"
+  houseEnds: "",        // optional, z. B. "Sonntag, 18 Uhr"
 };
