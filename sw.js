@@ -1,5 +1,5 @@
 // Herzensspiele: hält alle Spiele offline bereit. Bei jeder neuen Version CACHE hochzählen.
-const CACHE = "herzensspiele-v1";
+const CACHE = "herzensspiele-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

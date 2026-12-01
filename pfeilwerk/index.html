@@ -72,7 +72,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="app">
   <header>
     <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
-    <span class="lvl" id="lvl">Level 1 / 5</span>
+    <span class="lvl" id="lvl">Level 1 / 7</span>
   </header>
   <div class="status">
     <div class="hearts" id="hearts" aria-label="Leben"></div>
@@ -107,12 +107,16 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   const COLORS = ["--w1","--w2","--w3","--w4","--w5","--w6"];
   const MAX_HEARTS = 3;
   // Level settings: grid size, worm length range, how often a worm turns, seed. Same seed = same level.
+  // longExit: wie oft der Kopf den längsten freien Weg nimmt (macht die Abhängigkeiten tiefer).
+  // Die Seeds sind die schwersten aus einer Suche: wenige Würmer sind anfangs frei, lange Ketten.
   const LEVELS = [
-    { size:12, minLen:3, maxLen:10, turn:.30, seed:11 },
-    { size:20, minLen:3, maxLen:18, turn:.30, seed:23 },
-    { size:28, minLen:3, maxLen:26, turn:.32, seed:37 },
-    { size:38, minLen:4, maxLen:36, turn:.34, seed:41 },
-    { size:50, minLen:4, maxLen:48, turn:.35, seed:59 },
+    { size:14, minLen:3, maxLen:12, turn:.35, longExit:.4,  seed:14 },
+    { size:22, minLen:3, maxLen:20, turn:.38, longExit:.6,  seed:30 },
+    { size:30, minLen:4, maxLen:28, turn:.40, longExit:.7,  seed:20 },
+    { size:40, minLen:4, maxLen:38, turn:.40, longExit:.7,  seed:2 },
+    { size:50, minLen:5, maxLen:48, turn:.42, longExit:.75, seed:8 },
+    { size:64, minLen:5, maxLen:60, turn:.42, longExit:.75, seed:4 },
+    { size:80, minLen:6, maxLen:72, turn:.44, longExit:.8,  seed:9 },
   ];
 
   function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
@@ -125,7 +129,12 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   // The body is grown backwards from the head in a random walk with 90° turns.
   function growWorm(rand, occ, n, cfg, r0, c0){
     if (occ[r0][c0] >= 0) return null;
-    const dir = DIR_KEYS[Math.floor(rand()*4)];
+    // Schwerer: oft zeigt der Kopf in die Richtung mit dem längsten Weg zum Rand. Lange Wege kreuzen später gesetzte Würmer.
+    const edge = k => { const [a,b] = DIRS[k]; return a>0 ? n-1-r0 : a<0 ? r0 : b>0 ? n-1-c0 : c0; };
+    let dir = DIR_KEYS[Math.floor(rand()*4)];
+    if (rand() < (cfg.longExit||0)){ const ks = DIR_KEYS.filter(k => { const [a,b]=DIRS[k]; let r=r0+a, c=c0+b;
+        while (inside(r,c,n)){ if (occ[r][c]>=0) return false; r+=a; c+=b; } return true; }).sort((x,y)=>edge(y)-edge(x));
+      if (ks.length) dir = ks[0]; }
     const target = cfg.minLen + Math.floor(rand()*(cfg.maxLen-cfg.minLen+1));
     const cells = [[r0,c0]]; const mine = new Set([r0*n+c0]);
     const [dr,dc] = DIRS[dir]; let br = -dr, bc = -dc; // growing direction (away from head)
@@ -165,7 +174,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
     const tryAt = (c2, r, c) => { const w = growWorm(rand, occ, n, c2, r, c); if (!w) return;
       w.id = worms.length; w.color = COLORS[w.id % COLORS.length];
       w.cells.forEach(([a,b]) => occ[a][b] = w.id); worms.push(w); };
-    for (const ring of rings){ if (!ring) continue;
+    if (cfg.order === "random") { const all = rings.flat(); for (let t=0; t<all.length*25; t++){ const [r,c] = all[Math.floor(rand()*all.length)]; tryAt(cfg, r, c); } }
+    else for (const ring of rings){ if (!ring) continue;
       for (let t=0; t<ring.length*25; t++){ const [r,c] = ring[Math.floor(rand()*ring.length)]; tryAt(cfg, r, c); } }
     // Fill leftover gaps with short worms anywhere.
     const small = {...cfg, minLen:2, maxLen:5};
@@ -209,9 +219,10 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
       "stroke-linecap":"round","stroke-linejoin":"round", "stroke-dasharray":`${bodyLen} ${far*4}`, "stroke-dashoffset":0,
       "pointer-events":"none"}, g);
     const head = el("g",{"pointer-events":"none"}, g);
-    const px=-dr*.3, py=dc*.3, bx=hx+dc*.05, by=hy+dr*.05;
-    el("path",{d:`M${hx+dc*.42} ${hy+dr*.42} L${bx+px} ${by+py} L${bx-px} ${by-py} Z`, fill:color, stroke:color,
-      "stroke-width":.08, "stroke-linejoin":"round"}, head);
+    // Große Pfeilspitze mit hellem Rand, damit man die Richtung auch im dichten Feld sofort sieht.
+    const px=-dr*.42, py=dc*.42, bx=hx-dc*.12, by=hy-dr*.12;
+    el("path",{d:`M${hx+dc*.62} ${hy+dr*.62} L${bx+px} ${by+py} L${bx-px} ${by-py} Z`, fill:color, stroke:"var(--surface)",
+      "stroke-width":.1, "stroke-linejoin":"round", "paint-order":"stroke"}, head);
     g.addEventListener("click",()=>tap(w));
     g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(w);} });
     w.g = g; w.body = body; w.head = head;
