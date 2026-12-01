@@ -1,21 +1,31 @@
-// Herzensspiele: hält alle Spiele offline bereit. Bei jeder neuen Version CACHE hochzählen.
-const CACHE = "herzensspiele-v2";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
+// Herzensspiele: hält alle Spiele offline bereit.
+// Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
+const VERSION = "1.3";
+const NOTES = "Versionsnummer und Update-Frage.";
+const CACHE = "herzensspiele-" + VERSION;
+const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+
+// Neue Version wird im Hintergrund geladen und wartet, bis der Spieler „Jetzt aktualisieren“ tippt.
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));
+});
+self.addEventListener("message", e => {
+  if (!e.data) return;
+  if (e.data.type === "SKIP_WAITING") self.skipWaiting();
+  if (e.data.type === "VERSION" && e.ports[0]) e.ports[0].postMessage({ version: VERSION, notes: NOTES });
+});
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// Erst aus dem eigenen Speicher, damit alles offline geht. Schriften von Google werden beim ersten Mal mitgespeichert.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   const sameOrigin = url.origin === location.origin, font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !font) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => {
-    const net = fetch(e.request).then(res => {
-      if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-      return res;
-    }).catch(() => hit);
-    return hit || net;
-  }));
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
+    if (font && (res.ok || res.type === "opaque")) c.put(e.request, res.clone());
+    return res;
+  }))));
 });

@@ -50,6 +50,8 @@ h1 span{color:var(--heart)}
 .g-pfeil .tags b{background:#1c27331a}
 .g-pfeil .art{background:#F7F9FB}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
+.ver{font:600 12px/1.6 var(--mono);color:var(--muted)}
+.linkbtn{appearance:none;background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.game{transition:none}}
 </style>
 <!--CUT-->
@@ -97,9 +99,13 @@ h1 span{color:var(--heart)}
   <div class="note">
     <span>Tipp: Öffne die Seite einmal mit Internet und füge sie zum Startbildschirm hinzu. Danach laufen alle Spiele offline.</span>
     <span>Für ein Mehrspieler-Spiel erstellt ein Handy das Spiel, die anderen tippen „Spiel beitreten“ und scannen den QR-Code.</span>
+    <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>
-<script>if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }</script>
+<script src="hs-update.js"></script>
+<script>
+document.getElementById("checkUpdate").onclick = () => { const out = document.getElementById("updMsg"); window.hsCheckUpdate ? hsCheckUpdate(t => out.textContent = t) : (out.textContent = "Updates gibt es nur in der installierten Web-App."); };
+</script>
 <!--CUT-->
 </body>
 </html>

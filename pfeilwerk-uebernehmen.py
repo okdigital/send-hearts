@@ -18,7 +18,7 @@ assert src.count("<h1>") == 1
 body = src.replace("<h1>", "<h1>" + home, 1)
 i = body.find("<div class=\"app\">")
 out = head + body[:i] + style + "</head>\n<body>\n" + body[i:] + """
-<script>if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); } catch (e) {} }</script>
+<script src="../hs-update.js"></script>
 </body>
 </html>
 """

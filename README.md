@@ -5,5 +5,5 @@ Spielesammlung für Handys: Send Hearts, Domino und Pfeilwerk. Die Mehrspieler-S
 Spielen: https://okdigital.github.io/send-hearts/
 
 - Einmal mit Internet öffnen und „Zum Startbildschirm hinzufügen“. Danach läuft alles offline.
-- Bei jeder neuen Version in `sw.js` die Zahl in `CACHE` hochzählen, damit die Handys die neuen Dateien holen.
+- Neue Version veröffentlichen: in `sw.js` und `hs-update.js` dieselbe `VERSION` hochzählen (z. B. 1.3 → 1.4) und in `sw.js` bei `NOTES` kurz schreiben, was neu ist. Die Handys fragen dann „Jetzt aktualisieren?“.
 - `pfeilwerk/` ist eine Kopie aus dem Pfeilwerk-Projekt. Neu übernehmen mit `python pfeilwerk-uebernehmen.py`.

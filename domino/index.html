@@ -110,7 +110,7 @@ textarea{width:100%;min-height:80px;background:var(--felt-2);color:var(--chalk);
 </style>
 <!--CUT-->
 </head>
-<body>
+<body data-hs-game="multi">
 <!--CUT-->
 <div class="app" id="app"></div>
 <div class="scanner" id="scanner" hidden>
@@ -119,6 +119,7 @@ textarea{width:100%;min-height:80px;background:var(--felt-2);color:var(--chalk);
   <p class="muted" id="scanMsg"></p>
   <button class="btn small" id="scanCancel" type="button">Abbrechen</button>
 </div>
+<script src="../hs-update.js"></script>
 <script src="../vendor/qrcode.js"></script>
 <script src="../vendor/jsQR.js"></script>
 <script>
@@ -700,7 +701,6 @@ window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC)
 
 const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
 if (joinCode) startGuest(safeDecode(joinCode)); else render();
-if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); } catch {} }
 </script>
 <!--CUT-->
 </body>
