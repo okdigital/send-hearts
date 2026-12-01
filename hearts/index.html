@@ -182,9 +182,6 @@ body.xmas .app{position:relative;z-index:1}
 .check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--hull)}
 .check a{color:#8fc9ff}
 .ch-err{color:#ff9db5;font-weight:600;margin:0}
-.ch-ok{color:#b6e07a;font-weight:700;margin:0}
-.ch-code{font:700 15px/1.35 var(--mono);word-break:break-all;user-select:all;-webkit-user-select:all;background:rgba(0,0,0,.25);border:1px dashed var(--hull);border-radius:10px;padding:10px 12px}
-a.btn{text-decoration:none;display:block}
 .ch-head{display:flex;align-items:center;gap:16px}
 .ch-count{display:flex;align-items:baseline;gap:6px}
 .ch-count b{font:900 40px/1 var(--font);color:var(--flare);font-variant-numeric:tabular-nums}
@@ -304,13 +301,13 @@ function fits(ships, cand, ignore, idx) {
   }
   return true;
 }
-function randomFleet(rnd = Math.random) {
+function randomFleet() {
   for (let tries = 0; tries < 200; tries++) {
     const ships = []; let ok = true;
     for (const [i, l] of FLEET.entries()) {
       let placed = false;
       for (let t = 0; t < 400 && !placed; t++) {
-        const s = { l, h: rnd() < .5, x: Math.floor(rnd() * N), y: Math.floor(rnd() * NH) };
+        const s = { l, h: Math.random() < .5, x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * NH) };
         if (fits(ships, s, null, i)) { ships.push(s); placed = true; }
       }
       if (!placed) { ok = false; break; }
@@ -519,7 +516,7 @@ function render() {
   document.body.classList.toggle("xmas", isTree());
   document.body.dataset.scene = String(S.scene % SCENES.length);
   $app.replaceChildren(header());
-  ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, place: viewPlace, battle: viewBattle, challenge: viewChallenge, cgame: viewCGame, house: viewHouse }[S.view])();
+  ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, place: viewPlace, battle: viewBattle, challenge: viewChallenge, cgame: viewCGame }[S.view])();
 }
 
 function viewMenu() {
@@ -548,8 +545,6 @@ function viewMenu() {
   b3.onclick = () => { hostInit(); addAI(); hostStartRound(); };
   const b4 = el("button", "btn challenge"); b4.type = "button"; b4.append("🏆 Challenge accepted", el("span", null, "Friedrichstadt: Wer findet alle Boote mit den wenigsten Herzen?"));
   b4.onclick = () => chEnter();
-  const b5 = el("button", "btn challenge"); b5.type = "button"; b5.append("🏠 Inhouse-Challenge", el("span", null, "Ohne Anmeldung: gleiche Boote für alle, Ergebnis per WhatsApp teilen"));
-  b5.onclick = () => houseEnter();
   const rules = el("details", "panel"); rules.append(el("summary", null, "Spielregeln"));
   const ul = el("ul", "rules");
   (isTree() ? ["Jeder hängt heimlich 24 Kugeln in seinen Weihnachtsbaum.",
@@ -563,8 +558,8 @@ function viewMenu() {
    FW("Kommt ein Herz an, heißt es „Herz angekommen!“. Liegt auf jedem Feld eines Boots ein Herz, ist es ganz begeistert. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser.", "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser."),
    FW("Sind alle Boote eines Spielers begeistert, ist er raus. Wer als Letzter noch unentdeckte Boote hat, gewinnt.", "Sind alle Boote eines Spielers verliebt, ist er raus. Wer als Letzter noch freie Boote hat, gewinnt.")]).forEach(t => ul.append(el("li", null, t)));
   rules.append(ul);
-  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, b4, b5, b1, rules); }
-  else s.append(nameIn, pick, preview, b1, b2, b3, b4, b5, rules);
+  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, b4, b1, rules); }
+  else s.append(nameIn, pick, preview, b1, b2, b3, b4, rules);
   $app.append(s);
 }
 
@@ -1315,7 +1310,7 @@ function chReset(mode) {
   Object.assign(C, { mode, shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "" });
 }
 function chEnter() {
-  C.on = true; C.home = "challenge"; S.theme = "fried"; S.view = "challenge"; C.err = "";
+  C.on = true; S.theme = "fried"; S.view = "challenge"; C.err = "";
   if (location.hash !== "#challenge") history.replaceState(null, "", "#challenge");
   render();
   if (chLive()) chLoadInfo();
@@ -1374,7 +1369,7 @@ async function chResume() {
 async function chShot(x, y) {
   if (C.busy || C.over || C.closed || !validCell(x, y) || C.marks.has(key(x, y))) return;
   let res;
-  if (C.mode === "practice" || C.mode === "house") { res = resolveShot(C.fleet, x, y); C.shots++; if (C.mode === "house") houseShot(x, y, res); }
+  if (C.mode === "practice") { res = resolveShot(C.fleet, x, y); C.shots++; }
   else {
     C.busy = true;
     try { res = await chRpc("challenge_shot", { p_entry: C.entry, p_token: C.token, p_x: x, p_y: y }); }
@@ -1447,17 +1442,16 @@ function viewCGame() {
   const practice = C.mode === "practice";
   const head = el("div", "ch-head");
   const cnt = el("div", "ch-count"); cnt.append(el("b", null, String(C.shots)), el("span", null, C.shots === 1 ? "Herz" : "Herzen"));
-  const lab = el("div"); lab.append(el("div", "label", practice ? "Probelauf, zählt nicht" : C.mode === "house" ? "Inhouse-Challenge, Runde " + HOUSE_ROUND : "Challenge"), el("div", "counter", `${C.sunk.length} / ${FLEET.length} Boote begeistert`));
+  const lab = el("div"); lab.append(el("div", "label", practice ? "Probelauf, zählt nicht" : "Challenge"), el("div", "counter", `${C.sunk.length} / ${FLEET.length} Boote begeistert`));
   head.append(cnt, lab); s.append(head);
   if (C.over) {
     const box = el("div", "panel stack");
     box.append(el("div", "big", "Geschafft!"));
     box.append(el("p", null, `Du hast alle ${FLEET.length} Boote mit ${C.shots} Herzen gefunden.` + (practice ? " Das war ein Probelauf und zählt nicht." : C.rank ? ` Damit bist du gerade auf Platz ${C.rank}.` : "")));
     if (C.mode === "live") box.append(el("p", "muted", "Die Gewinnerin oder der Gewinner wird nach dem Ende per E-Mail benachrichtigt."));
-    if (C.mode === "house") houseResult(box);
     const r = el("div", "row");
     if (practice) { const again = el("button", "btn primary small", "Nochmal üben"); again.type = "button"; again.onclick = () => chPractice(); r.append(again); }
-    const back = el("button", "btn small", "Zur Challenge"); back.type = "button"; back.onclick = () => { S.view = C.home || "challenge"; render(); if (S.view === "challenge" && chLive()) chLoadInfo(); }; r.append(back);
+    const back = el("button", "btn small", "Zur Challenge"); back.type = "button"; back.onclick = () => { S.view = "challenge"; render(); if (chLive()) chLoadInfo(); }; r.append(back);
     box.append(r); s.append(box);
     if (C.mode === "live" && C.top) s.append(chTop(C.top));
   } else if (C.closed) {
@@ -1466,126 +1460,6 @@ function viewCGame() {
   const cellFn = (x, y) => (C.marks.get(key(x, y)) || "") + (C.last === key(x, y) ? " last" : "");
   s.append(boardEl({ cls: "target" + (C.over || C.closed || C.busy ? " locked" : ""), cell: cellFn, onTap: chShot }));
   s.append(fleetChips(C.sunk));
-  $app.append(s);
-}
-
-/* ---------- Inhouse-Challenge ----------
-   Die einfache Variante ohne Server und ohne Anmeldung: Alle spielen in Friedrichstadt gegen dieselbe Computer-Flotte.
-   Welche Flotte, hängt nur von der Runde ab (houseRound in challenge-config.js). Neue Runde = neue Flotte.
-   Am Ende gibt es einen Ergebniscode mit Name und Herzen. Den kann die App wieder prüfen.
-   Er ist nicht einfach abzutippen oder zu ändern. Wer sich mit Technik auskennt, könnte ihn trotzdem fälschen. */
-const HOUSE_ROUND = String(CH.houseRound || "1").slice(0, 20);
-const HOUSE_KEY = "Friedrichstadt♥Treene♥Herzensspiele";
-function seededRng(str) {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-  return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-function hash53(str) {
-  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
-}
-const houseFleet = () => randomFleet(seededRng("Flotte|" + HOUSE_ROUND));
-const houseStoreKey = () => "house-" + HOUSE_ROUND;
-const hB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const hUnB64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-/* Code: SH1-<verschleierte Daten>-<Prüfsumme>. Die Daten sind Runde, Name, Herzen und Zeit. */
-function houseCode(name, shots, ts) {
-  const json = JSON.stringify([HOUSE_ROUND, name, shots, Math.floor(ts / 60000)]);
-  const bytes = new TextEncoder().encode(json), rng = seededRng(HOUSE_KEY);
-  const obf = bytes.map(b => b ^ Math.floor(rng() * 256));
-  return "SH1-" + hB64(obf) + "-" + hash53(HOUSE_KEY + json).toString(36);
-}
-function houseCheck(text) {
-  const m = String(text || "").match(/SH1-([A-Za-z0-9_-]+)-([0-9a-z]+)/);
-  if (!m) return { ok: false, why: "Im Text ist kein Ergebniscode." };
-  try {
-    const rng = seededRng(HOUSE_KEY), bytes = hUnB64(m[1]).map(b => b ^ Math.floor(rng() * 256));
-    const json = new TextDecoder().decode(bytes);
-    if (hash53(HOUSE_KEY + json).toString(36) !== m[2]) throw 0;
-    const [round, name, shots, min] = JSON.parse(json);
-    return { ok: true, round: String(round), name: String(name), shots: shots | 0, at: new Date(min * 60000) };
-  } catch { return { ok: false, why: "Dieser Code stimmt nicht. Er wurde verändert oder falsch kopiert." }; }
-}
-const houseShareText = r => `🏆 Inhouse-Challenge Friedrichstadt (Runde ${HOUSE_ROUND})\n${r.name}: alle ${FLEET.length} Boote mit ${r.shots} Herzen gefunden.\nErgebniscode: ${r.code}`;
-function houseEnter() {
-  C.on = true; C.home = "house"; S.theme = "fried"; S.view = "house"; C.err = "";
-  if (location.hash !== "#inhouse") history.replaceState(null, "", "#inhouse");
-  render();
-}
-/* Spielt die gespeicherten Herzen nach, damit man nach dem Schließen genau dort weitermacht (und nicht neu anfangen kann). */
-function houseStart(name) {
-  const saved = store.get(houseStoreKey(), null);
-  chReset("house"); C.fleet = armFleet(houseFleet());
-  if (saved) {
-    for (const [x, y] of saved.shots) chApply(resolveShot(C.fleet, x, y), false);
-    C.shots = saved.shots.length; C.over = !!saved.done;
-  } else store.set(houseStoreKey(), { name, shots: [], done: false });
-  S.view = "cgame"; render();
-}
-function houseShot(x, y, res) {
-  const saved = store.get(houseStoreKey(), null); if (!saved) return;
-  saved.shots.push([x, y]);
-  if (res.over) { saved.done = true; saved.ts = Date.now(); saved.code = houseCode(saved.name, saved.shots.length, saved.ts); }
-  store.set(houseStoreKey(), saved);
-}
-function houseResult(box) {
-  const r = store.get(houseStoreKey(), null); if (!r || !r.done) return;
-  const res = { name: r.name, shots: r.shots.length, code: r.code };
-  box.append(el("div", "label", "Dein Ergebniscode"));
-  const code = el("div", "ch-code", r.code); box.append(code);
-  box.append(el("p", "muted", "Schick den Code an die Person, die die Challenge leitet. Sie kann ihn in der App prüfen."));
-  const row = el("div", "row");
-  const wa = el("a", "btn primary small", "Per WhatsApp teilen"); wa.href = "https://wa.me/?text=" + encodeURIComponent(houseShareText(res)); wa.target = "_blank"; wa.rel = "noopener";
-  const sh = el("button", "btn small", navigator.share ? "Teilen …" : "Kopieren"); sh.type = "button";
-  sh.onclick = async () => {
-    const t = houseShareText(res);
-    try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast("Kopiert ♥"); } }
-    catch (e) { if (!navigator.share || (e && e.name !== "AbortError")) toast("Kopieren ging nicht. Halte den Code gedrückt, um ihn zu markieren."); }
-  };
-  row.append(wa, sh); box.append(row);
-}
-function viewHouse() {
-  const s = el("div", "stack");
-  s.append(el("h1", null, "🏠 Inhouse-Challenge"));
-  s.append(el("p", null, `Alle spielen gegen dieselben 21 Boote in Friedrichstadt. Der Computer schießt nicht zurück. Wer alle Boote mit den wenigsten Herzen findet, gewinnt${CH.housePrize ? ": " + CH.housePrize : ""}.`));
-  s.append(el("p", "muted", `Runde ${HOUSE_ROUND}${CH.houseEnds ? ", läuft bis " + CH.houseEnds : ""}. Du hast einen Versuch auf diesem Handy. Am Ende bekommst du einen Ergebniscode, den du per WhatsApp teilen oder vorzeigen kannst.`));
-  const saved = store.get(houseStoreKey(), null);
-  if (saved && saved.done) {
-    const box = el("div", "panel stack");
-    box.append(el("div", "big", `${saved.shots.length} ♥`), el("p", null, `${saved.name}, du hast alle ${FLEET.length} Boote mit ${saved.shots.length} Herzen gefunden.`));
-    houseResult(box); s.append(box);
-    const look = el("button", "btn small", "Mein Spielfeld ansehen"); look.type = "button"; look.onclick = () => houseStart(saved.name); s.append(look);
-  } else if (saved) {
-    const b = el("button", "btn primary"); b.type = "button"; b.append(`Weiter als ${saved.name}`, el("span", null, `${saved.shots.length} Herzen bisher. Dein Spiel geht genau dort weiter.`));
-    b.onclick = () => houseStart(saved.name); s.append(b);
-  } else {
-    const f = el("form", "panel stack"); f.noValidate = true;
-    f.append(el("div", "label", "Mitmachen"));
-    const nm = el("input", "name-in"); nm.name = "name"; nm.maxLength = 20; nm.placeholder = "Dein Name"; nm.value = S.name; nm.setAttribute("aria-label", "Dein Name");
-    const go = el("button", "btn primary"); go.type = "submit"; go.append("Challenge annehmen", el("span", null, "Ein Versuch. Jedes Herz zählt."));
-    const check = () => { go.disabled = !nm.value.trim(); }; nm.oninput = check; check();
-    f.onsubmit = ev => { ev.preventDefault(); const n = nm.value.trim().slice(0, 20); if (!n) return; S.name = n.slice(0, 16); store.set("name", S.name); houseStart(n); };
-    f.append(nm, go); s.append(f);
-  }
-  const p = el("button", "btn"); p.type = "button"; p.append("Probelauf", el("span", null, "Mit einer zufälligen Flotte üben. Zählt nicht."));
-  p.onclick = () => chPractice(); s.append(p);
-  // Ergebnis prüfen (für die Person, die die Challenge leitet)
-  const d = el("details", "panel"); d.append(el("summary", null, "Ergebniscode prüfen"));
-  const ta = el("textarea", "name-in"); ta.rows = 3; ta.placeholder = "Nachricht oder Code hier einfügen"; ta.setAttribute("aria-label", "Ergebniscode");
-  const out = el("p", "muted");
-  ta.oninput = () => {
-    if (!ta.value.trim()) { out.textContent = ""; out.className = "muted"; return; }
-    const r = houseCheck(ta.value);
-    if (!r.ok) { out.textContent = "✗ " + r.why; out.className = "ch-err"; return; }
-    const when = r.at.toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
-    out.textContent = r.round === HOUSE_ROUND ? `✓ Echt: ${r.name}, ${r.shots} Herzen, am ${when}.` : `Der Code ist echt, aber aus Runde ${r.round}: ${r.name}, ${r.shots} Herzen. Gerade läuft Runde ${HOUSE_ROUND}.`;
-    out.className = r.round === HOUSE_ROUND ? "ch-ok" : "ch-err";
-  };
-  d.append(ta, out); s.append(d);
   $app.append(s);
 }
 
@@ -1607,7 +1481,7 @@ window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC)
 
 S.theme = store.get("theme", "boats");
 const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
-if (joinCode) startGuest(safeDecode(joinCode)); else if (location.hash === "#challenge") chEnter(); else if (location.hash === "#inhouse") houseEnter(); else render();
+if (joinCode) startGuest(safeDecode(joinCode)); else if (location.hash === "#challenge") chEnter(); else render();
 
 
 </script>
