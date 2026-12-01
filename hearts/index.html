@@ -558,8 +558,8 @@ function viewMenu() {
    FW("Kommt ein Herz an, heißt es „Herz angekommen!“. Liegt auf jedem Feld eines Boots ein Herz, ist es ganz begeistert. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser.", "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser."),
    FW("Sind alle Boote eines Spielers begeistert, ist er raus. Wer als Letzter noch unentdeckte Boote hat, gewinnt.", "Sind alle Boote eines Spielers verliebt, ist er raus. Wer als Letzter noch freie Boote hat, gewinnt.")]).forEach(t => ul.append(el("li", null, t)));
   rules.append(ul);
-  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, b4, b1, rules); }
-  else s.append(nameIn, pick, preview, b1, b2, b3, b4, rules);
+  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, ...(isFried() ? [b4] : []), b1, rules); }
+  else s.append(nameIn, pick, preview, b1, b2, b3, ...(isFried() ? [b4] : []), rules);
   $app.append(s);
 }
 
