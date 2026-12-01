@@ -1,9 +1,9 @@
-# Send Hearts
+# Herzensspiele
 
-Versteck deine Boote und gewinn die Herzen der anderen. Ein Spiel für zwei Handys im selben WLAN, ganz ohne Internet.
+Spielesammlung für Handys: Send Hearts, Domino und Pfeilwerk. Die Mehrspieler-Spiele (2–4 Spieler) laufen im selben WLAN ganz ohne Internet. Die Handys verbinden sich, indem sie einen QR-Code scannen.
 
 Spielen: https://okdigital.github.io/send-hearts/
 
-- Einmal mit Internet öffnen und „Zum Startbildschirm hinzufügen“. Danach läuft es offline.
-- Ein Handy tippt „Spiel erstellen“, das andere „Spiel beitreten“. Ihr scannt gegenseitig den QR-Code, dann seid ihr verbunden.
-- Zum Üben gibt es „Mit dem Computer spielen“.
+- Einmal mit Internet öffnen und „Zum Startbildschirm hinzufügen“. Danach läuft alles offline.
+- Bei jeder neuen Version in `sw.js` die Zahl in `CACHE` hochzählen, damit die Handys die neuen Dateien holen.
+- `pfeilwerk/` ist eine Kopie aus dem Pfeilwerk-Projekt. Neu übernehmen mit `python pfeilwerk-uebernehmen.py`.

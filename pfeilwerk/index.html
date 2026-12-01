@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pfeilwerk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one screen, header strip / square board / control bar, centered column max 560px */
+:root{
+  --bg:#E9EEF2; --surface:#F7F9FB; --ink:#1C2733; --muted:#5E6E7E; --grid:#D3DCE4;
+  --w1:#E4572E; --w2:#1B998B; --w3:#4C4FD9; --w4:#E0A100; --w5:#C23B8C; --w6:#3C8D2F;
+  --heart:#E4572E; --overlay:rgba(233,238,242,.92);
+  --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744;
+  --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744;
+  --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); color-scheme:dark }
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+.app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:12px;padding-block:14px;box-sizing:border-box}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:1.9rem;margin:0;letter-spacing:-.02em}
+.lvl{font-family:var(--display);font-weight:600;color:var(--muted);font-size:1rem;font-variant-numeric:tabular-nums}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hearts{display:flex;gap:6px}
+.hearts svg{width:22px;height:22px;transition:opacity .2s,transform .2s}
+.hearts svg.lost{opacity:.18;transform:scale(.8)}
+.left{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.board-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{width:100%;max-height:100%;aspect-ratio:1;max-width:100%;background:var(--surface);border-radius:18px;touch-action:none;cursor:grab}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom button{width:40px;height:40px;padding:0;font-size:1.2rem;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.zoom button.fit{width:auto;padding:0 12px;font-size:.85rem}
+.worm{cursor:pointer}
+.worm:focus{outline:none}
+.worm:focus-visible .body{filter:brightness(1.25)}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:600 .95rem var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--grid);
+  border-radius:999px;padding:10px 18px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--w3);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.overlay{position:absolute;inset:0;background:var(--overlay);border-radius:18px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.overlay h2{font-family:var(--display);font-weight:800;font-size:1.8rem;margin:0;text-wrap:balance}
+.overlay p{margin:0;color:var(--muted)}
+.hint{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+@media (prefers-reduced-motion: reduce){.hearts svg{transition:none}}
+</style>
+
+<style>.hs-home{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:18px;vertical-align:middle;opacity:.7}</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
+    <span class="lvl" id="lvl">Level 1 / 5</span>
+  </header>
+  <div class="status">
+    <div class="hearts" id="hearts" aria-label="Leben"></div>
+    <span class="left" id="left"></span>
+  </div>
+  <div class="board-wrap">
+    <svg id="board" role="application" aria-label="Spielfeld"></svg>
+    <div class="zoom">
+      <button id="zoomOut" aria-label="Herauszoomen">−</button>
+      <button id="zoomIn" aria-label="Hineinzoomen">+</button>
+      <button id="zoomFit" class="fit">Ganzes Feld</button>
+    </div>
+    <div class="overlay" id="overlay" hidden>
+      <h2 id="ovTitle"></h2>
+      <p id="ovText"></p>
+      <button class="primary" id="ovBtn"></button>
+    </div>
+  </div>
+  <p class="hint">Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.</p>
+  <div class="controls">
+    <button id="restart">Neu starten</button>
+    <button id="prev">Level zurück</button>
+    <button id="next">Level vor</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const DIRS = { right:[0,1], left:[0,-1], up:[-1,0], down:[1,0] };
+  const DIR_KEYS = Object.keys(DIRS);
+  const COLORS = ["--w1","--w2","--w3","--w4","--w5","--w6"];
+  const MAX_HEARTS = 3;
+  // Level settings: grid size, worm length range, how often a worm turns, seed. Same seed = same level.
+  const LEVELS = [
+    { size:12, minLen:3, maxLen:10, turn:.30, seed:11 },
+    { size:20, minLen:3, maxLen:18, turn:.30, seed:23 },
+    { size:28, minLen:3, maxLen:26, turn:.32, seed:37 },
+    { size:38, minLen:4, maxLen:36, turn:.34, seed:41 },
+    { size:50, minLen:4, maxLen:48, turn:.35, seed:59 },
+  ];
+
+  function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  const inside = (r,c,n) => r>=0 && c>=0 && r<n && c<n;
+
+  // A worm is a list of cells, head first. dir = where the head points.
+  // The body is grown backwards from the head in a random walk with 90° turns.
+  function growWorm(rand, occ, n, cfg, r0, c0){
+    if (occ[r0][c0] >= 0) return null;
+    const dir = DIR_KEYS[Math.floor(rand()*4)];
+    const target = cfg.minLen + Math.floor(rand()*(cfg.maxLen-cfg.minLen+1));
+    const cells = [[r0,c0]]; const mine = new Set([r0*n+c0]);
+    const [dr,dc] = DIRS[dir]; let br = -dr, bc = -dc; // growing direction (away from head)
+    while (cells.length < target){
+      const [r,c] = cells[cells.length-1];
+      const straight = [br,bc], turns = rand()<.5 ? [[bc,br],[-bc,-br]] : [[-bc,-br],[bc,br]];
+      // How much free room lies in a direction: worms steer into open space, so gaps get filled.
+      const room = ([a,b2]) => { let k=0, rr=r+a, cc=c+b2;
+        while (k<6 && inside(rr,cc,n) && occ[rr][cc]<0 && !mine.has(rr*n+cc)){ k++; rr+=a; cc+=b2; } return k; };
+      let opts = (cells.length>1 && rand()<cfg.turn) ? [...turns, straight] : [straight, ...turns];
+      if (room(opts[0]) < 2) opts = opts.slice().sort((x,y)=>room(y)-room(x));
+      let moved = false;
+      for (const [a,b] of opts){
+        const nr=r+a, nc=c+b;
+        if (inside(nr,nc,n) && occ[nr][nc]<0 && !mine.has(nr*n+nc)){
+          cells.push([nr,nc]); mine.add(nr*n+nc); br=a; bc=b; moved=true; break; }
+      }
+      if (!moved) break;
+    }
+    if (cells.length < 2) return null;
+    // The way out in front of the head must be free, also of the worm's own body.
+    let r=r0+dr, c=c0+dc;
+    while (inside(r,c,n)){ if (occ[r][c]>=0 || mine.has(r*n+c)) return null; r+=dr; c+=dc; }
+    return { cells, dir };
+  }
+
+  // Build the level backwards: a worm is only placed if its way out is free right now.
+  // Removing worms in reverse order of placement always works, so every level is solvable.
+  function generate(cfg){
+    const n = cfg.size, rand = rng(cfg.seed);
+    const occ = Array.from({length:n},()=>Array(n).fill(-1)); const worms = [];
+    // Rings around the centre: worms in the middle are placed first, outer ones later.
+    // Outer worms can then still point outwards with a free way, which keeps the board dense.
+    const mid = (n-1)/2, rings = [];
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++){ const k = Math.floor(Math.max(Math.abs(r-mid), Math.abs(c-mid)));
+      (rings[k] ||= []).push([r,c]); }
+    const tryAt = (c2, r, c) => { const w = growWorm(rand, occ, n, c2, r, c); if (!w) return;
+      w.id = worms.length; w.color = COLORS[w.id % COLORS.length];
+      w.cells.forEach(([a,b]) => occ[a][b] = w.id); worms.push(w); };
+    for (const ring of rings){ if (!ring) continue;
+      for (let t=0; t<ring.length*25; t++){ const [r,c] = ring[Math.floor(rand()*ring.length)]; tryAt(cfg, r, c); } }
+    // Fill leftover gaps with short worms anywhere.
+    const small = {...cfg, minLen:2, maxLen:5};
+    for (let t=0; t<n*n*20; t++) tryAt(small, Math.floor(rand()*n), Math.floor(rand()*n));
+    return worms;
+  }
+
+  let state = { level:0, worms:[], occ:null, size:0, hearts:MAX_HEARTS, busy:false };
+  window.__pfeilwerk = state; // for automated tests
+  const board = document.getElementById("board");
+  const $ = id => document.getElementById(id);
+  let saved = 0;
+  try { saved = parseInt(localStorage.getItem("pfeilwerk-level")||"0",10)||0; } catch(e){}
+
+  function heartSVG(){ return `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--heart)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.4 2.5h1.8c.8-1.4 2.3-2.5 4.4-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>`; }
+
+  function renderHUD(){
+    $("lvl").textContent = `Level ${state.level+1} / ${LEVELS.length}`;
+    $("hearts").innerHTML = Array.from({length:MAX_HEARTS},()=>heartSVG()).join("");
+    [...$("hearts").children].forEach((h,i)=>h.classList.toggle("lost", i>=state.hearts));
+    $("left").textContent = `${state.worms.length} Würmer übrig`;
+    $("prev").disabled = state.level===0; $("next").disabled = state.level>=LEVELS.length-1;
+  }
+
+  function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+  // Path from tail through all cells to the head, then straight on far beyond the board edge.
+  // The visible worm is a dash of its own length that slides along this path, so the body follows the head.
+  function drawWorm(w){
+    const [dr,dc] = DIRS[w.dir]; const color = `var(${w.color})`; const n = state.size;
+    const pts = w.cells.slice().reverse().map(([r,c]) => [c+.5, r+.5]);
+    const [hx,hy] = pts[pts.length-1]; const far = n + w.cells.length + 2;
+    const bodyLen = w.cells.length - 1 + .1;
+    const own = "M" + pts.map(p=>p.join(" ")).join(" L");
+    const g = el("g", {class:"worm", tabindex:"0", role:"button",
+      "aria-label":`Wurm, ${w.cells.length} Felder lang, Kopf nach ${({right:"rechts",left:"links",up:"oben",down:"unten"})[w.dir]}`}, board);
+    el("path",{d:own, fill:"none", stroke:"transparent", "stroke-width":1, "stroke-linecap":"square",
+      "stroke-linejoin":"round", "pointer-events":"stroke"}, g);
+    const body = el("path",{class:"body", d: own + ` L${hx+dc*far} ${hy+dr*far}`, fill:"none", stroke:color, "stroke-width":.42,
+      "stroke-linecap":"round","stroke-linejoin":"round", "stroke-dasharray":`${bodyLen} ${far*4}`, "stroke-dashoffset":0,
+      "pointer-events":"none"}, g);
+    const head = el("g",{"pointer-events":"none"}, g);
+    const px=-dr*.3, py=dc*.3, bx=hx+dc*.05, by=hy+dr*.05;
+    el("path",{d:`M${hx+dc*.42} ${hy+dr*.42} L${bx+px} ${by+py} L${bx-px} ${by-py} Z`, fill:color, stroke:color,
+      "stroke-width":.08, "stroke-linejoin":"round"}, head);
+    g.addEventListener("click",()=>tap(w));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(w);} });
+    w.g = g; w.body = body; w.head = head;
+  }
+
+  function loadLevel(i){
+    state.level = Math.max(0, Math.min(LEVELS.length-1, i));
+    try { localStorage.setItem("pfeilwerk-level", String(state.level)); } catch(e){}
+    const cfg = LEVELS[state.level]; const n = cfg.size;
+    state.size = n; state.hearts = MAX_HEARTS; state.busy = false;
+    state.worms = generate(cfg);
+    state.occ = Array.from({length:n},()=>Array(n).fill(-1));
+    state.worms.forEach(w => w.cells.forEach(([r,c]) => state.occ[r][c]=w.id));
+    board.innerHTML = ""; const pad=.4;
+    full = {x:-pad, y:-pad, w:n+2*pad}; setView({...full});
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) el("circle",{cx:c+.5,cy:r+.5,r:.07,fill:"var(--grid)"},board);
+    state.worms.forEach(drawWorm);
+    $("overlay").hidden = true; renderHUD();
+  }
+
+  function distanceToBlock(w){ const [dr,dc]=DIRS[w.dir]; let [r,c]=w.cells[0]; r+=dr; c+=dc; let d=0;
+    while (inside(r,c,state.size)){ if (state.occ[r][c]>=0) return d; d++; r+=dr; c+=dc; }
+    return -1; }
+
+  function distanceToEdge(w){ const [dr,dc]=DIRS[w.dir]; const [r,c]=w.cells[0]; const n=state.size;
+    return dr>0 ? n-1-r : dr<0 ? r : dc>0 ? n-1-c : c; }
+
+  // Moves the worm forward along its own path: the body dash slides, the head moves straight on.
+  // Driven frame by frame with requestAnimationFrame and SVG attributes, which works in every browser.
+  const easeInOut = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+  function crawl(w, pos, duration, done){
+    const [dr,dc]=DIRS[w.dir]; const t0 = performance.now();
+    function step(now){
+      const t = Math.min(1, (now-t0)/duration), f = pos(t);
+      w.body.setAttribute("stroke-dashoffset", -f);
+      w.head.setAttribute("transform", `translate(${dc*f} ${dr*f})`);
+      if (t < 1) requestAnimationFrame(step); else done && done();
+    }
+    requestAnimationFrame(step);
+  }
+
+  function tap(w){
+    if (state.busy || !$("overlay").hidden) return;
+    const d = distanceToBlock(w);
+    if (d < 0){
+      w.cells.forEach(([r,c]) => state.occ[r][c] = -1);
+      state.worms = state.worms.filter(x=>x!==w); renderHUD();
+      w.g.style.pointerEvents = "none";
+      // Crawl until the tail has left the board: soft start, then steady speed.
+      const dist = distanceToEdge(w) + w.cells.length + .8;
+      const duration = Math.min(350 + dist*70, 3200);
+      crawl(w, t => dist * (t<.2 ? (t*t/.4) : (t-.1)/.9), duration, () => { w.g.remove(); if (!state.worms.length) win(); });
+    } else {
+      state.hearts--; renderHUD(); state.busy = true;
+      const nudge = d + .25;
+      crawl(w, t => nudge * Math.sin(Math.PI*easeInOut(t)), Math.min(320 + d*50, 1000), () => { state.busy=false; if (state.hearts<=0) lose(); });
+      if (navigator.vibrate) try{navigator.vibrate(40);}catch(e){}
+    }
+  }
+
+  function overlay(title,text,btn,fn){ $("ovTitle").textContent=title; $("ovText").textContent=text;
+    $("ovBtn").textContent=btn; $("ovBtn").onclick=fn; $("overlay").hidden=false; $("ovBtn").focus(); }
+  function win(){
+    const last = state.level>=LEVELS.length-1;
+    overlay(last?"Alle Level geschafft!":"Level geschafft!",
+      `Mit ${state.hearts} von ${MAX_HEARTS} Leben übrig.`,
+      last?"Nochmal von vorn":"Nächstes Level", ()=>loadLevel(last?0:state.level+1));
+  }
+  function lose(){ overlay("Keine Leben mehr","Ein Wurm war blockiert. Versuch es nochmal.","Level neu starten",()=>loadLevel(state.level)); }
+
+  // ---- Zoom and pan: the visible part of the board is the SVG viewBox ----
+  let full = {x:0,y:0,w:1}, view = {x:0,y:0,w:1};
+  function setView(v){
+    const minW = Math.min(full.w, 10);
+    v.w = Math.max(minW, Math.min(full.w, v.w));
+    v.x = Math.max(full.x, Math.min(full.x+full.w-v.w, v.x));
+    v.y = Math.max(full.y, Math.min(full.y+full.w-v.w, v.y));
+    view = v; board.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.w}`);
+  }
+  function frame(){ const r = board.getBoundingClientRect(); const size = Math.min(r.width, r.height);
+    return { size, ox: r.left + (r.width-size)/2, oy: r.top + (r.height-size)/2 }; }
+  function toUnits(v, cx, cy){ const f = frame(); return [v.x + (cx-f.ox)/f.size*v.w, v.y + (cy-f.oy)/f.size*v.w]; }
+  function zoomAt(factor, ux, uy){ const w = view.w/factor; const k = w/view.w;
+    setView({ x: ux-(ux-view.x)*k, y: uy-(uy-view.y)*k, w }); }
+  const ptrs = new Map(); let dragged = false, panStart = null, pinch = null;
+  function resetPan(){ const [p] = [...ptrs.values()]; panStart = p ? {x:p.x, y:p.y, view:{...view}} : null; }
+  board.addEventListener("pointerdown", e => {
+    if (ptrs.size === 0) dragged = false;
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (ptrs.size === 1) resetPan();
+    if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; dragged = true;
+      pinch = { d: Math.hypot(a.x-b.x, a.y-b.y), view:{...view}, mid: toUnits(view, (a.x+b.x)/2, (a.y+b.y)/2) }; }
+  });
+  window.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (ptrs.size >= 2 && pinch){
+      const [a,b] = [...ptrs.values()]; const f = frame();
+      const w = pinch.view.w / (Math.hypot(a.x-b.x, a.y-b.y) / pinch.d);
+      const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+      setView({ x: pinch.mid[0] - (mx-f.ox)/f.size*w, y: pinch.mid[1] - (my-f.oy)/f.size*w, w });
+    } else if (ptrs.size === 1 && panStart){
+      const dx = e.clientX-panStart.x, dy = e.clientY-panStart.y;
+      if (!dragged && Math.hypot(dx,dy) > 8) dragged = true;
+      if (dragged){ const s = panStart.view.w / frame().size;
+        setView({ x: panStart.view.x - dx*s, y: panStart.view.y - dy*s, w: panStart.view.w }); }
+    }
+  });
+  function endPointer(e){ if (!ptrs.delete(e.pointerId)) return; pinch = null; resetPan(); }
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+  // A drag or pinch must not count as a tap on a worm.
+  board.addEventListener("click", e => { if (dragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+  board.addEventListener("wheel", e => { e.preventDefault();
+    const [ux,uy] = toUnits(view, e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY*0.0015), ux, uy); }, {passive:false});
+  const center = () => [view.x+view.w/2, view.y+view.w/2];
+  $("zoomIn").onclick = () => zoomAt(1.5, ...center());
+  $("zoomOut").onclick = () => zoomAt(1/1.5, ...center());
+  $("zoomFit").onclick = () => setView({...full});
+
+  $("restart").onclick=()=>loadLevel(state.level);
+  $("prev").onclick=()=>loadLevel(state.level-1);
+  $("next").onclick=()=>loadLevel(state.level+1);
+
+  function start(data){ loadLevel(typeof data.level==="number" ? data.level : saved); }
+  window.claude?.hot?.snapshot?.(()=>({level:state.level}));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); } catch (e) {} }</script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#14231c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!--CUT-->
+<title>Domino</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column, phone first. A felt card table at night: ivory tiles, warm pips, a heart on every double. */
+:root{
+  --felt:#14231c; --felt-2:#1b3026; --felt-3:#24402f; --line:#2f5340;
+  --chalk:#e8efe6; --muted:#93ab9c; --panel:#18291f;
+  --ivory:#f6efe0; --ivory-edge:#d9ccb0; --pip:#2b1d14; --heart:#e0335a;
+  --gold:#e8c36a; --ok:#5fd4a6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(130% 90% at 50% 0%,var(--felt-3),var(--felt) 70%) fixed;color:var(--chalk);font:15px/1.45 var(--font);-webkit-tap-highlight-color:transparent}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px;
+  padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:15px}
+.brand small{display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:none;margin-top:3px}
+.brand a{color:inherit;text-decoration:none}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--chalk);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer;flex:none}
+h1{font-size:30px;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:20px;margin:0;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font:700 16px/1.2 var(--font);cursor:pointer;background:var(--felt-3);color:var(--chalk);text-align:left;display:flex;flex-direction:column;gap:3px}
+.btn span{font-weight:500;font-size:13px;color:var(--muted)}
+.btn.primary{background:var(--gold);color:#2a1d05}
+.btn.primary span{color:#5a4316}
+.btn.small{padding:10px 14px;font-size:14px;border-radius:11px;text-align:center;flex:1 1 auto}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.icon-btn:focus-visible,.tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.name-in{width:100%;background:var(--panel);color:var(--chalk);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:600 16px/1.2 var(--font)}
+.label{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.banner{background:#3a1222;border:1px solid var(--heart);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rules{font-size:14px;color:var(--muted);display:grid;gap:6px;padding-left:18px;margin:0}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+details[open] summary{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#2a1d05;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.big{font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+/* Spieler */
+.players{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:50px}
+.prow .pname{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdot{width:12px;height:12px;border-radius:50%;flex:none;display:block}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.toggle input{width:22px;height:22px;accent-color:var(--gold)}
+.opps{display:flex;gap:6px;flex-wrap:wrap}
+.opp{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:6px 10px;font-weight:600;font-size:14px}
+.opp small{font:600 11px/1 var(--mono);color:var(--muted)}
+.opp.turn{box-shadow:0 0 0 2px var(--ok)}
+.status{font-weight:700;font-size:17px;min-height:26px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.go{background:var(--ok);box-shadow:0 0 0 4px rgba(95,212,166,.2)}
+.dot.wait{background:var(--heart)}
+.log{font-size:13px;min-height:18px}
+/* Steine */
+.tile{--u:22px;appearance:none;border:0;padding:3px;margin:0;display:inline-grid;grid-auto-flow:column;gap:3px;background:var(--ivory);border-radius:7px;
+  box-shadow:inset 0 -2px 0 var(--ivory-edge),0 2px 4px #0006;cursor:default;flex:none;position:relative}
+.tile.v{grid-auto-flow:row}
+.tile .half{width:var(--u);height:var(--u);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:2px}
+.tile .half i{border-radius:50%;background:var(--pip);margin:12%}
+.tile .half i.o{visibility:hidden}
+.tile.dbl .half i:not(.o){background:var(--heart)}
+.tile::before{content:"";position:absolute;background:var(--ivory-edge)}
+.tile:not(.v)::before{left:50%;top:18%;bottom:18%;width:1px}
+.tile.v::before{top:50%;left:18%;right:18%;height:1px}
+.hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:var(--felt-2);border:1px solid var(--line);border-radius:16px;min-height:70px}
+.hand .tile{--u:30px;cursor:pointer}
+.hand .tile.playable{box-shadow:inset 0 -2px 0 var(--ivory-edge),0 0 0 3px var(--ok)}
+.hand .tile.sel{transform:translateY(-6px);box-shadow:inset 0 -2px 0 var(--ivory-edge),0 0 0 3px var(--gold),0 8px 14px #0008}
+.hand .tile.dim{opacity:.55}
+.table{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:14px 10px;min-height:120px;border-radius:18px;
+  background:radial-gradient(120% 120% at 50% 40%,#21412f,#162a1f);border:1px solid var(--line);align-content:center}
+.table .tile{--u:18px}
+.table .tile.fresh{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(1.35)}to{transform:scale(1)}}
+.end-btn{appearance:none;border:2px dashed var(--gold);background:rgba(232,195,106,.12);color:var(--gold);border-radius:8px;min-width:46px;height:46px;font:800 13px/1 var(--font);cursor:pointer}
+.table .hint{color:var(--muted);font-size:14px}
+.score{font:600 12px/1 var(--mono);color:var(--muted)}
+/* Verbinden */
+.qr{background:#fff;border-radius:14px;padding:10px;width:min(78vw,300px);aspect-ratio:1;align-self:center}
+.qr canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.steps{display:flex;gap:6px}
+.steps b{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps b.on{background:var(--gold)}
+.code{font:12px/1.4 var(--mono);word-break:break-all;background:var(--felt-2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--muted);max-height:90px;overflow:auto}
+textarea{width:100%;min-height:80px;background:var(--felt-2);color:var(--chalk);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 var(--mono)}
+.scanner{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.scanner video{width:min(88vw,420px);aspect-ratio:1;object-fit:cover;border-radius:18px;border:3px solid var(--gold);background:#000}
+@media (prefers-reduced-motion:reduce){.table .tile.fresh{animation:none}}
+</style>
+<!--CUT-->
+</head>
+<body>
+<!--CUT-->
+<div class="app" id="app"></div>
+<div class="scanner" id="scanner" hidden>
+  <p style="font-weight:700">Halte die Kamera auf den Code</p>
+  <video id="scanVideo" playsinline muted></video>
+  <p class="muted" id="scanMsg"></p>
+  <button class="btn small" id="scanCancel" type="button">Abbrechen</button>
+</div>
+<script src="../vendor/qrcode.js"></script>
+<script src="../vendor/jsQR.js"></script>
+<script>
+"use strict";
+const PREVIEW = false;
+const HOME = "../index.html";
+/* ---------- Grundlagen ---------- */
+const $app = document.getElementById("app");
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const store = { get(k, d) { try { const v = localStorage.getItem("hs-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem("hs-" + k, JSON.stringify(v)); } catch {} } };
+let muted = store.get("muted", false), actx = null;
+function tone(kind) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    if (kind === "click") {
+      const len = .06, buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+      const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+      f.type = "bandpass"; f.frequency.value = 2400; g.gain.value = .9; src.buffer = buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t);
+    } else {
+      const notes = kind === "win" ? [523, 659, 784, 1047] : [440, 330];
+      notes.forEach((fq, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "triangle"; o.frequency.value = fq;
+        const st = t + i * .1; g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(.15, st + .02); g.gain.exponentialRampToValueAtTime(.001, st + .4);
+        o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + .45); });
+    }
+  } catch {}
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+
+/* ---------- Domino-Regeln ---------- */
+const ALL = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) ALL.push([a, b]);
+const pips = t => t[0] + t[1];
+const sameTile = (t, u) => (t[0] === u[0] && t[1] === u[1]) || (t[0] === u[1] && t[1] === u[0]);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* Kette: Liste von [links, rechts] in Leserichtung. Enden: chain[0][0] und chain[last][1]. */
+function ends(chain) { return chain.length ? [chain[0][0], chain[chain.length - 1][1]] : null; }
+function fitSides(chain, t) {
+  const e = ends(chain); if (!e) return ["L"];
+  const s = []; if (t[0] === e[0] || t[1] === e[0]) s.push("L"); if (t[0] === e[1] || t[1] === e[1]) s.push("R"); return s;
+}
+function place(chain, t, side) {
+  const e = ends(chain);
+  if (!e) return [[t[0], t[1]]];
+  if (side === "L") { const o = t[1] === e[0] ? [t[0], t[1]] : [t[1], t[0]]; return [o, ...chain]; }
+  const o = t[0] === e[1] ? [t[0], t[1]] : [t[1], t[0]]; return [...chain, o];
+}
+
+/* ---------- Zustand ---------- */
+const MAX_PLAYERS = 4;
+const PCOLORS = ["#e8c36a", "#ff7aa2", "#7fd1ff", "#b6e07a"];
+const S = {
+  view: "menu", name: store.get("name", ""), draw: store.get("dominoDraw", true),
+  host: false, me: 0, players: [], round: 0, wins: {},
+  hand: [], chain: [], counts: {}, stock: 0, turn: null, sel: null, log: "", fresh: -1,
+  over: null, winner: null, reveal: null, lostHost: false, pair: { step: 0, code: "", err: "" },
+};
+const myName = () => (S.name || "").trim().slice(0, 16) || "Ich";
+const player = id => S.players.find(p => p.id === id);
+const pname = id => id === S.me ? "Du" : (player(id)?.name || "Jemand");
+const pcolor = id => PCOLORS[Math.max(0, S.players.findIndex(p => p.id === id)) % PCOLORS.length];
+
+/* ---------- Darstellung ---------- */
+const PIP = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function tileEl(t, opts = {}) {
+  const b = el(opts.button ? "button" : "div", "tile" + (opts.v ? " v" : "") + (t[0] === t[1] ? " dbl" : "") + (opts.cls ? " " + opts.cls : ""));
+  if (opts.button) b.type = "button";
+  b.setAttribute("aria-label", `Stein ${t[0]} zu ${t[1]}`);
+  for (const n of t) {
+    const h = el("span", "half");
+    for (let i = 0; i < 9; i++) h.append(el("i", PIP[n].includes(i) ? "" : "o"));
+    b.append(h);
+  }
+  return b;
+}
+function header() {
+  const h = el("header");
+  const b = el("div", "brand"); const a = el("a", null, "Domino"); a.href = HOME; b.append(a, el("small", null, "Herzensspiele"));
+  const r = el("div", "row");
+  const m = el("button", "icon-btn", muted ? "🔇" : "🔊"); m.type = "button"; m.title = muted ? "Ton an" : "Ton aus";
+  m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };
+  r.append(m);
+  if (S.view !== "menu") { const x = el("button", "icon-btn", "✕"); x.type = "button"; x.title = "Zum Domino-Menü"; x.onclick = () => quitToMenu(); r.append(x); }
+  else { const x = el("a", "icon-btn", "⌂"); x.href = HOME; x.title = "Zur Spielesammlung"; x.style.display = "grid"; x.style.placeItems = "center"; x.style.textDecoration = "none"; r.append(x); }
+  h.append(b, r); return h;
+}
+function render() {
+  $app.replaceChildren(header());
+  ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, game: viewGame }[S.view])();
+}
+function rulesBox() {
+  const d = el("details", "panel"); d.append(el("summary", null, "Spielregeln"));
+  const ul = el("ul", "rules");
+  ["Gespielt wird mit 28 Steinen (Doppel-Sechs). Jeder bekommt 7 Steine, bei 3 oder 4 Spielern 5.",
+   "Reihum legt jeder einen passenden Stein an eines der beiden Enden der Schlange. Die Augenzahl muss übereinstimmen.",
+   "Mit Nachziehen: Wer nicht kann, zieht vom Stapel, bis ein Stein passt. Ohne Nachziehen werden mehr Steine verteilt und wer nicht kann, setzt aus.",
+   "Wer zuerst alle Steine angelegt hat, gewinnt. Geht nichts mehr, gewinnt die kleinste Augensumme auf der Hand.",
+   "Doppelsteine tragen bei uns Herzen statt Punkte."].forEach(t => ul.append(el("li", null, t)));
+  d.append(ul); return d;
+}
+function viewMenu() {
+  const s = el("div", "stack");
+  s.append(el("h1", null, "Leg an, Stein für Stein."));
+  s.append(el("p", "muted", "Domino für 2 bis 4 Spieler. Mit Handys im selben WLAN, ohne Internet, oder mit Computer-Mitspielern."));
+  const demo = el("div", "table"); [[6, 6], [6, 3], [3, 1], [1, 1], [1, 5]].forEach(t => demo.append(tileEl(t, { v: t[0] === t[1] })));
+  s.append(demo);
+  const nameIn = el("input", "name-in"); nameIn.id = "playerName"; nameIn.maxLength = 16; nameIn.placeholder = "Dein Name"; nameIn.value = S.name;
+  nameIn.setAttribute("aria-label", "Dein Name"); nameIn.oninput = () => { S.name = nameIn.value; store.set("name", S.name); };
+  const b1 = el("button", "btn primary"); b1.type = "button"; b1.append("Spiel erstellen", el("span", null, PREVIEW ? "Mit einem oder mehreren Computer-Mitspielern" : "Du bist Gastgeber und holst Handys oder Computer dazu"));
+  b1.onclick = () => { hostInit(); render(); };
+  const b2 = el("button", "btn"); b2.type = "button"; b2.append("Spiel beitreten", el("span", null, "Scanne den QR-Code auf dem Gastgeber-Handy"));
+  b2.onclick = () => startGuest();
+  const b3 = el("button", "btn"); b3.type = "button"; b3.append("Mit dem Computer spielen", el("span", null, "Zum Üben, allein auf diesem Handy"));
+  b3.onclick = () => { hostInit(); addAI(); hostDeal(); };
+  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, n, b3, b1, rulesBox()); }
+  else s.append(nameIn, b1, b2, b3, rulesBox());
+  $app.append(s);
+}
+function viewLobby() {
+  const s = el("div", "stack");
+  if (S.lostHost) s.append(lostBanner());
+  s.append(el("h2", null, S.host ? "Wer spielt mit?" : "Du bist dabei!"));
+  s.append(el("p", "muted", S.host ? `Bis zu ${MAX_PLAYERS} Spieler. Hol Handys per QR-Code dazu oder füll mit Computer-Mitspielern auf.` : `Warte, bis ${player(0)?.name || "der Gastgeber"} das Spiel startet.`));
+  const list = el("div", "players");
+  S.players.filter(p => !p.gone).forEach(p => {
+    const row = el("div", "prow"); const dot = el("i", "pdot"); dot.style.background = pcolor(p.id);
+    row.append(dot, el("span", "pname", p.id === S.me ? p.name + " (du)" : p.name), el("span", "muted", p.kind === "ai" ? "Computer" : p.id === 0 ? "Gastgeber" : "Handy"));
+    if (S.host && p.kind === "ai") { const x = el("button", "icon-btn", "✕"); x.type = "button"; x.title = p.name + " entfernen"; x.onclick = () => { S.players = S.players.filter(q => q.id !== p.id); hostLobby(); render(); }; row.append(x); }
+    list.append(row);
+  });
+  s.append(list);
+  if (S.host) {
+    const tg = el("label", "toggle"); const cb = el("input"); cb.type = "checkbox"; cb.id = "drawOpt"; cb.checked = S.draw;
+    cb.onchange = () => { S.draw = cb.checked; store.set("dominoDraw", S.draw); hostLobby(); };
+    tg.append(el("span", null, "Nachziehen, wenn nichts passt"), cb); s.append(tg);
+    const full = S.players.filter(p => !p.gone).length >= MAX_PLAYERS, r = el("div", "row");
+    if (!PREVIEW) { const ph = el("button", "btn small", "+ Handy"); ph.type = "button"; ph.disabled = full; ph.onclick = () => hostAddPhone(); r.append(ph); }
+    const ai = el("button", "btn small", "+ Computer"); ai.type = "button"; ai.disabled = full; ai.onclick = () => { addAI(); render(); }; r.append(ai);
+    s.append(r);
+    const go = el("button", "btn primary"); go.type = "button";
+    go.append("Los geht's", el("span", null, S.players.length < 2 ? "Es braucht mindestens zwei Spieler" : `${S.players.length} Spieler`));
+    go.disabled = S.players.length < 2; go.onclick = () => hostDeal(); s.append(go);
+  } else s.append(el("p", "muted", S.draw ? "Mit Nachziehen" : "Ohne Nachziehen"));
+  s.append(rulesBox());
+  $app.append(s);
+}
+function viewGame() {
+  const s = el("div", "stack");
+  if (S.lostHost) s.append(lostBanner());
+  const myTurn = S.turn === S.me && !S.over;
+  if (S.over) {
+    const box = el("div", "panel stack");
+    box.append(el("div", "big", S.winner === S.me ? "Du gewinnst! ♥" : pname(S.winner) + " gewinnt!"));
+    box.append(el("p", "muted", S.over === "blocked" ? "Nichts ging mehr. Gewonnen hat die kleinste Augensumme auf der Hand." : (S.winner === S.me ? "Alle deine Steine liegen auf dem Tisch." : pname(S.winner) + " hat alle Steine angelegt.")));
+    if (S.reveal) {
+      const rv = el("div", "stack");
+      S.players.filter(p => p.id !== S.me && S.reveal[p.id]).forEach(p => {
+        const line = el("div", "row"); line.style.alignItems = "center";
+        line.append(el("span", "score", p.name + " (" + S.reveal[p.id].reduce((a, t) => a + pips(t), 0) + "):"));
+        S.reveal[p.id].forEach(t => { const te = tileEl(t); te.style.setProperty("--u", "14px"); line.append(te); });
+        rv.append(line);
+      });
+      box.append(rv);
+    }
+    const sc = el("p", "score", "Siege: " + S.players.map(p => `${p.id === S.me ? "Du" : p.name} ${S.wins[p.id] || 0}`).join(" · ")); box.append(sc);
+    const r = el("div", "row");
+    if (S.host) { const a = el("button", "btn primary small", "Noch eine Runde"); a.type = "button"; a.onclick = () => hostDeal(); r.append(a);
+      const l = el("button", "btn small", "Mitspieler ändern"); l.type = "button"; l.onclick = () => { S.view = "lobby"; S.players = S.players.filter(p => !p.gone); hostLobby(); render(); }; r.append(l); }
+    else r.append(el("p", "muted", `Warte, bis ${player(0)?.name || "der Gastgeber"} eine neue Runde startet.`));
+    box.append(r); s.append(box);
+  } else {
+    const st = el("div", "status");
+    st.append(el("span", "dot " + (myTurn ? "go" : "wait")), document.createTextNode(myTurn ? "Du bist dran." : pname(S.turn) + " ist dran …"));
+    s.append(st);
+  }
+  if (S.log) s.append(el("p", "muted log", S.log));
+  const opps = el("div", "opps");
+  S.players.filter(p => p.id !== S.me).forEach(p => {
+    const o = el("div", "opp" + (S.turn === p.id && !S.over ? " turn" : "")); const dot = el("i", "pdot"); dot.style.background = pcolor(p.id);
+    o.append(dot, el("span", null, p.name), el("small", null, p.gone ? "weg" : (S.counts[p.id] ?? 0) + " Steine"));
+    opps.append(o);
+  });
+  opps.append(el("span", "score", S.draw ? `Stapel: ${S.stock}` : "ohne Nachziehen"));
+  s.append(opps);
+  // Tisch
+  const table = el("div", "table");
+  const selT = S.sel != null ? S.hand[S.sel] : null;
+  const sides = myTurn && selT ? fitSides(S.chain, selT) : [];
+  const endBtn = side => { const b = el("button", "end-btn", side === "L" ? "◀ hier" : "hier ▶"); b.type = "button"; b.onclick = () => playSel(side); return b; };
+  if (!S.chain.length) {
+    if (sides.length) table.append(endBtn("R")); else table.append(el("span", "hint", myTurn ? "Wähle einen Stein und leg ihn in die Mitte." : "Der Tisch ist noch leer."));
+  } else {
+    if (S.chain.length && sides.includes("L")) table.append(endBtn("L"));
+    S.chain.forEach((t, i) => table.append(tileEl(t, { v: t[0] === t[1], cls: i === S.fresh ? "fresh" : "" })));
+    if (sides.includes("R")) table.append(endBtn("R"));
+  }
+  s.append(table);
+  // Hand
+  s.append(el("div", "label", "Deine Steine"));
+  const hand = el("div", "hand");
+  const canAny = S.hand.some(t => fitSides(S.chain, t).length);
+  S.hand.forEach((t, i) => {
+    const ok = fitSides(S.chain, t).length > 0;
+    const b = tileEl(t, { button: true, cls: (S.sel === i ? "sel" : "") + (myTurn ? (ok ? " playable" : " dim") : "") });
+    b.onclick = () => {
+      if (!myTurn) return;
+      if (!ok) { toast("Dieser Stein passt gerade nicht."); return; }
+      S.sel = i; const sd = fitSides(S.chain, t);
+      if (sd.length === 1 || (ends(S.chain) && ends(S.chain)[0] === ends(S.chain)[1])) playSel(sd[0]); else render();
+    };
+    hand.append(b);
+  });
+  if (!S.hand.length) hand.append(el("span", "muted", "Keine Steine mehr"));
+  s.append(hand);
+  if (myTurn && !canAny) {
+    const r = el("div", "row");
+    if (S.draw && S.stock > 0) { const d = el("button", "btn primary small", "Stein ziehen"); d.type = "button"; d.onclick = () => act({ t: "draw" }); r.append(d); }
+    else { const p = el("button", "btn primary small", "Passen"); p.type = "button"; p.onclick = () => act({ t: "pass" }); r.append(p); }
+    s.append(r);
+  } else if (myTurn && S.sel != null && sides.length > 1) s.append(el("p", "muted", "Der Stein passt an beide Enden. Tippe auf „hier“, wo er hin soll."));
+  $app.append(s);
+}
+function playSel(side) {
+  const t = S.hand[S.sel]; if (!t) return;
+  S.sel = null; act({ t: "play", tile: t, side });
+}
+function act(m) { if (S.host) hostAction(0, m); else sendDC(hostDC, m); }
+
+/* ---------- Gastgeber ---------- */
+const peers = new Map();
+let nextId = 1, pending = null;
+const G = { hands: {}, stock: [], chain: [], turn: null, passes: 0 };
+function hostInit() { closeAll(); S.host = true; S.me = 0; S.round = 0; S.wins = {}; S.lostHost = false; nextId = 1; S.players = [{ id: 0, name: myName(), kind: "host" }]; S.view = "lobby"; }
+function addAI() { const n = S.players.filter(p => p.kind === "ai").length + 1; S.players.push({ id: nextId++, name: "Computer" + (n > 1 ? " " + n : ""), kind: "ai" }); hostLobby(); }
+function pubPlayers() { return S.players.map(({ id, name, kind, gone }) => ({ id, name, kind, gone: !!gone })); }
+function hostLobby() { broadcast({ t: "lobby", players: pubPlayers(), draw: S.draw }); }
+function broadcast(m) { for (const [, p] of peers) sendDC(p.dc, m); }
+function sendTo(id, m) { const p = peers.get(id); if (p) sendDC(p.dc, m); }
+function sendDC(ch, m) { try { ch && ch.readyState === "open" && ch.send(JSON.stringify(m)); } catch {} }
+function activePlayers() { return S.players.filter(p => !p.gone); }
+function hostDeal() {
+  S.players = S.players.filter(p => !p.gone);
+  if (S.players.length < 2) { S.view = "lobby"; render(); return; }
+  const n = S.players.length, per = S.draw ? (n === 2 ? 7 : 5) : 7;
+  const deck = shuffle(ALL); G.hands = {};
+  S.players.forEach(p => { G.hands[p.id] = deck.splice(0, per); });
+  G.stock = S.draw ? deck : []; G.chain = []; G.passes = 0;
+  // Wer den höchsten Doppelstein hat, beginnt. Sonst reihum.
+  let start = null, best = -1;
+  S.players.forEach(p => G.hands[p.id].forEach(t => { if (t[0] === t[1] && t[0] > best) { best = t[0]; start = p.id; } }));
+  G.turn = start != null ? start : S.players[S.round % n].id;
+  S.round++; S.over = null; S.winner = null; S.reveal = null;
+  hostLobby();
+  hostSync(`${player(G.turn).name} beginnt${best >= 0 ? " mit dem höchsten Doppelstein" : ""}.`, -1, true);
+}
+function hostSync(log, fresh, newGame) {
+  const counts = {}; S.players.forEach(p => counts[p.id] = (G.hands[p.id] || []).length);
+  const base = { t: "state", chain: G.chain, counts, stock: G.stock.length, turn: G.turn, log: log || "", fresh, draw: S.draw, newGame: !!newGame };
+  for (const p of S.players) if (p.kind === "phone") sendTo(p.id, { ...base, hand: G.hands[p.id] });
+  applyState({ ...base, hand: G.hands[0], logMine: log });
+  aiMaybe();
+}
+function nextAfter(id) {
+  const ps = S.players, i = ps.findIndex(p => p.id === id);
+  for (let k = 1; k <= ps.length; k++) { const p = ps[(i + k) % ps.length]; if (!p.gone) return p.id; }
+  return id;
+}
+function canPlay(id) { return (G.hands[id] || []).some(t => fitSides(G.chain, t).length); }
+function hostAction(id, m) {
+  if (S.view !== "game" || S.over || G.turn !== id) return;
+  const hand = G.hands[id]; const nm = player(id)?.name || "Jemand";
+  if (m.t === "play") {
+    const t = Array.isArray(m.tile) ? [m.tile[0] | 0, m.tile[1] | 0] : null;
+    const idx = t ? hand.findIndex(u => sameTile(u, t)) : -1; if (idx < 0) return;
+    const sd = fitSides(G.chain, hand[idx]); const side = sd.includes(m.side) ? m.side : sd[0]; if (!side) return;
+    const tile = hand.splice(idx, 1)[0];
+    G.chain = place(G.chain, tile, side); G.passes = 0;
+    const fresh = side === "L" ? 0 : G.chain.length - 1;
+    if (!hand.length) return hostEnd(id, "out", `${nm} legt den letzten Stein.`);
+    G.turn = nextAfter(id);
+    return hostSync(`${nm} legt ${tile[0]}|${tile[1]} an.`, fresh);
+  }
+  if (m.t === "draw") {
+    if (!S.draw || !G.stock.length || canPlay(id)) return;
+    hand.push(G.stock.pop());
+    return hostSync(`${nm} zieht einen Stein.`, -1);
+  }
+  if (m.t === "pass") {
+    if (canPlay(id) || (S.draw && G.stock.length)) return;
+    G.passes++;
+    if (G.passes >= activePlayers().length) return hostBlocked();
+    G.turn = nextAfter(id);
+    return hostSync(`${nm} kann nicht und setzt aus.`, -1);
+  }
+}
+function hostBlocked() {
+  let w = null, low = Infinity;
+  S.players.forEach(p => { if (p.gone) return; const sum = G.hands[p.id].reduce((a, t) => a + pips(t), 0); if (sum < low) { low = sum; w = p.id; } });
+  hostEnd(w, "blocked", "Nichts geht mehr.");
+}
+function hostEnd(w, how, log) {
+  const reveal = {}; S.players.forEach(p => reveal[p.id] = G.hands[p.id] || []);
+  S.wins[w] = (S.wins[w] || 0) + 1;
+  hostSync(log, G.chain.length - 1);
+  const m = { t: "end", winner: w, how, reveal, wins: S.wins };
+  broadcast(m); applyEnd(m);
+}
+function hostOnMsg(id, m) {
+  if (m.t === "hello") {
+    if (!pending || pending.id !== id) return;
+    peers.set(id, pending); pending = null; clearTimeout(ctTimer);
+    const name = String(m.name || "").trim().slice(0, 16) || "Spieler " + (S.players.length + 1);
+    S.players.push({ id, name, kind: "phone" });
+    sendTo(id, { t: "welcome", you: id }); hostLobby(); S.view = "lobby"; buzz(60); toast(name + " ist dabei ♥"); render();
+  } else if (m.t === "play" || m.t === "draw" || m.t === "pass") hostAction(id, m);
+  else if (m.t === "bye") hostPeerGone(id);
+}
+function hostPeerGone(id) {
+  if (pending && pending.id === id && !peers.has(id)) return;
+  const p = player(id), peer = peers.get(id);
+  if (peer) { peers.delete(id); try { peer.dc.close(); peer.pc.close(); } catch {} }
+  if (!p || p.gone) return;
+  p.gone = true; toast(p.name + " hat das Spiel verlassen");
+  if (S.view !== "game") { S.players = S.players.filter(q => q.id !== id); hostLobby(); render(); return; }
+  hostLobby();
+  if (S.over) { render(); return; }
+  if (activePlayers().length < 2) return hostEnd(activePlayers()[0]?.id ?? 0, "out", p.name + " hat das Spiel verlassen.");
+  if (G.turn === id) G.turn = nextAfter(id);
+  hostSync(p.name + " hat das Spiel verlassen.", -1);
+}
+let aiTimer = 0;
+function aiMaybe() {
+  clearTimeout(aiTimer);
+  const p = player(G.turn); if (!S.host || S.over || !p || p.kind !== "ai") return;
+  aiTimer = setTimeout(() => {
+    if (S.over || G.turn !== p.id) return;
+    const hand = G.hands[p.id];
+    const opts = hand.map(t => ({ t, sd: fitSides(G.chain, t) })).filter(o => o.sd.length);
+    if (opts.length) {
+      opts.sort((a, b) => (b.t[0] === b.t[1]) - (a.t[0] === a.t[1]) || pips(b.t) - pips(a.t));
+      const o = opts[0]; hostAction(p.id, { t: "play", tile: o.t, side: o.sd[Math.floor(Math.random() * o.sd.length)] });
+    } else if (S.draw && G.stock.length) hostAction(p.id, { t: "draw" });
+    else hostAction(p.id, { t: "pass" });
+  }, 900);
+}
+async function hostAddPhone() {
+  if (!webrtcOk()) { toast("Dieser Browser kann keine direkte Verbindung aufbauen."); return; }
+  dropPending(); S.view = "pair"; S.pair = { step: 1, code: "", err: "" }; render();
+  const id = nextId++;
+  try {
+    const pc = new RTCPeerConnection({ iceServers: [] }); const dc = pc.createDataChannel("dom", { ordered: true });
+    pending = { id, pc, dc };
+    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } hostOnMsg(id, m); };
+    dc.onclose = () => hostPeerGone(id);
+    pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState)) hostPeerGone(id); };
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+    if (!pending || pending.id !== id) return;
+    S.pair.code = encodeDesc(pc.localDescription);
+  } catch (e) { S.pair.err = e.message === "nocand" ? "Kein WLAN gefunden. Ist das Handy mit einem WLAN oder Hotspot verbunden?" : "Konnte keinen Code erstellen."; }
+  render();
+}
+async function hostGotAnswer(code) {
+  try { const d = decodeDesc(code); if (d.type !== "answer") throw new Error("type"); await pending.pc.setRemoteDescription(d); S.pair.step = 3; S.pair.err = ""; }
+  catch (e) { S.pair.err = e.message === "type" ? "Das war der falsche Code. Scanne den Code, den das andere Handy jetzt zeigt." : "Der Code konnte nicht gelesen werden."; }
+  render(); connectTimeout();
+}
+function dropPending() { if (pending) { try { pending.dc.close(); pending.pc.close(); } catch {} pending = null; } }
+
+/* ---------- Mitspieler-Handy ---------- */
+let hostPC = null, hostDC = null;
+function startGuest(code) {
+  if (!webrtcOk()) { toast("Dieser Browser kann keine direkte Verbindung aufbauen."); return; }
+  closeAll(); S.host = false; S.me = -1; S.players = []; S.lostHost = false; S.view = "pair"; S.pair = { step: 1, code: "", err: "" }; render();
+  if (code) guestGotOffer(code); else openScanner(guestGotOffer);
+}
+async function guestGotOffer(code) {
+  try {
+    const d = decodeDesc(code); if (d.type !== "offer") throw new Error("type");
+    closeAll();
+    const pc = hostPC = new RTCPeerConnection({ iceServers: [] });
+    pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState)) guestLost(); };
+    pc.ondatachannel = e => {
+      const ch = hostDC = e.channel;
+      ch.onopen = () => { sendDC(ch, { t: "hello", name: myName() }); S.view = "lobby"; buzz(60); toast("Verbunden!"); render(); };
+      ch.onclose = () => guestLost();
+      ch.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } guestOnMsg(m); };
+    };
+    await pc.setRemoteDescription(d); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+    S.pair.code = encodeDesc(pc.localDescription); S.pair.step = 2; S.pair.err = "";
+  } catch (e) {
+    S.pair.err = e.message === "type" ? "Das ist ein Antwort-Code. Scanne den Code auf dem Gastgeber-Handy."
+      : e.message === "nocand" ? "Kein WLAN gefunden. Ist das Handy mit einem WLAN oder Hotspot verbunden?" : "Der Code konnte nicht gelesen werden.";
+  }
+  render(); if (S.pair.step === 2) connectTimeout();
+}
+function guestLost() { if (S.host || S.lostHost || S.view === "menu" || S.view === "pair") return; S.lostHost = true; render(); }
+const cleanTile = t => Array.isArray(t) ? [Math.min(6, Math.max(0, t[0] | 0)), Math.min(6, Math.max(0, t[1] | 0))] : [0, 0];
+function guestOnMsg(m) {
+  if (m.t === "welcome") { S.me = m.you | 0; render(); }
+  else if (m.t === "lobby") {
+    S.players = Array.isArray(m.players) ? m.players.map(p => ({ id: p.id | 0, name: String(p.name || "").slice(0, 16), kind: p.kind, gone: !!p.gone })) : S.players;
+    S.draw = !!m.draw; render();
+  }
+  else if (m.t === "state") applyState({ ...m, chain: (m.chain || []).map(cleanTile), hand: (m.hand || []).map(cleanTile) });
+  else if (m.t === "end") applyEnd(m);
+}
+
+/* ---------- Gemeinsam ---------- */
+function applyState(m) {
+  const before = S.chain.length;
+  if (m.newGame) { S.over = null; S.winner = null; S.reveal = null; }
+  S.view = "game"; S.chain = m.chain; S.hand = m.hand || []; S.counts = m.counts || {}; S.stock = m.stock | 0;
+  S.turn = m.turn; S.draw = !!m.draw; S.fresh = m.fresh; S.sel = null;
+  S.log = (m.log || "").replace(new RegExp("^" + escapeRe(myName()) + " "), "Du ");
+  if (S.chain.length !== before) tone("click");
+  if (S.turn === S.me && !S.over) buzz(30);
+  render();
+}
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function applyEnd(m) {
+  S.over = m.how === "blocked" ? "blocked" : "out"; S.winner = m.winner; S.wins = m.wins || S.wins;
+  S.reveal = {}; for (const k in (m.reveal || {})) S.reveal[k] = (m.reveal[k] || []).map(cleanTile);
+  tone(S.winner === S.me ? "win" : "lose"); render();
+}
+
+/* ---------- Offline-Verbindung (WebRTC, Signal per QR-Code) ---------- */
+const FP = { x: "actpass", a: "active", p: "passive" };
+function b64u(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return [...atob(s)].map(c => c.charCodeAt(0)); }
+function encodeDesc(desc) {
+  const L = desc.sdp.split(/\r?\n/); const get = p => (L.find(l => l.startsWith(p)) || "").slice(p.length).trim();
+  const fp = get("a=fingerprint:sha-256").split(":").map(h => parseInt(h, 16));
+  const setup = Object.keys(FP).find(k => FP[k] === get("a=setup:")) || "x";
+  const cands = [];
+  for (const l of L) {
+    if (!l.startsWith("a=candidate:")) continue;
+    const p = l.slice(12).split(" ");
+    if (p[1] !== "1" || p[2].toLowerCase() !== "udp") continue;
+    const c = p[4] + "_" + p[5]; if (!cands.includes(c)) cands.push(c);
+  }
+  if (!cands.length) throw new Error("nocand");
+  return ["KW1", desc.type === "offer" ? "o" : "a", get("a=mid:"), setup, get("a=ice-ufrag:"), get("a=ice-pwd:"), b64u(fp), cands.slice(0, 6).join("*")].join("|");
+}
+function decodeDesc(code) {
+  code = safeDecode(code.trim()); const m = code.match(/KW1\|[^\s"'#&]+/); if (!m) throw new Error("badcode");
+  const p = m[0].split("|"); if (p.length < 8) throw new Error("badcode");
+  const [, t, mid, setup, ufrag, pwd, fpb, cs] = p;
+  const fp = unb64u(fpb).map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(":");
+  const cand = cs.split("*").map((c, i) => { const j = c.lastIndexOf("_"); return `a=candidate:${i + 1} 1 udp ${2122260223 - i * 256} ${c.slice(0, j)} ${c.slice(j + 1)} typ host generation 0`; });
+  const sdp = ["v=0", "o=- 4611731400430051336 2 IN IP4 127.0.0.1", "s=-", "t=0 0", `a=group:BUNDLE ${mid}`, "a=msid-semantic: WMS",
+    "m=application 9 UDP/DTLS/SCTP webrtc-datachannel", "c=IN IP4 0.0.0.0", ...cand,
+    `a=ice-ufrag:${ufrag}`, `a=ice-pwd:${pwd}`, "a=ice-options:trickle", `a=fingerprint:sha-256 ${fp}`, `a=setup:${FP[setup]}`,
+    `a=mid:${mid}`, "a=sctp-port:5000", "a=max-message-size:262144", ""].join("\r\n");
+  return { type: t === "o" ? "offer" : "answer", sdp };
+}
+function safeDecode(s) { try { return decodeURIComponent(s); } catch { return s; } }
+function webrtcOk() { try { return typeof RTCPeerConnection === "function"; } catch { return false; } }
+function gathered(p) {
+  return new Promise(res => {
+    if (p.iceGatheringState === "complete") return res();
+    const t = setTimeout(res, 4000);
+    p.addEventListener("icegatheringstatechange", () => { if (p.iceGatheringState === "complete") { clearTimeout(t); res(); } });
+  });
+}
+let ctTimer = null;
+function connectTimeout() {
+  clearTimeout(ctTimer);
+  ctTimer = setTimeout(() => { if (S.view === "pair") { S.pair.err = "Die Handys finden sich nicht. Sind beide im selben WLAN? Manche Gäste-WLANs blockieren Verbindungen zwischen Geräten, dann hilft ein Handy-Hotspot."; render(); } }, 20000);
+}
+function shareUrl(code) { const base = location.protocol.startsWith("http") ? location.origin + location.pathname : ""; return base ? base + "#join=" + encodeURIComponent(code) : code; }
+function qrCanvas(text) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4, sc = 8, c = document.createElement("canvas");
+  c.width = c.height = (n + m * 2) * sc; const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#14231c";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + m) * sc, (r + m) * sc, sc, sc);
+  const w = el("div", "qr"); w.append(c); return w;
+}
+function viewPair() {
+  const s = el("div", "stack"), P = S.pair;
+  const steps = el("div", "steps"); for (let i = 1; i <= 3; i++) steps.append(el("b", i <= P.step ? "on" : "")); s.append(steps);
+  if (S.host) {
+    if (P.step === 1) {
+      s.append(el("h2", null, "1. Lass das neue Handy diesen Code scannen"));
+      s.append(el("p", "muted", "Dort Domino öffnen, „Spiel beitreten“ tippen und diesen Code scannen."));
+      if (P.code) {
+        s.append(qrCanvas(shareUrl(P.code)));
+        const nx = el("button", "btn primary"); nx.type = "button"; nx.append("Weiter: Antwort scannen", el("span", null, "Sobald das andere Handy einen Code zeigt"));
+        nx.onclick = () => { P.step = 2; render(); openScanner(hostGotAnswer); }; s.append(nx);
+      } else if (!P.err) s.append(el("p", null, "Code wird erstellt …"));
+    } else if (P.step === 2) {
+      s.append(el("h2", null, "2. Scanne jetzt den Code des anderen Handys"));
+      const sc = el("button", "btn primary", "Kamera öffnen"); sc.type = "button"; sc.onclick = () => openScanner(hostGotAnswer); s.append(sc);
+      const back = el("button", "btn small", "Meinen Code nochmal zeigen"); back.type = "button"; back.onclick = () => { P.step = 1; render(); }; s.append(back);
+    } else s.append(el("h2", null, "3. Verbinde …"), el("p", "muted", "Gleich ist das Handy dabei."));
+    const cancel = el("button", "btn small", "Zurück zur Spielerliste"); cancel.type = "button";
+    cancel.onclick = () => { closeScanner(); dropPending(); clearTimeout(ctTimer); S.view = "lobby"; render(); }; s.append(cancel);
+  } else {
+    if (P.step === 1) {
+      s.append(el("h2", null, "1. Scanne den Code des Gastgebers"));
+      const sc = el("button", "btn primary", "Kamera öffnen"); sc.type = "button"; sc.onclick = () => openScanner(guestGotOffer); s.append(sc);
+    } else {
+      s.append(el("h2", null, "2. Jetzt scannt der Gastgeber diesen Code"));
+      s.append(el("p", "muted", "Dort auf „Weiter: Antwort scannen“ tippen. Danach verbinden sich die Handys von allein."));
+      s.append(qrCanvas(P.code));
+    }
+  }
+  if (P.err) { const b = el("div", "banner"); b.append(el("span", null, P.err)); s.append(b); }
+  const det = el("details", "panel"); det.append(el("summary", null, "Kamera geht nicht? Code als Text"));
+  const inner = el("div", "stack");
+  if (P.code && !(S.host && P.step >= 2)) {
+    inner.append(el("p", "muted", "Dein Code:")); const code = el("div", "code", P.code); inner.append(code);
+    const cp = el("button", "btn small", "Code kopieren"); cp.type = "button";
+    cp.onclick = () => { navigator.clipboard?.writeText(P.code).then(() => toast("Kopiert"), () => selectText(code)); }; inner.append(cp);
+  }
+  const ta = el("textarea"); ta.id = "pasteCode"; ta.placeholder = "Code des anderen Handys hier einfügen"; inner.append(ta);
+  const ok = el("button", "btn small", "Code übernehmen"); ok.type = "button";
+  ok.onclick = () => { const v = ta.value; if (!v.trim()) return; if (S.host) hostGotAnswer(v); else guestGotOffer(v); };
+  inner.append(ok); det.append(inner); s.append(det);
+  $app.append(s);
+}
+function selectText(node) { try { const r = document.createRange(); r.selectNodeContents(node); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch {} }
+function lostBanner() {
+  const b = el("div", "banner"); b.append(el("span", null, "Die Verbindung zum Gastgeber ist abgebrochen."));
+  const x = el("button", "btn small", "Neu verbinden"); x.type = "button"; x.style.flex = "0 0 auto"; x.onclick = () => quitToMenu(); b.append(x); return b;
+}
+function closeAll() {
+  clearTimeout(aiTimer); dropPending();
+  for (const [, p] of peers) { sendDC(p.dc, { t: "bye" }); try { p.dc.close(); p.pc.close(); } catch {} }
+  peers.clear();
+  if (hostDC) sendDC(hostDC, { t: "bye" });
+  try { hostDC && hostDC.close(); } catch {} try { hostPC && hostPC.close(); } catch {}
+  hostDC = hostPC = null;
+}
+
+/* ---------- QR-Scanner ---------- */
+const scanner = { stream: null, raf: 0, cb: null };
+async function openScanner(cb) {
+  const box = document.getElementById("scanner"), v = document.getElementById("scanVideo"), msg = document.getElementById("scanMsg");
+  scanner.cb = cb; msg.textContent = ""; box.hidden = false;
+  try { scanner.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); v.srcObject = scanner.stream; await v.play(); }
+  catch (e) { msg.textContent = "Kamera nicht verfügbar. Erlaube den Kamerazugriff oder nutze „Code als Text“."; return; }
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); let lastT = 0;
+  const loop = t => {
+    if (!scanner.stream) return;
+    if (t - lastT > 120 && v.videoWidth) {
+      lastT = t; const sz = Math.min(v.videoWidth, v.videoHeight, 720), sx = (v.videoWidth - sz) / 2, sy = (v.videoHeight - sz) / 2;
+      c.width = c.height = Math.min(sz, 480); g.drawImage(v, sx, sy, sz, sz, 0, 0, c.width, c.height);
+      const img = g.getImageData(0, 0, c.width, c.height), r = jsQR(img.data, c.width, c.height, { inversionAttempts: "dontInvert" });
+      if (r && /KW1\|/.test(safeDecode(r.data))) { buzz(30); const f = scanner.cb; closeScanner(); f(r.data); return; }
+    }
+    scanner.raf = requestAnimationFrame(loop);
+  };
+  scanner.raf = requestAnimationFrame(loop);
+}
+function closeScanner() {
+  cancelAnimationFrame(scanner.raf);
+  if (scanner.stream) scanner.stream.getTracks().forEach(t => t.stop());
+  scanner.stream = null; document.getElementById("scanner").hidden = true;
+}
+document.getElementById("scanCancel").onclick = () => closeScanner();
+
+/* ---------- Sonstiges ---------- */
+let toastT = 0;
+function toast(t) {
+  document.querySelectorAll(".toast").forEach(n => n.remove());
+  const n = el("div", "toast", t); n.setAttribute("role", "status"); document.body.append(n);
+  clearTimeout(toastT); toastT = setTimeout(() => n.remove(), 2200);
+}
+function quitToMenu() {
+  closeScanner(); closeAll(); clearTimeout(ctTimer);
+  Object.assign(S, { view: "menu", host: false, players: [], over: null, lostHost: false, chain: [], hand: [], pair: { step: 0, code: "", err: "" } });
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  render();
+}
+window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC) sendDC(hostDC, { t: "bye" }); });
+
+const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
+if (joinCode) startGuest(safeDecode(joinCode)); else render();
+if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); } catch {} }
+</script>
+<!--CUT-->
+</body>
+</html>
+<!--CUT-->
