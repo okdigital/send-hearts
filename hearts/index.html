@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
@@ -174,6 +176,21 @@ body.xmas .app{position:relative;z-index:1}
 .ptab.turn{box-shadow:0 0 0 2px var(--ok)}
 .log{font-size:13px;min-height:18px}
 @media (prefers-reduced-motion:reduce){.cell.last{animation:none}body.xmas::after,.tree .cell.star::after{animation:none}}
+.btn.challenge{background:linear-gradient(135deg,#3a2a0e,#5a3a14);border:1px solid #d9a441}
+.btn.challenge span{color:#e9cf9a}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--chalk);cursor:pointer}
+.check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--hull)}
+.check a{color:#8fc9ff}
+.ch-err{color:#ff9db5;font-weight:600;margin:0}
+.ch-head{display:flex;align-items:center;gap:16px}
+.ch-count{display:flex;align-items:baseline;gap:6px}
+.ch-count b{font:900 40px/1 var(--font);color:var(--flare);font-variant-numeric:tabular-nums}
+.ch-count span{color:var(--muted);font-weight:700}
+.ch-top ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px}
+.ch-top li span{display:inline-block;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.ch-top li b{float:right;font-family:var(--mono)}
+p.small{font-size:13px;margin:0}
+p.small a{color:#8fc9ff}
 </style>
 <!--CUT-->
 </head>
@@ -187,6 +204,7 @@ body.xmas .app{position:relative;z-index:1}
   <button class="btn small" id="scanCancel" type="button">Abbrechen</button>
 </div>
 <script src="../hs-update.js"></script>
+<script src="../challenge-config.js"></script>
 <script src="../vendor/qrcode.js"></script>
 <script src="../vendor/jsQR.js"></script>
 <script>
@@ -480,11 +498,13 @@ function treeEl(opts) {
   }
   wrap.append(b, el("div", "trunk")); return wrap;
 }
+/* In Friedrichstadt steht das Herz für „I love it“: ein Treffer heißt „Herz angekommen!“, ein volles Boot ist „ganz begeistert“. */
+const FW = (fried, other) => isFried() ? fried : other;
 function fleetChips(sunkIdx, label) {
   const f = el("div", "fleet");
   boatGroups().forEach(g => {
     const n = g.idx.filter(i => sunkIdx.includes(i)).length, down = n === g.idx.length;
-    const c = el("div", "chip" + (down ? " down" : "")); c.title = g.name + (g.idx.length > 1 ? ` (${n} von ${g.idx.length} verliebt)` : down ? " (verliebt)" : "");
+    const c = el("div", "chip" + (down ? " down" : "")); const w = FW("begeistert", "verliebt"); c.title = g.name + (g.idx.length > 1 ? ` (${n} von ${g.idx.length} ${w})` : down ? ` (${w})` : "");
     c.append(el("b", null, g.name)); for (let k = 0; k < g.l; k++) c.append(el("i"));
     if (g.idx.length > 1) c.append(el("small", null, `${n}/${g.idx.length}`));
     f.append(c);
@@ -496,7 +516,7 @@ function render() {
   document.body.classList.toggle("xmas", isTree());
   document.body.dataset.scene = String(S.scene % SCENES.length);
   $app.replaceChildren(header());
-  ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, place: viewPlace, battle: viewBattle }[S.view])();
+  ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, place: viewPlace, battle: viewBattle, challenge: viewChallenge, cgame: viewCGame }[S.view])();
 }
 
 function viewMenu() {
@@ -523,6 +543,8 @@ function viewMenu() {
   b2.onclick = () => startGuest();
   const b3 = el("button", "btn"); b3.type = "button"; b3.append("Mit dem Computer spielen", el("span", null, "Zum Üben, allein auf diesem Handy"));
   b3.onclick = () => { hostInit(); addAI(); hostStartRound(); };
+  const b4 = el("button", "btn challenge"); b4.type = "button"; b4.append("🏆 Challenge accepted", el("span", null, "Friedrichstadt: Wer findet alle Boote mit den wenigsten Herzen?"));
+  b4.onclick = () => chEnter();
   const rules = el("details", "panel"); rules.append(el("summary", null, "Spielregeln"));
   const ul = el("ul", "rules");
   (isTree() ? ["Jeder hängt heimlich 24 Kugeln in seinen Weihnachtsbaum.",
@@ -533,11 +555,11 @@ function viewMenu() {
      : "Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
    "Boote liegen waagerecht oder senkrecht und brauchen etwas Platz: Sie dürfen sich nicht berühren, auch nicht über Eck.",
    "Ihr seid reihum dran und schickt ein Herz aufs Wasser eines Mitspielers. Wem, entscheidest du selbst. Kommt es bei einem Boot an, darfst du gleich noch eins schicken.",
-   "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser.",
-   "Sind alle Boote eines Spielers verliebt, ist er raus. Wer als Letzter noch freie Boote hat, gewinnt."]).forEach(t => ul.append(el("li", null, t)));
+   FW("Kommt ein Herz an, heißt es „Herz angekommen!“. Liegt auf jedem Feld eines Boots ein Herz, ist es ganz begeistert. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser.", "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser."),
+   FW("Sind alle Boote eines Spielers begeistert, ist er raus. Wer als Letzter noch unentdeckte Boote hat, gewinnt.", "Sind alle Boote eines Spielers verliebt, ist er raus. Wer als Letzter noch freie Boote hat, gewinnt.")]).forEach(t => ul.append(el("li", null, t)));
   rules.append(ul);
-  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, b1, rules); }
-  else s.append(nameIn, pick, preview, b1, b2, b3, rules);
+  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, b4, b1, rules); }
+  else s.append(nameIn, pick, preview, b1, b2, b3, b4, rules);
   $app.append(s);
 }
 
@@ -895,12 +917,12 @@ function guestLost() {
 function guestOnMsg(m) {
   if (m.t === "welcome") { S.me = m.you | 0; render(); }
   else if (m.t === "lobby") {
-    S.players = Array.isArray(m.players) ? m.players.map(p => ({ id: p.id | 0, name: String(p.name || "").slice(0, 16), kind: p.kind, out: !!p.out, gone: !!p.gone })) : S.players;
-    if (S.view === "lobby") { S.theme = m.theme; S.scene = m.scene | 0; }
+    S.players = Array.isArray(m.players) ? m.players.slice(0, MAX_PLAYERS).map(p => ({ id: p.id | 0, name: String(p.name || "").slice(0, 16), kind: ["host", "ai", "phone"].includes(p.kind) ? p.kind : "phone", out: !!p.out, gone: !!p.gone })) : S.players;
+    if (S.view === "lobby") { S.theme = m.theme; S.scene = Math.max(0, m.scene | 0); }
     render();
   }
-  else if (m.t === "place") { S.theme = m.theme; S.round = m.round | 0; S.scene = m.scene | 0; S.readyIds = m.ready || []; newRound(); }
-  else if (m.t === "ready") { S.readyIds = Array.isArray(m.ids) ? m.ids : []; if (S.view === "place") render(); }
+  else if (m.t === "place") { S.theme = m.theme; S.round = m.round | 0; S.scene = Math.max(0, m.scene | 0); S.readyIds = Array.isArray(m.ready) ? m.ready.map(v => v | 0) : []; newRound(); }
+  else if (m.t === "ready") { S.readyIds = Array.isArray(m.ids) ? m.ids.map(v => v | 0) : []; if (S.view === "place") render(); }
   else if (m.t === "battle") startBattle(m.turn | 0);
   else if (m.t === "shot") {
     if (S.view !== "battle" || !S.fleet) return;
@@ -911,7 +933,7 @@ function guestOnMsg(m) {
   else if (m.t === "res") applyRes(m);
   else if (m.t === "turn") applyTurn(m.id | 0);
   else if (m.t === "end") applyEnd(m.winner | 0);
-  else if (m.t === "scene") { S.scene = m.v | 0; render(); }
+  else if (m.t === "scene") { S.scene = Math.max(0, m.v | 0); render(); }
 }
 
 /* ---------- Spielzüge (alle Geräte) ---------- */
@@ -966,12 +988,14 @@ function applyRes(m) {
   if (mine) S.lastMine = k;
   const hit = m.r !== "miss";
   if (byMe || mine) { tone(!hit ? "miss" : (m.r === "sunk" && !isTree()) || m.out ? "sunk" : "hit"); if (hit) buzz(mine ? 80 : 40); }
-  const word = isTree() ? (hit ? "★ Kugel gefunden" : "♥ daneben") : (m.r === "sunk" ? "♥ " + (m.name || "Ein Boot") + " verliebt" : hit ? "♥ Treffer" : "♥ daneben");
+  const word = isTree() ? (hit ? "★ Kugel gefunden" : "♥ daneben") : (m.r === "sunk" ? "♥ " + (m.name || "Ein Boot") + FW(" ist ganz begeistert!", " verliebt") : hit ? FW("♥ Herz angekommen!", "♥ Treffer") : "♥ daneben");
   S.log = `${pname(m.from)} → ${m.target === S.me ? "dich" : pname(m.target)}: ${word}`;
-  if (!isTree() && m.r === "sunk") toast(byMe ? `${m.name} hat sich in dich verliebt ♥` : mine ? `Dein Boot „${m.name}“ hat sich in ${pname(m.from)} verliebt` : S.log);
+  if (!isTree() && m.r === "sunk") toast(isFried() ? (byMe ? `Ganz begeistert! ${m.name} ♥` : mine ? `Dein Boot „${m.name}“ ist ganz begeistert von ${pname(m.from)}` : S.log)
+    : byMe ? `${m.name} hat sich in dich verliebt ♥` : mine ? `Dein Boot „${m.name}“ hat sich in ${pname(m.from)} verliebt` : S.log);
+  if (isFried() && m.r === "hit" && byMe) toast("Herz angekommen! ♥");
   if (m.out) {
     const p = player(m.target); if (p) p.out = true;
-    toast(mine ? (isTree() ? "Alle deine Kugeln sind gefunden. Du schaust jetzt zu." : "Alle deine Boote sind verliebt. Du schaust jetzt zu.")
+    toast(mine ? (isTree() ? "Alle deine Kugeln sind gefunden. Du schaust jetzt zu." : FW("Alle deine Boote sind ganz begeistert. Du schaust jetzt zu.", "Alle deine Boote sind verliebt. Du schaust jetzt zu."))
       : `${pname(m.target)} ist raus`);
   }
   if (S.target === m.target && m.out) pickTarget();
@@ -1039,7 +1063,7 @@ function viewBattle() {
     const iWin = S.over === "win";
     box.append(el("div", "big", iWin ? (tree ? "Du gewinnst!" : "Du gewinnst!") : pname(S.winner) + " gewinnt!"));
     box.append(el("p", "muted", iWin
-      ? (tree ? "Alle anderen Bäume strahlen, nur bei dir hängen noch versteckte Kugeln." : "Alle anderen Boote haben sich verliebt, nur deine sind noch frei.")
+      ? (tree ? "Alle anderen Bäume strahlen, nur bei dir hängen noch versteckte Kugeln." : FW("Alle anderen Boote sind ganz begeistert, nur deine sind noch unentdeckt.", "Alle anderen Boote haben sich verliebt, nur deine sind noch frei."))
       : (tree ? "Diesmal hat ein anderer Baum am längsten Geheimnisse bewahrt." : "Diesmal sind die Boote von " + pname(S.winner) + " standhaft geblieben.")));
     const r = el("div", "row");
     if (S.host) {
@@ -1052,7 +1076,7 @@ function viewBattle() {
     const st = el("div", "status");
     const myTurn = S.turn === S.me;
     st.append(el("span", "dot " + (myTurn ? "go" : "wait")), document.createTextNode(
-      me && me.out ? (tree ? "Deine Kugeln sind alle gefunden. Du schaust zu." : "Deine Boote sind alle verliebt. Du schaust zu.")
+      me && me.out ? (tree ? "Deine Kugeln sind alle gefunden. Du schaust zu." : FW("Deine Boote sind alle ganz begeistert. Du schaust zu.", "Deine Boote sind alle verliebt. Du schaust zu."))
       : myTurn ? (S.players.length > 2 ? "Du bist dran. Wähle, wem du ein Herz schickst." : (tree ? "Du bist dran. Schick ein Herz in den Baum." : "Du bist dran. Schick ein Herz aufs Wasser."))
       : pname(S.turn) + " schickt ein Herz …"));
     s.append(st);
@@ -1253,6 +1277,192 @@ function closeScanner() {
 }
 document.getElementById("scanCancel").onclick = () => closeScanner();
 
+/* ---------- Challenge accepted ----------
+   Allein gegen eine feste Computer-Flotte in Friedrichstadt. Gezählt werden die Herzen, bis alle 21 Boote gefunden sind.
+   Die Flotte liegt nur auf dem Server (Supabase, siehe challenge/ANLEITUNG.md), die App fragt pro Herz nach.
+   Ohne Server-Einstellungen (challenge-config.js) gibt es nur den Probelauf mit einer zufälligen Flotte. */
+const CH = window.HS_CHALLENGE || {};
+const chLive = () => !PREVIEW && !!(CH.supabaseUrl && CH.supabaseKey);
+const C = { on: false, mode: null, info: null, top: null, loadErr: "", entry: null, token: null, round: null,
+  shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "", sending: false };
+const CH_MSG = {
+  consent: "Bitte stimm den Teilnahmebedingungen und dem Datenschutzhinweis zu.",
+  closed: "Die Challenge ist gerade nicht offen. Es werden keine Herzen mehr gezählt.",
+  done: "Mit dieser E-Mail-Adresse wurde in dieser Runde schon gespielt. Jede Person hat einen Versuch.",
+  started: "Mit dieser E-Mail-Adresse läuft schon ein Spiel. Spiel auf dem Handy weiter, auf dem du angefangen hast.",
+  name: "Bitte gib einen Namen mit 1 bis 30 Zeichen an.",
+  email: "Bitte prüf deine E-Mail-Adresse.",
+  unknown: "Dein Spielstand wurde auf dem Server nicht gefunden.",
+  cell: "Dieses Feld gibt es nicht.",
+};
+const chMsg = e => CH_MSG[e && e.code] || (e && e.net ? "Keine Verbindung zum Server. Für die Challenge brauchst du Internet." : "Da ist etwas schiefgegangen. Versuch es gleich nochmal.");
+async function chRpc(fn, args) {
+  const h = { "Content-Type": "application/json", apikey: CH.supabaseKey };
+  if (/^eyJ/.test(CH.supabaseKey)) h.Authorization = "Bearer " + CH.supabaseKey; // alter anon-Schlüssel (JWT); der neue publishable-Schlüssel reicht als apikey
+  let r;
+  try { r = await fetch(CH.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: h, body: JSON.stringify(args || {}), cache: "no-store" }); }
+  catch { const e = new Error("net"); e.net = true; throw e; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((j && j.message) || "HTTP " + r.status); e.code = j && j.message; throw e; }
+  return j;
+}
+function chReset(mode) {
+  Object.assign(C, { mode, shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "" });
+}
+function chEnter() {
+  C.on = true; S.theme = "fried"; S.view = "challenge"; C.err = "";
+  if (location.hash !== "#challenge") history.replaceState(null, "", "#challenge");
+  render();
+  if (chLive()) chLoadInfo();
+}
+async function chLoadInfo() {
+  C.loadErr = "";
+  try {
+    const [info, top] = await Promise.all([chRpc("challenge_info"), chRpc("challenge_board", { p_limit: 10 })]);
+    C.info = info; C.top = top;
+    const saved = store.get("challenge", null);
+    if (saved && info.round && saved.round !== info.round) store.set("challenge", null);
+  } catch (e) { C.loadErr = chMsg(e); }
+  if (S.view === "challenge" || (S.view === "cgame" && C.over)) render();
+}
+/* Markiert ein Ergebnis auf dem Brett, genau wie im normalen Spiel. */
+function chApply(m, live) {
+  const k = key(m.x, m.y);
+  if (m.r === "miss") C.marks.set(k, "miss");
+  else if (m.r === "hit") C.marks.set(k, "hit");
+  else {
+    const cells = m.ship;
+    around(cells).forEach(([a, b]) => { if (!C.marks.has(key(a, b))) C.marks.set(key(a, b), "water"); });
+    cells.forEach(([a, b]) => C.marks.set(key(a, b), "sunk"));
+    let i = Number.isInteger(m.i) && !C.sunk.includes(m.i) ? m.i : FLEET.findIndex((l, j) => l === cells.length && !C.sunk.includes(j));
+    C.sunk.push(i);
+    if (live) toast(`Ganz begeistert! ${BOATS[i] ? BOATS[i].name : "Ein Boot"} ♥`);
+  }
+  if (live && m.r === "hit") toast("Herz angekommen! ♥");
+  if (live) { C.last = k; tone(m.r === "miss" ? "miss" : m.r === "sunk" ? "sunk" : "hit"); if (m.r !== "miss") buzz(40); }
+}
+function chPractice() { chReset("practice"); C.fleet = armFleet(randomFleet()); S.view = "cgame"; render(); }
+async function chStart(name, email) {
+  if (C.sending) return;
+  C.sending = true; C.err = ""; render();
+  try {
+    const r = await chRpc("challenge_start", { p_name: name, p_email: email, p_consent: true });
+    chReset("live"); Object.assign(C, { entry: r.entry, token: r.token, round: r.round });
+    store.set("challenge", { entry: r.entry, token: r.token, round: r.round, name });
+    S.name = name.slice(0, 16); store.set("name", S.name);
+    S.view = "cgame";
+  } catch (e) { C.err = chMsg(e); }
+  C.sending = false; render();
+}
+async function chResume() {
+  const saved = store.get("challenge", null); if (!saved) return;
+  C.sending = true; C.err = ""; render();
+  try {
+    const r = await chRpc("challenge_resume", { p_entry: saved.entry, p_token: saved.token });
+    chReset("live"); Object.assign(C, { entry: saved.entry, token: saved.token, round: saved.round });
+    r.log.forEach(m => chApply(m, false));
+    Object.assign(C, { shots: r.shots, over: r.over, rank: r.rank, closed: r.closed });
+    S.view = "cgame";
+  } catch (e) { C.err = chMsg(e); if (e.code === "unknown") store.set("challenge", null); }
+  C.sending = false; render();
+}
+async function chShot(x, y) {
+  if (C.busy || C.over || C.closed || !validCell(x, y) || C.marks.has(key(x, y))) return;
+  let res;
+  if (C.mode === "practice") { res = resolveShot(C.fleet, x, y); C.shots++; }
+  else {
+    C.busy = true;
+    try { res = await chRpc("challenge_shot", { p_entry: C.entry, p_token: C.token, p_x: x, p_y: y }); }
+    catch (e) {
+      C.busy = false;
+      if (e.code === "again") return chResume();      // Antwort ging verloren, Stand vom Server holen
+      if (e.code === "closed") C.closed = true;
+      toast(e.net ? "Keine Verbindung. Dieses Herz wurde nicht gezählt, versuch es nochmal." : chMsg(e));
+      render(); return;
+    }
+    C.busy = false; C.shots = res.shots; C.rank = res.rank;
+  }
+  chApply(res, true);
+  if (res.over) { C.over = true; setTimeout(() => tone("sunk"), 450); if (C.mode === "live") chLoadInfo(); }
+  render();
+}
+function chTop(list, me) {
+  const box = el("div", "panel stack ch-top");
+  box.append(el("div", "label", "Bestenliste"));
+  if (!list || !list.length) { box.append(el("p", "muted", "Noch hat niemand alle Boote gefunden. Du kannst die oder der Erste sein.")); return box; }
+  const ol = el("ol");
+  list.forEach(r => { const li = el("li"); li.append(el("span", null, r.name), el("b", null, `${r.shots} ♥`)); ol.append(li); });
+  box.append(ol); return box;
+}
+function viewChallenge() {
+  const s = el("div", "stack");
+  s.append(el("h1", null, "🏆 Challenge accepted"));
+  s.append(el("p", null, "Der Computer hat 21 Boote in den Grachten, auf der Treene und im alten Hafen von Friedrichstadt versteckt. Er schießt nicht zurück. Finde alle Boote mit so wenigen Herzen wie möglich."
+    + (CH.prize ? ` Wer die wenigsten braucht, gewinnt: ${CH.prize}.` : " Wer die wenigsten braucht, gewinnt.")));
+  const live = chLive();
+  if (!live) {
+    const n = el("div", "banner"); n.append(el("span", null, PREVIEW ? "In der Vorschau gibt es nur den Probelauf." : "Die Challenge ist noch nicht freigeschaltet. Du kannst schon einen Probelauf machen."));
+    s.append(n);
+  } else {
+    const i = C.info;
+    s.append(el("p", "muted", C.loadErr ? C.loadErr : !i ? "Lade die Challenge …" : !i.active ? "Gerade läuft keine Challenge." :
+      `${i.title || "Challenge"}. Läuft bis ${CH.endsText || new Date(i.ends_at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" })}. ${i.players === 1 ? "1 Person ist" : (i.players || 0) + " Personen sind"} schon durch.`));
+    if (C.top) s.append(chTop(C.top));
+    const saved = store.get("challenge", null);
+    if (saved && (!i || saved.round === i.round)) {
+      const b = el("button", "btn primary"); b.type = "button"; b.disabled = C.sending;
+      b.append(`Weiter als ${saved.name}`, el("span", null, "Dein Spiel auf diesem Handy fortsetzen oder dein Ergebnis ansehen"));
+      b.onclick = () => chResume(); s.append(b);
+    } else if (i && i.active) {
+      const f = el("form", "panel stack ch-form"); f.noValidate = true;
+      f.append(el("div", "label", "Anmelden"));
+      const nm = el("input", "name-in"); nm.name = "name"; nm.maxLength = 30; nm.placeholder = "Name oder Spitzname"; nm.autocomplete = "nickname"; nm.value = S.name; nm.setAttribute("aria-label", "Name oder Spitzname");
+      const em = el("input", "name-in"); em.name = "email"; em.type = "email"; em.maxLength = 254; em.placeholder = "E-Mail-Adresse"; em.autocomplete = "email"; em.setAttribute("aria-label", "E-Mail-Adresse");
+      const chk = (txt, href, linkTxt, rest) => { const l = el("label", "check"); const c = el("input"); c.type = "checkbox"; const a = el("a", null, linkTxt); a.href = href; a.target = "_blank"; a.rel = "noopener"; const sp = el("span"); sp.append(txt, a, rest); l.append(c, sp); return [l, c]; };
+      const [l1, c1] = chk(`Ich bin mindestens ${CH.minAge || 16} Jahre alt und akzeptiere die `, "../challenge/bedingungen.html#bedingungen", "Teilnahmebedingungen", ".");
+      const [l2, c2] = chk("Ich habe den ", "../challenge/bedingungen.html#datenschutz", "Datenschutzhinweis", " gelesen. Mein Name und meine Herzen erscheinen in der Bestenliste, meine E-Mail-Adresse nicht.");
+      const go = el("button", "btn primary"); go.type = "submit"; go.append("Challenge annehmen", el("span", null, "Ein Versuch pro Person. Jedes Herz zählt."));
+      const check = () => { go.disabled = C.sending || !nm.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()) || !c1.checked || !c2.checked; };
+      [nm, em, c1, c2].forEach(x => x.oninput = x.onchange = check); check();
+      f.onsubmit = ev => { ev.preventDefault(); check(); if (!go.disabled) chStart(nm.value.trim(), em.value.trim()); };
+      f.append(nm, em, l1, l2);
+      if (C.err) f.append(el("p", "ch-err", C.err));
+      f.append(go); s.append(f);
+    }
+    if (C.err && saved) s.append(el("p", "ch-err", C.err));
+  }
+  const p = el("button", "btn"); p.type = "button"; p.append("Probelauf", el("span", null, "Mit einer zufälligen Flotte üben. Zählt nicht."));
+  p.onclick = () => chPractice(); s.append(p);
+  const legal = el("p", "muted small"); const a = el("a", null, "Teilnahmebedingungen und Datenschutz"); a.href = "../challenge/bedingungen.html"; a.target = "_blank"; a.rel = "noopener";
+  legal.append(a); s.append(legal);
+  $app.append(s);
+}
+function viewCGame() {
+  const s = el("div", "battle");
+  const practice = C.mode === "practice";
+  const head = el("div", "ch-head");
+  const cnt = el("div", "ch-count"); cnt.append(el("b", null, String(C.shots)), el("span", null, C.shots === 1 ? "Herz" : "Herzen"));
+  const lab = el("div"); lab.append(el("div", "label", practice ? "Probelauf, zählt nicht" : "Challenge"), el("div", "counter", `${C.sunk.length} / ${FLEET.length} Boote begeistert`));
+  head.append(cnt, lab); s.append(head);
+  if (C.over) {
+    const box = el("div", "panel stack");
+    box.append(el("div", "big", "Geschafft!"));
+    box.append(el("p", null, `Du hast alle ${FLEET.length} Boote mit ${C.shots} Herzen gefunden.` + (practice ? " Das war ein Probelauf und zählt nicht." : C.rank ? ` Damit bist du gerade auf Platz ${C.rank}.` : "")));
+    if (!practice) box.append(el("p", "muted", "Die Gewinnerin oder der Gewinner wird nach dem Ende per E-Mail benachrichtigt."));
+    const r = el("div", "row");
+    if (practice) { const again = el("button", "btn primary small", "Nochmal üben"); again.type = "button"; again.onclick = () => chPractice(); r.append(again); }
+    const back = el("button", "btn small", "Zur Challenge"); back.type = "button"; back.onclick = () => { S.view = "challenge"; render(); if (chLive()) chLoadInfo(); }; r.append(back);
+    box.append(r); s.append(box);
+    if (!practice && C.top) s.append(chTop(C.top));
+  } else if (C.closed) {
+    const n = el("div", "banner"); n.append(el("span", null, CH_MSG.closed)); s.append(n);
+  } else s.append(el("p", "muted", practice ? "Tippe aufs Wasser, um ein Herz zu schicken. Kommt es bei einem Boot an, wird es markiert." : "Tippe aufs Wasser. Jedes Herz zählt, überleg also gut."));
+  const cellFn = (x, y) => (C.marks.get(key(x, y)) || "") + (C.last === key(x, y) ? " last" : "");
+  s.append(boardEl({ cls: "target" + (C.over || C.closed || C.busy ? " locked" : ""), cell: cellFn, onTap: chShot }));
+  s.append(fleetChips(C.sunk));
+  $app.append(s);
+}
+
 /* ---------- Sonstiges ---------- */
 let toastT = 0;
 function toast(t) {
@@ -1262,6 +1472,7 @@ function toast(t) {
 }
 function quitToMenu() {
   closeScanner(); closeAll(); clearTimeout(ctTimer);
+  if (C.on) { C.on = false; C.busy = false; S.theme = store.get("theme", "boats"); }
   Object.assign(S, { view: "menu", host: false, players: [], readyIds: [], ready: false, over: null, lostHost: false, pair: { step: 0, code: "", err: "" } });
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   render();
@@ -1270,7 +1481,7 @@ window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC)
 
 S.theme = store.get("theme", "boats");
 const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
-if (joinCode) startGuest(safeDecode(joinCode)); else render();
+if (joinCode) startGuest(safeDecode(joinCode)); else if (location.hash === "#challenge") chEnter(); else render();
 
 
 </script>

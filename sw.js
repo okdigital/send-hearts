@@ -1,10 +1,10 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "2.3";
-const NOTES = "Friedrichstadt bis zur Schleuse mit altem Hafen, 10 Tretboote und 5 Elektroboote. Pfeilwerk mit Level 9 bis 12.";
+const VERSION = "2.4";
+const NOTES = "Neu in Send Hearts: Challenge accepted in Friedrichstadt. In Friedrichstadt heißt es jetzt „Herz angekommen!“ und „Ganz begeistert!“. Dazu zusätzliche Schutzregeln in allen Spielen.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
-  "vendor/qrcode.js", "vendor/jsQR.js", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html"];
+  "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html"];
 
 // Neue Version wird im Hintergrund geladen und wartet, bis der Spieler „Jetzt aktualisieren“ tippt.
 self.addEventListener("install", e => {
