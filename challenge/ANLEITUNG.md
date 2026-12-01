@@ -58,7 +58,7 @@ limit 20;
 ```
 
 Plausibel prüfen, bevor du jemanden benachrichtigst:
-- **31 Herzen** ist das absolute Minimum (jedes Bootsfeld genau einmal, kein Fehlschuss).
+- **31 Herzen** ist das absolute Minimum (jedes Bootsfeld genau einmal, kein Herz daneben).
   Wer bei 31 oder knapp darüber liegt, kannte die Boote wahrscheinlich.
 - Sehr kurze **dauer** (unter etwa einer Minute) spricht für ein Programm.
 - Viele Anmeldungen mit ähnlichen Namen oder E-Mails sprechen für Mehrfachteilnahme.

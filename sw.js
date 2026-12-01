@@ -1,6 +1,6 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "2.7";
+const VERSION = "2.8";
 const NOTES = "Challenge accepted in Friedrichstadt: Gewinn eine Grachtenfahrt für 2 Personen. Läuft bis 1. März 2027.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
