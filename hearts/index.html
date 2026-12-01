@@ -51,10 +51,10 @@ p{margin:0}
 .hero-board{width:100%;max-width:100%;aspect-ratio:1.6;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 /* Boards */
 .board-wrap{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:3px;width:100%}
-.board-wrap .cols{grid-column:2;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
-.board-wrap .rows{grid-row:2;display:grid;grid-template-rows:repeat(10,1fr);gap:2px}
+.board-wrap .cols{grid-column:2;display:grid;grid-template-columns:repeat(14,1fr);gap:0}
+.board-wrap .rows{grid-row:2;display:grid;grid-template-rows:repeat(14,1fr);gap:0}
 .lbl{font:600 11px/1 var(--mono);color:var(--muted);display:flex;align-items:center;justify-content:center;min-width:14px}
-.board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:2px;aspect-ratio:1;max-width:100%;
+.board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(14,1fr);gap:2px;aspect-ratio:1;max-width:100%;
   background:var(--line);border:2px solid var(--line);border-radius:8px;overflow:hidden;touch-action:manipulation}
 .cell{appearance:none;border:0;padding:0;margin:0;background:var(--water);position:relative;cursor:pointer;min-width:0;min-height:0;overflow:hidden}
 .cell.ship{background:var(--hull)}
@@ -73,6 +73,17 @@ p{margin:0}
 @keyframes pulse{from{box-shadow:0 0 0 0 var(--flare-glow)}to{box-shadow:0 0 0 12px transparent}}
 .board.target .cell:not(.miss):not(.hit):not(.sunk):not(.water):hover{background:var(--water-hi)}
 .board.locked{opacity:.75}
+/* Stadtkarte: das Bild liegt unter dem Raster, nur Wasserfelder sind antippbar */
+.board.map{gap:0;background-size:100% 100%;border-radius:10px;overflow:hidden}
+.board.map .land{pointer-events:none}
+.board.map .cell{background:rgba(120,190,240,.1);box-shadow:inset 0 0 0 .5px rgba(190,225,255,.22)}
+.board.map .cell.treene{background:rgba(120,190,240,.06)}
+.board.map .cell.ship{background:var(--hull);border-radius:5px;box-shadow:inset 0 0 0 1px var(--hull-dark)}
+.board.map .cell.miss{background:rgba(10,24,34,.35)}
+.board.map .cell.water{background:rgba(10,24,34,.55)}
+.board.map .cell.hit{background:rgba(23,64,95,.85)}
+.board.map .cell.sunk,.board.map .cell.ship.sunk{background:var(--won)}
+.board.target.map .cell:not(.miss):not(.hit):not(.sunk):not(.water):hover{background:rgba(120,190,240,.3)}
 .mini{max-width:230px}
 .mini .lbl{font-size:9px;min-width:10px}
 .mini .board{gap:1px}
@@ -83,6 +94,7 @@ p{margin:0}
 .fleet{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:flex;gap:2px;align-items:center;padding:5px 7px;border-radius:8px;background:var(--sea-2);border:1px solid var(--line)}
 .chip i{display:block;width:9px;height:9px;border-radius:2px;background:var(--hull)}
+.chip b{font:600 11px/1 var(--font);margin-right:4px;white-space:nowrap}
 .chip.down{opacity:.35}
 .chip.down{opacity:1;border-color:var(--flare)}
 .chip.down i{background:var(--won)}
@@ -145,8 +157,8 @@ body.xmas .app{position:relative;z-index:1}
 .tree.locked{opacity:.8}
 .trunk{width:16%;height:22px;background:#5b3a22;border-radius:0 0 4px 4px}
 .tree-wrap.mini .trunk{height:10px}
-.theme-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.theme-pick button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:12px;padding:10px;font:600 14px/1.2 var(--font);cursor:pointer}
+.theme-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme-pick button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:12px;padding:10px 6px;font:600 13px/1.2 var(--font);cursor:pointer;hyphens:manual}
 .theme-pick button[aria-pressed="true"]{border-color:var(--hull);background:var(--water)}
 .counter{font:700 15px/1 var(--mono);font-variant-numeric:tabular-nums}
 .name-in{width:100%;background:var(--panel);color:var(--chalk);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:600 16px/1.2 var(--font)}
@@ -180,10 +192,44 @@ body.xmas .app{position:relative;z-index:1}
 "use strict";
 /* ---------- Grundlagen ---------- */
 const PREVIEW = false; // true nur in der Vorschau, dort gibt es kein WebRTC und keine Kamera
-const N = 10;
-const FLEET = [5, 4, 3, 3, 2];
-const SHIP_NAMES = {5: "Traumschiff", 4: "Segelboot", 3: "Ruderboot", 2: "Tretboot"};
-const COLS = "ABCDEFGHIJ";
+/* Drei Karten: "boats" = freies Wasser 10×10 (wie früher), "fried" = Stadtkarte Friedrichstadt 14×14, "tree" = Weihnachtsbaum.
+   N, BOATS, FLEET, COLS und WATER hängen von der Karte ab und werden bei jedem Wechsel von applyTheme() gesetzt. */
+let N = 10, BOATS = [], FLEET = [], COLS = "", WATER = [];
+const CLASSIC_BOATS = [
+  { name: "Traumschiff", l: 5, on: "W" },
+  { name: "Segelboot", l: 4, on: "W" },
+  { name: "Ruderboot", l: 3, on: "W" },
+  { name: "Ruderboot", l: 3, on: "W" },
+  { name: "Tretboot", l: 2, on: "W" },
+];
+/* Die Boote von Friedrichstadt. Die Jupiter fährt nur auf der Treene, alle anderen liegen in den Grachten. */
+const FRIED_BOATS = [
+  { name: "Jupiter", l: 4, on: "T" },
+  { name: "Friedrichstadt", l: 3, on: "G" },
+  { name: "Klein Amsterdam", l: 3, on: "G" },
+  { name: "Klein Venedig", l: 2, on: "G" },
+  { name: "Seerose", l: 2, on: "G" },
+  { name: "Stapelholm", l: 2, on: "G" },
+];
+/* Stadtkarte (selbst gezeichnet, vereinfacht): T = Treene, G = Gracht, sonst Land. Zeile 13 ist die Eider (nur Deko). */
+const FRIED_WATER = (() => {
+  const m = Array.from({ length: 14 }, () => Array(14).fill(""));
+  for (let x = 0; x < 14; x++) m[0][x] = m[1][x] = "T";
+  for (let y = 2; y < 13; y++) m[y][12] = m[y][13] = "T";
+  for (let y = 2; y < 13; y++) m[y][1] = "G";          // Westersielzug
+  for (let x = 2; x < 12; x++) m[4][x] = m[8][x] = "G"; // Fürstenburggraben und Mittelburggraben
+  for (let y = 5; y < 13; y++) if (y !== 8) m[y][7] = "G"; // Ostersielzug
+  return m;
+})();
+const normTheme = t => t === "tree" || t === "fried" ? t : "boats";
+const isFried = () => S.theme === "fried";
+function applyTheme() {
+  if (isFried()) { N = 14; BOATS = FRIED_BOATS; WATER = FRIED_WATER; }
+  else { N = 10; BOATS = CLASSIC_BOATS; WATER = Array.from({ length: 10 }, () => Array(10).fill("W")); }
+  FLEET = BOATS.map(b => b.l); COLS = "ABCDEFGHIJKLMN".slice(0, N);
+}
+const waterAt = (x, y) => inside(x, y) ? WATER[y][x] : "";
+const shipOk = (s, i) => !!s && shipCells(s).every(([x, y]) => waterAt(x, y) === BOATS[i].on);
 /* Weihnachtsbaum: 12 breit, 12 hoch, Reihen werden nach unten breiter (84 Felder) */
 const TW = 12, BALLS = 24;
 const TREE = new Set();
@@ -192,7 +238,7 @@ const BALL_COLORS = ["#e2263c", "#f2b630", "#c9d3dc", "#3f7fe0", "#b04ad6", "#ff
 const ballColor = (x, y) => BALL_COLORS[(x * 7 + y * 13) % BALL_COLORS.length];
 const SCENES = ["Winternacht", "Warme Stube", "Polarlicht", "Kerzenschein"];
 const isTree = () => S.theme === "tree";
-const validCell = (x, y) => isTree() ? TREE.has(x + "," + y) : inside(x, y);
+const validCell = (x, y) => isTree() ? TREE.has(x + "," + y) : !!waterAt(x, y);
 function randomBalls() { const all = [...TREE]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all.slice(0, BALLS); }
 function ballsToShips(list) { return list.map(k => { const [x, y] = k.split(",").map(Number); return { l: 1, h: true, x, y }; }); }
 const $app = document.getElementById("app");
@@ -203,9 +249,10 @@ const store = { get(k, d) { try { const v = localStorage.getItem("sh-" + k); ret
                 set(k, v) { try { localStorage.setItem("sh-" + k, JSON.stringify(v)); } catch {} } };
 
 function shipCells(s) { const c = []; for (let i = 0; i < s.l; i++) c.push(s.h ? [s.x + i, s.y] : [s.x, s.y + i]); return c; }
-function fits(ships, cand, ignore) {
+function fits(ships, cand, ignore, idx) {
   const cells = shipCells(cand);
   if (!cells.every(([x, y]) => inside(x, y))) return false;
+  if (idx != null && !shipOk(cand, idx)) return false;
   for (let i = 0; i < ships.length; i++) {
     if (i === ignore || !ships[i]) continue;
     for (const [a, b] of shipCells(ships[i])) for (const [x, y] of cells)
@@ -216,11 +263,11 @@ function fits(ships, cand, ignore) {
 function randomFleet() {
   for (let tries = 0; tries < 200; tries++) {
     const ships = []; let ok = true;
-    for (const l of FLEET) {
+    for (const [i, l] of FLEET.entries()) {
       let placed = false;
-      for (let t = 0; t < 300 && !placed; t++) {
+      for (let t = 0; t < 400 && !placed; t++) {
         const s = { l, h: Math.random() < .5, x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
-        if (fits(ships, s)) { ships.push(s); placed = true; }
+        if (fits(ships, s, null, i)) { ships.push(s); placed = true; }
       }
       if (!placed) { ok = false; break; }
     }
@@ -229,13 +276,13 @@ function randomFleet() {
 }
 function armFleet(ships) { return ships.map(s => ({ ...s, hits: new Set() })); }
 function resolveShot(fleet, x, y) {
-  for (const s of fleet) {
+  for (const [i, s] of fleet.entries()) {
     const cells = shipCells(s);
     if (cells.some(([a, b]) => a === x && b === y)) {
       s.hits.add(key(x, y));
       if (s.hits.size === s.l) {
         const over = fleet.every(f => f.hits.size === f.l);
-        return { x, y, r: "sunk", ship: cells, l: s.l, over };
+        return { x, y, r: "sunk", ship: cells, l: s.l, i, over };
       }
       return { x, y, r: "hit" };
     }
@@ -245,7 +292,7 @@ function resolveShot(fleet, x, y) {
 function around(cells) {
   const out = [];
   for (const [x, y] of cells) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-    const a = x + dx, b = y + dy; if (inside(a, b)) out.push([a, b]);
+    const a = x + dx, b = y + dy; if (validCell(a, b)) out.push([a, b]);
   }
   return out;
 }
@@ -288,6 +335,7 @@ const S = {
   over: null, winner: null, last: null, lastMine: null, log: "",
   lostHost: false, pair: { step: 0, code: "", err: "" },
 };
+{ let th = "boats"; Object.defineProperty(S, "theme", { get: () => th, set: v => { th = normTheme(v); applyTheme(); }, enumerable: true }); }
 const myName = () => (S.name || "").trim().slice(0, 16) || "Ich";
 const player = id => S.players.find(p => p.id === id);
 const pname = id => id === S.me ? "Du" : (player(id)?.name || "Jemand");
@@ -308,14 +356,55 @@ function header() {
   else { const x = el("a", "icon-btn", "⌂"); x.href = "../index.html"; x.title = "Zur Spielesammlung"; x.style.display = "grid"; x.style.placeItems = "center"; x.style.textDecoration = "none"; r.append(x); }
   h.append(b, r); return h;
 }
+/* Stadtkarte von Friedrichstadt als Hintergrund: Wasser genau unter den spielbaren Feldern, dazu Häuser, Markt und Namen. */
+let MAP_URL = null;
+function mapUrl() {
+  if (MAP_URL) return MAP_URL;
+  const r = (x, y, w, h, f, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
+  let g = r(0, 0, 14, 14, "#1a2630");
+  g += r(0, 2, 1, 11, "#1e3328");                       // Wiesen westlich
+  g += r(0, 13, 14, 1, "#1a4766");                      // Eider
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (WATER[y][x]) g += r(x - .02, y - .02, 1.04, 1.04, WATER[y][x] === "T" ? "#1d527a" : "#1f5a85");
+  // Häuser in den Stadtvierteln, der Markt bleibt frei
+  const markt = (x, y) => x >= 3 && x <= 5 && y >= 5 && y <= 7;
+  for (let y = 2; y < 13; y++) for (let x = 2; x < 12; x++) {
+    if (WATER[y][x] || markt(x, y)) continue;
+    const street = y === 10 || x === 10 && y < 4;
+    if (street) { g += r(x, y + .38, 1, .24, "#33465a"); continue; }
+    // Backsteinhäuser mit Giebeldach (von oben: Dachfirst als helle Linie)
+    const tone = (x * 5 + y * 3) % 4;
+    g += r(x + .08, y + .1, .84, .8, ["#5a3a34", "#4e3631", "#604139", "#473330"][tone], 'rx=".06"');
+    g += `<path d="M${x + .14} ${y + .5}h.72" stroke="#7a554b" stroke-width=".07"/>`;
+  }
+  g += r(3.08, 5.08, 2.84, 2.84, "#3a4a56", 'rx=".2"');
+  g += `<text x="4.5" y="6.62" font-size=".46" fill="#cbb98f" text-anchor="middle" font-weight="700">Markt</text>`;
+  g += `<path d="M9.5 5.45v1.1M9.05 5.85h.9" stroke="#cbb98f" stroke-width=".1"/>`; // Kirche
+  // Brücken
+  for (const [x, y, v] of [[4, 4, 0], [9, 4, 0], [4, 8, 0], [10, 8, 0], [1, 6, 1], [7, 10, 1]])
+    g += v ? r(x - .05, y + .4, 1.1, .2, "#8a7a5c", 'opacity=".55"') : r(x + .4, y - .05, .2, 1.1, "#8a7a5c", 'opacity=".55"');
+  const t = (x, y, s, txt, rot = 0, fill = "#9cc4e4") => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" font-style="italic" text-anchor="middle" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ""}>${txt}</text>`;
+  g += t(6, 1.2, .55, "Treene") + t(12.95, 8, .55, "Treene", 90) + t(7, 13.68, .5, "Eider");
+  g += t(4.8, 4.66, .38, "Fürstenburggraben", 0, "#b9dcf5") + t(5.4, 8.66, .38, "Mittelburggraben", 0, "#b9dcf5");
+  g += t(1.62, 9.5, .36, "Westersielzug", -90, "#b9dcf5") + t(7.62, 11, .36, "Ostersielzug", -90, "#b9dcf5");
+  g += t(9.9, 11.35, .4, "Friedrichstadt", 0, "#8fa3b3");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" font-family="system-ui,sans-serif">${g}</svg>`;
+  return MAP_URL = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 function boardEl(opts) {
   const wrap = el("div", "board-wrap" + (opts.mini ? " mini" : ""));
   const cols = el("div", "cols"), rows = el("div", "rows");
   for (let i = 0; i < N; i++) { cols.append(el("div", "lbl", COLS[i])); rows.append(el("div", "lbl", String(i + 1))); }
-  const b = el("div", "board" + (opts.cls ? " " + opts.cls : ""));
+  const fried = isFried(), gap = fried ? "0" : (opts.mini ? "1px" : "2px");
+  const b = el("div", "board" + (fried ? " map" : "") + (opts.cls ? " " + opts.cls : ""));
+  for (const e of [b, cols]) e.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  for (const e of [b, rows]) e.style.gridTemplateRows = `repeat(${N},1fr)`;
+  for (const e of [b, cols, rows]) e.style.gap = gap;
+  if (fried) b.style.backgroundImage = mapUrl();
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const c = el("button", "cell"); c.type = "button";
-    c.setAttribute("aria-label", COLS[x] + (y + 1));
+    if (!WATER[y][x]) { b.append(el("div", "land")); continue; }
+    const w = WATER[y][x];
+    const c = el("button", "cell" + (w === "T" ? " treene" : w === "G" ? " gracht" : "")); c.type = "button";
+    c.setAttribute("aria-label", COLS[x] + (y + 1) + (w === "T" ? ", Treene" : w === "G" ? ", Gracht" : ""));
     const extra = opts.cell(x, y); if (extra) c.className += " " + extra;
     if (opts.onTap) c.onclick = () => opts.onTap(x, y); else c.tabIndex = -1;
     b.append(c);
@@ -336,14 +425,14 @@ function treeEl(opts) {
   }
   wrap.append(b, el("div", "trunk")); return wrap;
 }
-function fleetChips(sunkLens, label) {
-  const f = el("div", "fleet"); const left = [...sunkLens];
-  for (const l of FLEET) {
-    const i = left.indexOf(l); const down = i >= 0; if (down) left.splice(i, 1);
-    const c = el("div", "chip" + (down ? " down" : "")); c.title = SHIP_NAMES[l] + (down ? " (verliebt)" : "");
-    for (let k = 0; k < l; k++) c.append(el("i"));
+function fleetChips(sunkIdx, label) {
+  const f = el("div", "fleet");
+  BOATS.forEach((bt, i) => {
+    const down = sunkIdx.includes(i);
+    const c = el("div", "chip" + (down ? " down" : "")); c.title = bt.name + (down ? " (verliebt)" : "");
+    c.append(el("b", null, bt.name)); for (let k = 0; k < bt.l; k++) c.append(el("i"));
     f.append(c);
-  }
+  });
   return f;
 }
 
@@ -359,7 +448,7 @@ function viewMenu() {
   s.append(el("h1", null, isTree() ? "Schmück deinen Baum. Lass ihre Sterne leuchten." : "Versteck deine Boote. Gewinn ihre Herzen."));
   s.append(el("p", "muted", "Für 2 bis 4 Handys im selben WLAN, kein Internet nötig. Ihr verbindet euch, indem ihr einen QR-Code scannt."));
   const pick = el("div", "theme-pick");
-  [["boats", "⛵ Boote"], ["tree", "🎄 Weihnachtsbaum"]].forEach(([v, t]) => {
+  [["boats", "⛵ Boote"], ["fried", "🏘️ Friedrichstadt"], ["tree", "🎄 Weihnachts\u00ADbaum"]].forEach(([v, t]) => {
     const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(S.theme === v));
     b.onclick = () => { S.theme = v; store.set("theme", v); render(); }; pick.append(b);
   });
@@ -368,7 +457,7 @@ function viewMenu() {
   else {
     const demo = randomFleet();
     preview = boardEl({ cell: (x, y) => demo.some(sh => shipCells(sh).some(([a, b]) => a === x && b === y)) ? "ship" : "", cls: "locked" });
-    preview.style.maxWidth = "260px"; preview.style.alignSelf = "center";
+    preview.style.maxWidth = isFried() ? "300px" : "260px"; preview.style.alignSelf = "center";
   }
   const nameIn = el("input"); nameIn.id = "playerName"; nameIn.className = "name-in"; nameIn.maxLength = 16; nameIn.placeholder = "Dein Name"; nameIn.value = S.name;
   nameIn.setAttribute("aria-label", "Dein Name"); nameIn.oninput = () => { S.name = nameIn.value; store.set("name", S.name); };
@@ -384,10 +473,11 @@ function viewMenu() {
    "Ihr seid reihum dran und schickt ein Herz in den Baum eines Mitspielers. Wem, entscheidest du selbst.",
    "Hängt dort keine Kugel, bleibt ein rotes Herz im Zweig. Triffst du eine Kugel, strahlt ein goldener Stern auf und du darfst gleich noch ein Herz schicken.",
    "Sind alle 24 Kugeln eines Baums gefunden, ist dieser Spieler raus. Wer als Letzter noch versteckte Kugeln hat, gewinnt.",
-   "Jede Runde gibt es einen neuen Hintergrund."] : ["Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
+   "Jede Runde gibt es einen neuen Hintergrund."] : [isFried() ? "Jeder versteckt 6 Boote in Friedrichstadt: die Jupiter (4) auf der Treene, dazu Friedrichstadt (3), Klein Amsterdam (3), Klein Venedig (2), Seerose (2) und Stapelholm (2) in den Grachten."
+     : "Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
    "Boote liegen waagerecht oder senkrecht und brauchen etwas Platz: Sie dürfen sich nicht berühren, auch nicht über Eck.",
    "Ihr seid reihum dran und schickt ein Herz aufs Wasser eines Mitspielers. Wem, entscheidest du selbst. Kommt es bei einem Boot an, darfst du gleich noch eins schicken.",
-   "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert.",
+   "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser.",
    "Sind alle Boote eines Spielers verliebt, ist er raus. Wer als Letzter noch freie Boote hat, gewinnt."]).forEach(t => ul.append(el("li", null, t)));
   rules.append(ul);
   if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, b1, rules); }
@@ -435,14 +525,15 @@ function viewPlace() {
   s.append(el("h2", null, "Boote verstecken"));
   const placedCount = S.ships.filter(Boolean).length;
   s.append(el("p", "muted", placedCount < FLEET.length
-    ? "Wähle ein Boot und tippe aufs Wasser. Tippe ein gesetztes Boot an, um es wieder aufzunehmen."
+    ? (isFried() && S.sel != null && BOATS[S.sel] ? (BOATS[S.sel].on === "T" ? "Die Jupiter fährt nur auf der Treene. Tippe auf die Treene." : `Die ${BOATS[S.sel].name} liegt in einer Gracht. Tippe auf eine Gracht.`) + " Ein gesetztes Boot nimmst du durch Antippen wieder auf."
+       : "Wähle ein Boot und tippe aufs Wasser. Tippe ein gesetztes Boot an, um es wieder aufzunehmen.")
     : "Alles gesetzt. Wenn du zufrieden bist, tippe auf „Bereit“."));
   // Schiffsauswahl
   const tray = el("div", "fleet");
   FLEET.forEach((l, i) => {
     const c = el("button", "chip" + (S.ships[i] ? " placed" : "") + (S.sel === i && !S.ships[i] ? " sel" : ""));
-    c.type = "button"; c.title = SHIP_NAMES[l] + (S.ships[i] ? " (gesetzt)" : "");
-    for (let k = 0; k < l; k++) c.append(el("i"));
+    c.type = "button"; c.title = BOATS[i].name + (S.ships[i] ? " (gesetzt)" : "");
+    c.append(el("b", null, BOATS[i].name)); for (let k = 0; k < l; k++) c.append(el("i"));
     c.onclick = () => { if (S.ships[i]) S.ships[i] = null; S.sel = i; render(); };
     tray.append(c);
   });
@@ -461,8 +552,14 @@ function viewPlace() {
       const tries = [cand];
       if (S.horiz) tries.push({ ...cand, x: N - cand.l }); else tries.push({ ...cand, y: N - cand.l });
       tries.push({ ...cand, h: !S.horiz });
-      const ok = tries.find(t => (t.h ? t.x <= x && x < t.x + t.l && t.y === y : t.y <= y && y < t.y + t.l && t.x === x) && fits(S.ships, t));
-      if (!ok) { toast("Da ist kein Platz. Boote dürfen sich nicht berühren."); return; }
+      // auch etwas nach links/oben verschieben, damit das Boot in die Gracht passt
+      for (let d = 1; d < cand.l; d++) tries.push(S.horiz ? { ...cand, x: x - d } : { ...cand, y: y - d }, !S.horiz ? { ...cand, h: true, x: x - d } : { ...cand, h: false, y: y - d });
+      const ok = tries.find(t => (t.h ? t.x <= x && x < t.x + t.l && t.y === y : t.y <= y && y < t.y + t.l && t.x === x) && fits(S.ships, t, null, S.sel));
+      if (!ok) {
+        const want = BOATS[S.sel].on, here = waterAt(x, y);
+        toast(!here ? "Boote liegen nur auf dem Wasser." : here !== want ? (want === "T" ? "Die Jupiter fährt nur auf der Treene." : `Die ${BOATS[S.sel].name} passt nur in die Grachten.`) : "Da ist kein Platz. Boote dürfen sich nicht berühren.");
+        return;
+      }
       S.ships[S.sel] = ok;
       const next = FLEET.findIndex((_, i) => !S.ships[i]); S.sel = next < 0 ? null : next;
       render();
@@ -539,7 +636,7 @@ function viewLobby() {
     : `Warte, bis ${player(0)?.name || "der Gastgeber"} das Spiel startet.`));
   if (S.host) {
     const pick = el("div", "theme-pick");
-    [["boats", "⛵ Boote"], ["tree", "🎄 Weihnachtsbaum"]].forEach(([v, t]) => {
+    [["boats", "⛵ Boote"], ["fried", "🏘️ Friedrichstadt"], ["tree", "🎄 Weihnachts\u00ADbaum"]].forEach(([v, t]) => {
       const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(S.theme === v));
       b.onclick = () => { S.theme = v; store.set("theme", v); hostLobby(); render(); }; pick.append(b);
     });
@@ -620,7 +717,7 @@ function hostShot(from, target, x, y) {
   sendTo(target, { t: "shot", from, x, y });
 }
 function hostResult(from, target, r) {
-  const m = { t: "res", from, target, x: r.x, y: r.y, r: r.r, ship: r.ship || null, out: !!r.over };
+  const m = { t: "res", from, target, x: r.x, y: r.y, r: r.r, ship: r.ship || null, i: r.i, out: !!r.over };
   broadcast(m); applyRes(m);
   const left = alive();
   if (left.length <= 1) { const w = left[0] ? left[0].id : from; broadcast({ t: "end", winner: w }); applyEnd(w); return; }
@@ -648,7 +745,7 @@ function hostOnMsg(id, m) {
     const ps = pendingShot; pendingShot = null;
     const ship = Array.isArray(m.ship) ? m.ship.slice(0, 5).map(c => [c[0] | 0, c[1] | 0]) : null;
     const r = m.r === "hit" || m.r === "sunk" ? m.r : "miss";
-    hostResult(ps.from, id, { x: ps.x, y: ps.y, r, ship: r === "sunk" ? ship : null, over: !!m.over });
+    hostResult(ps.from, id, { x: ps.x, y: ps.y, r, ship: r === "sunk" ? ship : null, i: m.i | 0, over: !!m.over });
   }
   else if (m.t === "scene") { S.scene = Math.max(0, m.v | 0); broadcast({ t: "scene", v: S.scene }); render(); }
   else if (m.t === "bye") hostPeerGone(id);
@@ -729,17 +826,17 @@ function guestOnMsg(m) {
   if (m.t === "welcome") { S.me = m.you | 0; render(); }
   else if (m.t === "lobby") {
     S.players = Array.isArray(m.players) ? m.players.map(p => ({ id: p.id | 0, name: String(p.name || "").slice(0, 16), kind: p.kind, out: !!p.out, gone: !!p.gone })) : S.players;
-    if (S.view === "lobby") { S.theme = m.theme === "tree" ? "tree" : "boats"; S.scene = m.scene | 0; }
+    if (S.view === "lobby") { S.theme = m.theme; S.scene = m.scene | 0; }
     render();
   }
-  else if (m.t === "place") { S.theme = m.theme === "tree" ? "tree" : "boats"; S.round = m.round | 0; S.scene = m.scene | 0; S.readyIds = m.ready || []; newRound(); }
+  else if (m.t === "place") { S.theme = m.theme; S.round = m.round | 0; S.scene = m.scene | 0; S.readyIds = m.ready || []; newRound(); }
   else if (m.t === "ready") { S.readyIds = Array.isArray(m.ids) ? m.ids : []; if (S.view === "place") render(); }
   else if (m.t === "battle") startBattle(m.turn | 0);
   else if (m.t === "shot") {
     if (S.view !== "battle" || !S.fleet) return;
     const x = m.x | 0, y = m.y | 0; if (!validCell(x, y)) return;
     const r = resolveShot(S.fleet, x, y);
-    sendDC(hostDC, { t: "res", r: r.r, ship: r.ship || null, over: !!r.over });
+    sendDC(hostDC, { t: "res", r: r.r, ship: r.ship || null, i: r.i, over: !!r.over });
   }
   else if (m.t === "res") applyRes(m);
   else if (m.t === "turn") applyTurn(m.id | 0);
@@ -750,14 +847,14 @@ function guestOnMsg(m) {
 /* ---------- Spielzüge (alle Geräte) ---------- */
 function imReady() {
   if (isTree()) { S.fleet = armFleet(ballsToShips(S.balls)); store.set("lastTree", S.balls); }
-  else { S.fleet = armFleet(S.ships); store.set("lastFleet", S.ships); }
+  else { S.fleet = armFleet(S.ships); store.set("lastFleet-" + S.theme, S.ships); }
   S.ready = true;
   if (S.host) hostReady(0); else { sendDC(hostDC, { t: "ready" }); render(); }
 }
 function newRound() {
   S.view = "place"; S.ready = false; S.over = null; S.winner = null;
-  const last = store.get("lastFleet", null);
-  S.ships = Array.isArray(last) && last.length === FLEET.length ? last : []; S.sel = S.ships.length ? null : 0;
+  const last = store.get("lastFleet-" + S.theme, null);
+  S.ships = Array.isArray(last) && last.length === FLEET.length && last.every((sh, i) => sh && sh.l === FLEET[i] && shipOk(sh, i)) ? last : []; S.sel = S.ships.length ? null : 0;
   const lastT = store.get("lastTree", null);
   S.balls = Array.isArray(lastT) && lastT.length === BALLS && lastT.every(k => TREE.has(k)) ? lastT : [];
   render();
@@ -790,15 +887,18 @@ function applyRes(m) {
   else if (Array.isArray(m.ship)) {
     around(m.ship).forEach(([a, c]) => { if (!b.has(key(a, c))) b.set(key(a, c), "water"); });
     m.ship.forEach(([a, c]) => b.set(key(a, c), "sunk"));
-    S.sunk[m.target].push(m.ship.length);
+    const done = S.sunk[m.target];
+    let i = Number.isInteger(m.i) && FLEET[m.i] === m.ship.length && !done.includes(m.i) ? m.i : -1;
+    if (i < 0 && !isTree()) i = FLEET.findIndex((l, k) => l === m.ship.length && !done.includes(k));
+    done.push(i); m.name = BOATS[i] ? BOATS[i].name : "Ein Boot";
   }
   if (byMe) { S.busy = false; S.last = k; }
   if (mine) S.lastMine = k;
   const hit = m.r !== "miss";
   if (byMe || mine) { tone(!hit ? "miss" : (m.r === "sunk" && !isTree()) || m.out ? "sunk" : "hit"); if (hit) buzz(mine ? 80 : 40); }
-  const word = isTree() ? (hit ? "★ Kugel gefunden" : "♥ daneben") : (m.r === "sunk" ? "♥ " + (SHIP_NAMES[m.ship ? m.ship.length : 2]) + " verliebt" : hit ? "♥ Treffer" : "♥ daneben");
+  const word = isTree() ? (hit ? "★ Kugel gefunden" : "♥ daneben") : (m.r === "sunk" ? "♥ " + (m.name || "Ein Boot") + " verliebt" : hit ? "♥ Treffer" : "♥ daneben");
   S.log = `${pname(m.from)} → ${m.target === S.me ? "dich" : pname(m.target)}: ${word}`;
-  if (!isTree() && m.r === "sunk") toast(byMe ? `${SHIP_NAMES[m.ship.length]} hat sich in dich verliebt ♥` : mine ? `Dein ${SHIP_NAMES[m.ship.length]} hat sich in ${pname(m.from)} verliebt` : S.log);
+  if (!isTree() && m.r === "sunk") toast(byMe ? `${m.name} hat sich in dich verliebt ♥` : mine ? `Dein Boot „${m.name}“ hat sich in ${pname(m.from)} verliebt` : S.log);
   if (m.out) {
     const p = player(m.target); if (p) p.out = true;
     toast(mine ? (isTree() ? "Alle deine Kugeln sind gefunden. Du schaust jetzt zu." : "Alle deine Boote sind verliebt. Du schaust jetzt zu.")
@@ -1051,7 +1151,7 @@ function quitToMenu() {
 }
 window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC) sendDC(hostDC, { t: "bye" }); });
 
-S.theme = store.get("theme", "boats") === "tree" ? "tree" : "boats";
+S.theme = store.get("theme", "boats");
 const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
 if (joinCode) startGuest(safeDecode(joinCode)); else render();
 

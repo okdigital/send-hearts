@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "1.6";
-const NOTES = "Pfeilwerk im Vollbild: das Spielfeld nutzt jetzt den ganzen Bildschirm.";
+const VERSION = "1.8";
+const NOTES = "Send Hearts: Boote, Friedrichstadt oder Weihnachtsbaum, drei Karten zur Wahl.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html"];
