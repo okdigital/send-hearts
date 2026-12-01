@@ -89,7 +89,7 @@ body.full-on{overflow:hidden}
   <div class="top">
   <header>
     <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
-    <span class="lvl" id="lvl">Level 1 / 8</span>
+    <span class="lvl" id="lvl">Level 1 / 12</span>
   </header>
   <div class="status">
     <div class="hearts" id="hearts" aria-label="Leben"></div>
@@ -137,6 +137,11 @@ body.full-on{overflow:hidden}
     { size:54, minLen:5, maxLen:50, turn:.42, longExit:.75, margin:14, bumpers:46, islands:6, islandMax:6, seed:4 },
     { size:66, minLen:5, maxLen:60, turn:.44, longExit:.75, margin:16, bumpers:56, islands:7, islandMax:7, seed:5 },
     { size:80, minLen:6, maxLen:72, turn:.44, longExit:.8,  margin:18, bumpers:68, islands:8, islandMax:7, seed:10 },
+    // Ab Level 9: kürzere, kurvigere Würmer, fast jeder Kopf nimmt den längsten Weg, Wege über Bumper werden stark bevorzugt, viele Wendepaare.
+    { size:56, minLen:3, maxLen:16, turn:.55, longExit:.9,  margin:14, bumpers:70,  pairShare:.8, bumperPref:60, islands:6, islandMax:6, seed:1 },
+    { size:64, minLen:3, maxLen:18, turn:.55, longExit:.92, margin:15, bumpers:84,  pairShare:.8, bumperPref:70, islands:7, islandMax:6, seed:8 },
+    { size:72, minLen:3, maxLen:18, turn:.58, longExit:.94, margin:16, bumpers:98,  pairShare:.85, bumperPref:80, islands:8, islandMax:7, seed:6 },
+    { size:84, minLen:3, maxLen:20, turn:.6, longExit:.96, margin:18, bumpers:116, pairShare:.85, bumperPref:90, islands:9, islandMax:7, seed:3 },
   ];
 
   function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
@@ -201,7 +206,7 @@ body.full-on{overflow:hidden}
     if (rand() < (cfg.longExit||0)){
       let best = null, bestSteps = -1;
       for (const k of DIR_KEYS){ if (!ok(k)) continue; const t = trace(w, mine, r0, c0, k);
-        const score = t.free ? t.steps + 25*t.turns.length : -1; // Wege über Bumper werden bevorzugt
+        const score = t.free ? t.steps + (cfg.bumperPref||25)*t.turns.length : -1; // Wege über Bumper werden bevorzugt
         if (score > bestSteps){ best = k; bestSteps = score; } }
       if (best) dir = best;
     }
@@ -245,7 +250,7 @@ body.full-on{overflow:hidden}
       return true; };
     const sides = [[-1,0],[1,0],[0,-1],[0,1]]; // nach außen: oben, unten, links, rechts
     let placed = 0;
-    for (let t=0; placed < total*.6 && t<total*60; t++){
+    for (let t=0; placed < total*(cfg.pairShare||.6) && t<total*60; t++){
       const [or,oc] = sides[Math.floor(rand()*4)];
       const d = 3 + Math.floor(rand()*Math.max(1, M-4)), p1 = Math.floor(rand()*n);
       const gap = 2 + Math.floor(rand()*Math.max(1, Math.min(n/2, 14)));
@@ -280,7 +285,8 @@ body.full-on{overflow:hidden}
     // Rings around the centre: worms in the middle are placed first, outer ones later.
     // Outer worms can then still point outwards with a free way, which keeps the board dense.
     const mid = (n-1)/2, rings = [];
-    for (let r=0;r<n;r++) for (let c=0;c<n;c++){ const k = Math.floor(Math.max(Math.abs(r-mid), Math.abs(c-mid)));
+    // Ab Level 9 (spread): wenige große Ringe statt vieler, damit Wege kreuz und quer durchs Feld laufen.
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++){ const k = Math.floor(Math.max(Math.abs(r-mid), Math.abs(c-mid)) / (cfg.spread||1));
       (rings[k] ||= []).push([r,c]); }
     for (const ring of rings){ if (!ring) continue;
       for (let t=0; t<ring.length*25; t++){ const [r,c] = ring[Math.floor(rand()*ring.length)]; tryAt(cfg, r, c); } }

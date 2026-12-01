@@ -95,6 +95,7 @@ p{margin:0}
 .chip{display:flex;gap:2px;align-items:center;padding:5px 7px;border-radius:8px;background:var(--sea-2);border:1px solid var(--line)}
 .chip i{display:block;width:9px;height:9px;border-radius:2px;background:var(--hull)}
 .chip b{font:600 11px/1 var(--font);margin-right:4px;white-space:nowrap}
+.chip small{font:600 10px/1 var(--mono);margin-left:4px;color:var(--muted)}
 .chip.down{opacity:.35}
 .chip.down{opacity:1;border-color:var(--flare)}
 .chip.down i{background:var(--won)}
@@ -194,7 +195,7 @@ body.xmas .app{position:relative;z-index:1}
 const PREVIEW = false; // true nur in der Vorschau, dort gibt es kein WebRTC und keine Kamera
 /* Drei Karten: "boats" = freies Wasser 10×10 (wie früher), "fried" = Stadtkarte Friedrichstadt 14×14, "tree" = Weihnachtsbaum.
    N, BOATS, FLEET, COLS und WATER hängen von der Karte ab und werden bei jedem Wechsel von applyTheme() gesetzt. */
-let N = 10, BOATS = [], FLEET = [], COLS = "", WATER = [];
+let N = 10, NH = 10, BOATS = [], FLEET = [], COLS = "", WATER = []; // N = Breite, NH = Höhe
 const CLASSIC_BOATS = [
   { name: "Traumschiff", l: 5, on: "W" },
   { name: "Segelboot", l: 4, on: "W" },
@@ -202,26 +203,35 @@ const CLASSIC_BOATS = [
   { name: "Ruderboot", l: 3, on: "W" },
   { name: "Tretboot", l: 2, on: "W" },
 ];
-/* Die Boote von Friedrichstadt. Die Jupiter fährt nur auf der Treene, alle anderen liegen in den Grachten. */
+/* Die Boote von Friedrichstadt. Die Jupiter fährt nur auf der Treene, alle anderen dürfen überall aufs Wasser. */
 const FRIED_BOATS = [
   { name: "Jupiter", l: 4, on: "T" },
-  { name: "Friedrichstadt", l: 3, on: "G" },
-  { name: "Klein Amsterdam", l: 3, on: "G" },
-  { name: "Klein Venedig", l: 2, on: "G" },
-  { name: "Seerose", l: 2, on: "G" },
-  { name: "Stapelholm", l: 2, on: "G" },
+  { name: "Friedrichstadt", l: 3, on: "*" },
+  { name: "Klein Amsterdam", l: 3, on: "*" },
+  { name: "Klein Venedig", l: 2, on: "*" },
+  { name: "Seerose", l: 2, on: "*" },
+  { name: "Stapelholm", l: 2, on: "*" },
+  ...Array.from({ length: 10 }, () => ({ name: "Tretboot", l: 1, on: "*" })),
+  ...Array.from({ length: 5 }, () => ({ name: "Elektroboot", l: 1, on: "*" })),
 ];
+/* Boote mit gleichem Namen werden in der Auswahl zu einer Gruppe zusammengefasst (z. B. 10 Tretboote). */
+function boatGroups() {
+  const gs = [];
+  BOATS.forEach((b, i) => { let g = gs.find(x => x.name === b.name && x.l === b.l); if (!g) gs.push(g = { name: b.name, l: b.l, idx: [] }); g.idx.push(i); });
+  return gs;
+}
 /* Stadtkarte (selbst gezeichnet, vereinfacht): T = Treene, G = Gracht, sonst Land. Zeile 13 ist die Eider (nur Deko). */
-/* Plan der Altstadt nach OpenStreetMap (© OpenStreetMap-Mitwirkende), vereinfacht auf ein 18×18-Raster.
-   Die Stadt ist in echt etwas gedreht, hier stehen die Straßen gerade. Norden (Treene) ist oben.
-   T = Treene (nur dort fährt die Jupiter), G = Grachten, sonst Land. Die unterste Zeile ist die Eider (nur Deko). */
-const FN = 18;
+/* Plan der Altstadt nach OpenStreetMap (© OpenStreetMap-Mitwirkende), vereinfacht auf ein Raster von 18 × 26 Feldern.
+   Die Stadt ist in echt etwas gedreht, hier stehen die Straßen gerade. Norden (Treene) ist oben, unten der alte Hafen,
+   die Schleuse und die Eider. T = Treene (nur dort fährt die Jupiter), G = Grachten und Hafen, sonst Land.
+   Die unterste Zeile ist die Eider (nur Deko). */
+const FN = 18, FH = 26;
 const FRIED_WATER = (() => {
-  const m = Array.from({ length: FN }, () => Array(FN).fill(""));
+  const m = Array.from({ length: FH }, () => Array(FN).fill(""));
   const set = (x0, x1, y0, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y][x] = v; };
   set(0, 17, 0, 1, "T");      // Treene im Norden
   set(0, 2, 2, 9, "T");       // Treene breit westlich der Altstadt
-  set(0, 1, 10, 16, "G");     // Westersielzug nach Süden zur Schleuse
+  set(0, 1, 10, 18, "G");     // Westersielzug nach Süden, unter der Tönninger Straße durch
   set(3, 14, 8, 8, "G");      // Mittelburggraben quer durch die Altstadt
   set(3, 3, 10, 15, "G");     // Fürstenburggraben zwischen Eiland und Altstadt …
   set(4, 13, 15, 15, "G");    // … und weiter am Fürstenburgwall entlang
@@ -229,17 +239,20 @@ const FRIED_WATER = (() => {
   set(14, 16, 11, 11, "G");   // am Siel teilt sich der Ostersielzug …
   set(14, 14, 12, 15, "G"); set(16, 16, 12, 15, "G"); // … um die Insel herum …
   set(14, 16, 16, 16, "G");   // … und läuft unten wieder zusammen
+  set(15, 15, 17, 24, "G");   // weiter nach Süden zum Siel an der Eider
+  set(0, 7, 19, 21, "G");     // alter Hafen
+  set(2, 3, 22, 24, "G");     // Fahrrinne zur Schleuse
   return m;
 })();
 const normTheme = t => t === "tree" || t === "fried" ? t : "boats";
 const isFried = () => S.theme === "fried";
 function applyTheme() {
-  if (isFried()) { N = FN; BOATS = FRIED_BOATS; WATER = FRIED_WATER; }
-  else { N = 10; BOATS = CLASSIC_BOATS; WATER = Array.from({ length: 10 }, () => Array(10).fill("W")); }
+  if (isFried()) { N = FN; NH = FH; BOATS = FRIED_BOATS; WATER = FRIED_WATER; }
+  else { N = NH = 10; BOATS = CLASSIC_BOATS; WATER = Array.from({ length: 10 }, () => Array(10).fill("W")); }
   FLEET = BOATS.map(b => b.l); COLS = "ABCDEFGHIJKLMNOPQR".slice(0, N);
 }
 const waterAt = (x, y) => inside(x, y) ? WATER[y][x] : "";
-const shipOk = (s, i) => !!s && shipCells(s).every(([x, y]) => waterAt(x, y) === BOATS[i].on);
+const shipOk = (s, i) => !!s && shipCells(s).every(([x, y]) => BOATS[i].on === "*" ? !!waterAt(x, y) : waterAt(x, y) === BOATS[i].on);
 /* Weihnachtsbaum: 12 breit, 12 hoch, Reihen werden nach unten breiter (84 Felder) */
 const TW = 12, BALLS = 24;
 const TREE = new Set();
@@ -253,7 +266,7 @@ function randomBalls() { const all = [...TREE]; for (let i = all.length - 1; i >
 function ballsToShips(list) { return list.map(k => { const [x, y] = k.split(",").map(Number); return { l: 1, h: true, x, y }; }); }
 const $app = document.getElementById("app");
 const key = (x, y) => x + "," + y;
-const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < NH;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const store = { get(k, d) { try { const v = localStorage.getItem("sh-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v) { try { localStorage.setItem("sh-" + k, JSON.stringify(v)); } catch {} } };
@@ -276,7 +289,7 @@ function randomFleet() {
     for (const [i, l] of FLEET.entries()) {
       let placed = false;
       for (let t = 0; t < 400 && !placed; t++) {
-        const s = { l, h: Math.random() < .5, x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
+        const s = { l, h: Math.random() < .5, x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * NH) };
         if (fits(ships, s, null, i)) { ships.push(s); placed = true; }
       }
       if (!placed) { ok = false; break; }
@@ -370,25 +383,30 @@ function header() {
 let MAP_URL = null;
 function mapUrl() {
   if (MAP_URL) return MAP_URL;
-  const W = FRIED_WATER, n = FN;
-  const r = (x, y, w, h, f, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
+  const W = FRIED_WATER, n = FN, h = FH;
+  const r = (x, y, w, hh, f, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}" ${extra}/>`;
   const green = "#1e3328", road = "#3a4c5e", bigroad = "#4f5f6e";
-  let g = r(0, 0, n, n, "#1a2630");
+  let g = r(0, 0, n, h, "#1a2630");
   g += r(15, 2, 3, 9, "#1f2d37") + r(17, 11, 1, 6, green) + r(15, 2, 3, 1.2, green);   // Großer Garten und Schleswiger Straße
   g += r(2, 10, 1, 6, green);                                                         // Eiland
   g += r(4, 2, 10, 1, "#21382c");                                                     // Am Treenefeld
-  g += r(0, 17, n, 1, "#1a4766");                                                     // Eider
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (W[y][x]) g += r(x - .02, y - .02, 1.04, 1.04, W[y][x] === "T" ? "#1d527a" : "#1f5a85");
-  g += r(0, 16.8, 2, .4, "#1f5a85") + r(14, 16.8, 3, .4, "#1f5a85");
-  g += r(-.05, 16.98, 2.1, .14, "#8a7a5c") + r(-.05, 17.14, 2.1, .08, "#8a7a5c");     // Schleuse
-  g += r(13.95, 16.98, 3.1, .14, "#8a7a5c");                                           // Siel
+  g += r(8, 18, 7, 7, "#21382c") + r(16, 17, 2, 8, green) + r(4, 22, 4, 3, green);     // Halbmond und Wiesen im Süden
+  g += r(0, 25, n, 1, "#1a4766");                                                     // Eider
+  for (let y = 0; y < h; y++) for (let x = 0; x < n; x++) if (W[y][x]) g += r(x - .02, y - .02, 1.04, 1.04, W[y][x] === "T" ? "#1d527a" : "#1f5a85");
+  g += r(2, 24.8, 2, .4, "#1f5a85") + r(15, 24.8, 1, .4, "#1f5a85");
+  g += r(1.95, 24.98, 2.1, .14, "#8a7a5c") + r(1.95, 25.14, 2.1, .08, "#8a7a5c");     // Schleuse zur Eider
+  g += r(14.95, 24.98, 1.1, .14, "#8a7a5c");                                           // Siel
+  // Stege im alten Hafen
+  for (const x of [2.5, 4.5, 6.5]) g += r(x - .06, 19, .12, 1.3, "#8a7a5c", 'opacity=".7"');
   // Insel im Ostersielzug (Inselweg)
   g += r(15.08, 12.08, .84, 3.84, green, 'rx=".35"');
   for (const y of [12.6, 13.6, 14.6, 15.4]) g += `<circle cx="15.5" cy="${y}" r=".2" fill="#2f5a3c"/>`;
   // Straßen
   g += r(3.36, 2, .28, 6, road) + r(4, 3.36, 10, .28, road) + r(4, 5.36, 10, .28, road);   // Am Westersielzug, Flachsblumen-/Kaneelstr., Lilienstraßen
   g += r(4, 11.36, 10, .28, road) + r(4, 13.36, 10, .28, road) + r(8.36, 9, .28, 6, road);  // Westermarkt-, Westerhafenstr., Prinzenstraße
-  g += r(2, 16.3, 12, .4, bigroad);                                                         // Am Deich / Tönninger Straße
+  g += r(2, 16.3, 12, .4, road);                                                            // Am Deich
+  g += r(0, 17.3, 18, .5, bigroad);                                                         // Tönninger Straße (B 202)
+  g += r(10.36, 18, .28, 7, road) + r(.36, 22, .28, 3, road);                               // Halbmond, Zum Hafen
   g += r(15, 7.36, 3, .28, bigroad) + r(15, 10.36, 3, .28, road);                           // Schleswiger Straße, Am Ostersielzug
   const free = (x, y) => (x >= 8 && x <= 9 && y >= 3 && y <= 7) || (x >= 7 && x <= 9 && y >= 9 && y <= 10);
   for (let y = 3; y < 15; y++) for (let x = 4; x < 14; x++) {
@@ -398,6 +416,7 @@ function mapUrl() {
     g += `<path d="M${x + .14} ${y + .5}h.72" stroke="#7a554b" stroke-width=".07"/>`;
   }
   for (let y = 4; y < 10; y++) for (let x = 15; x < 18; x++) if (y !== 7) g += r(x + .12, y + .12, .76, .76, "#34434f", 'rx=".08"');
+  for (const [x, y] of [[11, 19], [12, 19], [11, 21], [12, 21], [8, 20], [8, 22]]) g += r(x + .12, y + .12, .76, .76, "#34434f", 'rx=".08"');
   // Stadtfeld nördlich, Markt südlich des Mittelburggrabens
   g += r(8.08, 3.08, 1.84, 4.84, "#24402f", 'rx=".2"');
   for (const [x, y] of [[8.5, 3.6], [9.5, 4.6], [8.5, 5.6], [9.5, 6.6]]) g += `<circle cx="${x}" cy="${y}" r=".2" fill="#2f5a3c"/>`;
@@ -407,31 +426,36 @@ function mapUrl() {
   // Brücken
   g += r(-.05, 8.4, 3.1, .2, "#5b86c9", 'opacity=".85"');                                     // über die Treene nach Seebüll
   for (const x of [8.4, 11.4]) g += r(x, 7.95, .2, 1.1, "#8a7a5c", 'opacity=".6"');           // über den Mittelburggraben
-  g += r(13.95, 7.4, 1.1, .2, "#8a7a5c", 'opacity=".7"') + r(2.95, 16.25, 1.1, .5, "#8a7a5c", 'opacity=".5"');
+  g += r(13.95, 7.4, 1.1, .2, "#8a7a5c", 'opacity=".7"');
+  g += r(-.05, 17.25, 2.1, .6, "#6a7a88", 'opacity=".8"') + r(14.95, 17.25, 1.1, .6, "#6a7a88", 'opacity=".8"'); // Tönninger Straße über die Gewässer
   const t = (x, y, s, txt, rot = 0, fill = "#9cc4e4") => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" font-style="italic" text-anchor="middle" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ""}>${txt}</text>`;
-  g += t(9, .9, .75, "Treene") + t(1.5, 5.6, .6, "Treene", -90) + t(9, 17.7, .55, "Eider");
+  g += t(9, .9, .75, "Treene") + t(1.5, 5.6, .6, "Treene", -90) + t(9, 25.7, .55, "Eider");
   g += t(.6, 13.3, .42, "Westersielzug", -90, "#b9dcf5") + t(3.62, 12.8, .36, "Fürstenburggraben", -90, "#b9dcf5");
   g += t(6, 8.66, .44, "Mittelburggraben", 0, "#b9dcf5") + t(14.64, 6, .42, "Ostersielzug", -90, "#b9dcf5");
   g += t(9, 2.68, .38, "Am Treenefeld", 0, "#9fc79f") + t(9.3, 5.25, .32, "Stadtfeld", -90, "#9fc79f");
   g += t(8.5, 10.16, .5, "Markt", 0, "#cbb98f") + t(8.62, 12.8, .26, "Prinzenstr.", -90, "#8fa3b3");
   g += t(2.6, 13, .34, "Eiland", -90, "#9fc79f") + t(15.62, 14, .3, "Insel", -90, "#9fc79f");
   g += t(16.5, 2.85, .32, "Großer Garten", 0, "#9fc79f") + t(16.5, 7.25, .26, "Schleswiger Str.", 0, "#8fa3b3");
-  g += t(8, 16.62, .32, "Am Deich", 0, "#c9d3dc") + t(1, 17.7, .3, "Schleuse", 0, "#cbb98f") + t(15.5, 17.7, .3, "Siel", 0, "#cbb98f");
-  g += t(13, 17.92, .22, "Karte: © OpenStreetMap-Mitwirkende", 0, "#7a8a98");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" font-family="system-ui,sans-serif">${g}</svg>`;
+  g += t(8, 16.62, .3, "Am Deich", 0, "#c9d3dc") + t(9, 17.68, .34, "Tönninger Straße", 0, "#dde4ea");
+  g += t(4, 20.75, .5, "Alter Hafen", 0, "#b9dcf5") + t(12, 20.5, .38, "Halbmond", 0, "#9fc79f") + t(1, 23.5, .26, "Zum Hafen", -90, "#8fa3b3");
+  g += t(3, 25.68, .3, "Schleuse", 0, "#cbb98f") + t(15.5, 25.68, .3, "Siel", 0, "#cbb98f");
+  g += t(12.5, 25.94, .22, "Karte: © OpenStreetMap-Mitwirkende", 0, "#7a8a98");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${h}" font-family="system-ui,sans-serif">${g}</svg>`;
   return MAP_URL = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function boardEl(opts) {
   const wrap = el("div", "board-wrap" + (opts.mini ? " mini" : ""));
   const cols = el("div", "cols"), rows = el("div", "rows");
-  for (let i = 0; i < N; i++) { cols.append(el("div", "lbl", COLS[i])); rows.append(el("div", "lbl", String(i + 1))); }
+  for (let i = 0; i < N; i++) cols.append(el("div", "lbl", COLS[i]));
+  for (let i = 0; i < NH; i++) rows.append(el("div", "lbl", String(i + 1)));
   const fried = isFried(), gap = fried ? "0" : (opts.mini ? "1px" : "2px");
   const b = el("div", "board" + (fried ? " map" : "") + (opts.cls ? " " + opts.cls : ""));
   for (const e of [b, cols]) e.style.gridTemplateColumns = `repeat(${N},1fr)`;
-  for (const e of [b, rows]) e.style.gridTemplateRows = `repeat(${N},1fr)`;
+  for (const e of [b, rows]) e.style.gridTemplateRows = `repeat(${NH},1fr)`;
+  b.style.aspectRatio = `${N} / ${NH}`;
   for (const e of [b, cols, rows]) e.style.gap = gap;
   if (fried) b.style.backgroundImage = mapUrl();
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  for (let y = 0; y < NH; y++) for (let x = 0; x < N; x++) {
     if (!WATER[y][x]) { b.append(el("div", "land")); continue; }
     const w = WATER[y][x];
     const c = el("button", "cell" + (w === "T" ? " treene" : w === "G" ? " gracht" : "")); c.type = "button";
@@ -458,10 +482,11 @@ function treeEl(opts) {
 }
 function fleetChips(sunkIdx, label) {
   const f = el("div", "fleet");
-  BOATS.forEach((bt, i) => {
-    const down = sunkIdx.includes(i);
-    const c = el("div", "chip" + (down ? " down" : "")); c.title = bt.name + (down ? " (verliebt)" : "");
-    c.append(el("b", null, bt.name)); for (let k = 0; k < bt.l; k++) c.append(el("i"));
+  boatGroups().forEach(g => {
+    const n = g.idx.filter(i => sunkIdx.includes(i)).length, down = n === g.idx.length;
+    const c = el("div", "chip" + (down ? " down" : "")); c.title = g.name + (g.idx.length > 1 ? ` (${n} von ${g.idx.length} verliebt)` : down ? " (verliebt)" : "");
+    c.append(el("b", null, g.name)); for (let k = 0; k < g.l; k++) c.append(el("i"));
+    if (g.idx.length > 1) c.append(el("small", null, `${n}/${g.idx.length}`));
     f.append(c);
   });
   return f;
@@ -504,7 +529,7 @@ function viewMenu() {
    "Ihr seid reihum dran und schickt ein Herz in den Baum eines Mitspielers. Wem, entscheidest du selbst.",
    "Hängt dort keine Kugel, bleibt ein rotes Herz im Zweig. Triffst du eine Kugel, strahlt ein goldener Stern auf und du darfst gleich noch ein Herz schicken.",
    "Sind alle 24 Kugeln eines Baums gefunden, ist dieser Spieler raus. Wer als Letzter noch versteckte Kugeln hat, gewinnt.",
-   "Jede Runde gibt es einen neuen Hintergrund."] : [isFried() ? "Jeder versteckt 6 Boote in Friedrichstadt: die Jupiter (4) auf der Treene, dazu Friedrichstadt (3), Klein Amsterdam (3), Klein Venedig (2), Seerose (2) und Stapelholm (2) in den Grachten: Westersielzug, Mittelburggraben, Fürstenburggraben und Ostersielzug mit der Insel am Siel. Kartengrundlage: © OpenStreetMap-Mitwirkende."
+   "Jede Runde gibt es einen neuen Hintergrund."] : [isFried() ? "Jeder versteckt 21 Boote in Friedrichstadt: die Jupiter (4 Felder), die nur auf der Treene fährt, dazu Friedrichstadt (3), Klein Amsterdam (3), Klein Venedig (2), Seerose (2), Stapelholm (2), 10 Tretboote und 5 Elektroboote (je 1 Feld). Diese dürfen überall aufs Wasser: Treene, Grachten und alter Hafen. Kartengrundlage: © OpenStreetMap-Mitwirkende."
      : "Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
    "Boote liegen waagerecht oder senkrecht und brauchen etwas Platz: Sie dürfen sich nicht berühren, auch nicht über Eck.",
    "Ihr seid reihum dran und schickt ein Herz aufs Wasser eines Mitspielers. Wem, entscheidest du selbst. Kommt es bei einem Boot an, darfst du gleich noch eins schicken.",
@@ -556,16 +581,19 @@ function viewPlace() {
   s.append(el("h2", null, "Boote verstecken"));
   const placedCount = S.ships.filter(Boolean).length;
   s.append(el("p", "muted", placedCount < FLEET.length
-    ? (isFried() && S.sel != null && BOATS[S.sel] ? (BOATS[S.sel].on === "T" ? "Die Jupiter fährt nur auf der Treene. Tippe auf die Treene." : `Die ${BOATS[S.sel].name} liegt in einer Gracht. Tippe auf eine Gracht.`) + " Ein gesetztes Boot nimmst du durch Antippen wieder auf."
+    ? (isFried() && S.sel != null && BOATS[S.sel] ? (BOATS[S.sel].on === "T" ? "Die Jupiter fährt nur auf der Treene. Tippe auf die Treene." : `${BOATS[S.sel].name}: tippe aufs Wasser, in eine Gracht, auf die Treene oder in den Hafen.`) + " Ein gesetztes Boot nimmst du durch Antippen wieder auf."
        : "Wähle ein Boot und tippe aufs Wasser. Tippe ein gesetztes Boot an, um es wieder aufzunehmen.")
     : "Alles gesetzt. Wenn du zufrieden bist, tippe auf „Bereit“."));
   // Schiffsauswahl
   const tray = el("div", "fleet");
-  FLEET.forEach((l, i) => {
-    const c = el("button", "chip" + (S.ships[i] ? " placed" : "") + (S.sel === i && !S.ships[i] ? " sel" : ""));
-    c.type = "button"; c.title = BOATS[i].name + (S.ships[i] ? " (gesetzt)" : "");
-    c.append(el("b", null, BOATS[i].name)); for (let k = 0; k < l; k++) c.append(el("i"));
-    c.onclick = () => { if (S.ships[i]) S.ships[i] = null; S.sel = i; render(); };
+  boatGroups().forEach(g => {
+    const left = g.idx.filter(i => !S.ships[i]), selHere = g.idx.includes(S.sel) && !S.ships[S.sel];
+    const c = el("button", "chip" + (left.length ? "" : " placed") + (selHere ? " sel" : ""));
+    c.type = "button"; c.title = g.name + (g.idx.length > 1 ? ` (${left.length} von ${g.idx.length} noch zu setzen)` : left.length ? "" : " (gesetzt)");
+    c.append(el("b", null, g.name)); for (let k = 0; k < g.l; k++) c.append(el("i"));
+    if (g.idx.length > 1) c.append(el("small", null, `${left.length}×`));
+    // Antippen wählt das nächste freie Boot der Gruppe. Sind alle gesetzt, wird das letzte wieder aufgenommen.
+    c.onclick = () => { if (left.length) S.sel = left[0]; else { const j = g.idx[g.idx.length - 1]; S.ships[j] = null; S.sel = j; } render(); };
     tray.append(c);
   });
   s.append(tray);
@@ -581,14 +609,14 @@ function viewPlace() {
       const cand = { l: FLEET[S.sel], h: S.horiz, x, y };
       // passt es nicht, versuche das Schiff so zu verschieben, dass es am Rand endet
       const tries = [cand];
-      if (S.horiz) tries.push({ ...cand, x: N - cand.l }); else tries.push({ ...cand, y: N - cand.l });
+      if (S.horiz) tries.push({ ...cand, x: N - cand.l }); else tries.push({ ...cand, y: NH - cand.l });
       tries.push({ ...cand, h: !S.horiz });
       // auch etwas nach links/oben verschieben, damit das Boot in die Gracht passt
       for (let d = 1; d < cand.l; d++) tries.push(S.horiz ? { ...cand, x: x - d } : { ...cand, y: y - d }, !S.horiz ? { ...cand, h: true, x: x - d } : { ...cand, h: false, y: y - d });
       const ok = tries.find(t => (t.h ? t.x <= x && x < t.x + t.l && t.y === y : t.y <= y && y < t.y + t.l && t.x === x) && fits(S.ships, t, null, S.sel));
       if (!ok) {
         const want = BOATS[S.sel].on, here = waterAt(x, y);
-        toast(!here ? "Boote liegen nur auf dem Wasser." : here !== want ? (want === "T" ? "Die Jupiter fährt nur auf der Treene." : `Die ${BOATS[S.sel].name} passt nur in die Grachten.`) : "Da ist kein Platz. Boote dürfen sich nicht berühren.");
+        toast(!here ? "Boote liegen nur auf dem Wasser." : want === "T" && here !== "T" ? "Die Jupiter fährt nur auf der Treene." : "Da ist kein Platz. Boote dürfen sich nicht berühren.");
         return;
       }
       S.ships[S.sel] = ok;
@@ -994,8 +1022,8 @@ function aiPick(me) {
   const t = targets[Math.floor(Math.random() * targets.length)], b = S.boards[t.id], opts = [];
   if (isTree()) TREE.forEach(k => { if (!b.has(k)) opts.push(k.split(",").map(Number)); });
   else {
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (freeOn(b, x, y) && (x + y) % 2 === 0) opts.push([x, y]);
-    if (!opts.length) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (freeOn(b, x, y)) opts.push([x, y]);
+    for (let y = 0; y < NH; y++) for (let x = 0; x < N; x++) if (freeOn(b, x, y) && (x + y) % 2 === 0) opts.push([x, y]);
+    if (!opts.length) for (let y = 0; y < NH; y++) for (let x = 0; x < N; x++) if (freeOn(b, x, y)) opts.push([x, y]);
   }
   const [x, y] = opts[Math.floor(Math.random() * opts.length)];
   return [t.id, x, y];
