@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "2.0";
-const NOTES = "Friedrichstadt-Karte nach echtem Stadtplan: Treene im Norden, breiter Westersielzug bis zur Schleuse, Mittelburggraben, Ostersielzug am Großen Garten.";
+const VERSION = "2.1";
+const NOTES = "Send Hearts und Domino auch über das Internet: Einladung per Link. Friedrichstadt-Karte mit der Insel am Siel.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html"];
