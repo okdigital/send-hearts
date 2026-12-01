@@ -13,7 +13,7 @@ gespeichert werden, brauchst du einen kostenlosen Supabase-Zugang. Das dauert et
 1. Links **SQL Editor** öffnen, **New query**.
 2. Den ganzen Inhalt von `challenge/supabase-setup.sql` hineinkopieren.
 3. Ganz unten Titel und Ende der ersten Runde anpassen:
-   `select challenge_private.new_round('Challenge accepted: Friedrichstadt', '2026-12-31 23:59+01', 1);`
+   `select challenge_private.new_round('Challenge accepted: Friedrichstadt', '2027-03-01 23:59+01', 1);`
    (`+01` = deutsche Winterzeit, `+02` = Sommerzeit).
 4. **Run**. Unten sollte eine Zahl erscheinen (die Nummer der Runde).
 

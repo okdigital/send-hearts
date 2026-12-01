@@ -238,5 +238,5 @@ end $$;
 revoke all on all functions in schema challenge_private from public;
 
 -- ===== Erste Runde =====
--- Titel und Ende anpassen (Zeit in deutscher Zeit: +01 im Winter, +02 im Sommer).
-select challenge_private.new_round('Challenge accepted: Friedrichstadt', '2026-12-31 23:59+01', 1);
+-- Läuft bis 1. März 2027, 23:59 Uhr (deutsche Winterzeit = +01).
+select challenge_private.new_round('Challenge accepted: Friedrichstadt', '2027-03-01 23:59+01', 1);

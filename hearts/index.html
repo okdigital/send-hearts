@@ -1295,7 +1295,7 @@ const CH_MSG = {
   unknown: "Dein Spielstand wurde auf dem Server nicht gefunden.",
   cell: "Dieses Feld gibt es nicht.",
 };
-const chMsg = e => CH_MSG[e && e.code] || (e && e.net ? "Keine Verbindung zum Server. Für die Challenge brauchst du Internet." : "Da ist etwas schiefgegangen. Versuch es gleich nochmal.");
+const chMsg = e => CH_MSG[e && e.code] || (e && (e.pg === "PGRST202" || /could not find the function/i.test(e.code || "")) ? "Die Challenge ist auf dem Server noch nicht eingerichtet (das Setup-SQL fehlt)." : e && (e.status === 401 || e.status === 403) ? "Der Server lehnt den Schlüssel ab. Bitte supabaseKey in challenge-config.js prüfen." : e && e.net ? "Keine Verbindung zum Server. Für die Challenge brauchst du Internet." : "Da ist etwas schiefgegangen. Versuch es gleich nochmal.");
 async function chRpc(fn, args) {
   const h = { "Content-Type": "application/json", apikey: CH.supabaseKey };
   if (/^eyJ/.test(CH.supabaseKey)) h.Authorization = "Bearer " + CH.supabaseKey; // alter anon-Schlüssel (JWT); der neue publishable-Schlüssel reicht als apikey
@@ -1303,7 +1303,7 @@ async function chRpc(fn, args) {
   try { r = await fetch(CH.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: h, body: JSON.stringify(args || {}), cache: "no-store" }); }
   catch { const e = new Error("net"); e.net = true; throw e; }
   const j = await r.json().catch(() => null);
-  if (!r.ok) { const e = new Error((j && j.message) || "HTTP " + r.status); e.code = j && j.message; throw e; }
+  if (!r.ok) { const e = new Error((j && j.message) || "HTTP " + r.status); e.code = j && j.message; e.status = r.status; e.pg = j && j.code; throw e; }
   return j;
 }
 function chReset(mode) {
