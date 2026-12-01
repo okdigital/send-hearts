@@ -66,6 +66,19 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bumper circle,.bumper line{transform-box:fill-box;transform-origin:center}
 .bumper.hit circle,.bumper.hit line{animation:bump .4s ease-out}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.top{display:flex;flex-direction:column;gap:12px}
+.fsonly{display:none}
+/* Vollbild: das Spielfeld füllt den ganzen Bildschirm, Level, Herzen und Knöpfe schweben darüber. */
+.app.full .board-wrap{position:fixed;inset:0;z-index:5;background:var(--sea)}
+.app.full #board{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+.app.full .top{position:fixed;top:0;left:0;right:0;z-index:6;gap:4px;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  background:color-mix(in srgb, var(--bg) 85%, transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.app.full h1{font-size:1.35rem}
+.app.full .zoom{right:max(12px, env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.app.full .fsonly{display:inline-block}
+.app.full .overlay{border-radius:0}
+body.full-on{overflow:hidden}
 @media (prefers-reduced-motion: reduce){.hearts svg{transition:none}.bumper.hit circle{animation:none}}
 </style>
 
@@ -73,6 +86,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </head>
 <body>
 <div class="app">
+  <div class="top">
   <header>
     <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
     <span class="lvl" id="lvl">Level 1 / 8</span>
@@ -81,12 +95,15 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
     <div class="hearts" id="hearts" aria-label="Leben"></div>
     <span class="left" id="left"></span>
   </div>
+  </div>
   <div class="board-wrap">
     <svg id="board" role="application" aria-label="Spielfeld"></svg>
     <div class="zoom">
       <button id="zoomOut" aria-label="Herauszoomen">−</button>
       <button id="zoomIn" aria-label="Hineinzoomen">+</button>
       <button id="zoomFit" class="fit">Ganzes Feld</button>
+      <button id="fsRestart" class="fsonly" aria-label="Neu starten" title="Neu starten">↺</button>
+      <button id="fsToggle" class="fit" aria-pressed="false">Vollbild</button>
     </div>
     <div class="overlay" id="overlay" hidden>
       <h2 id="ovTitle"></h2>
@@ -488,6 +505,22 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   $("zoomFit").onclick = () => setView({...full});
 
   $("restart").onclick=()=>loadLevel(state.level);
+  $("fsRestart").onclick=()=>loadLevel(state.level);
+  // Vollbild: Spielfeld über den ganzen Bildschirm. Wo der Browser es kann, verschwinden auch Adress- und Statusleiste.
+  const app = document.querySelector(".app"); let apiFull = false;
+  function setFull(on, fromUser){
+    app.classList.toggle("full", on); document.body.classList.toggle("full-on", on);
+    $("fsToggle").textContent = on ? "Normal" : "Vollbild"; $("fsToggle").setAttribute("aria-pressed", on);
+    try { localStorage.setItem("pfeilwerk-full", on ? "1" : "0"); } catch(e){}
+    const de = document.documentElement;
+    if (fromUser && on && de.requestFullscreen && !document.fullscreenElement)
+      de.requestFullscreen().then(() => apiFull = true).catch(() => {});
+    if (fromUser && !on && document.fullscreenElement && document.exitFullscreen){ apiFull = false; document.exitFullscreen().catch(() => {}); }
+  }
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && apiFull){ apiFull = false; setFull(false); } });
+  $("fsToggle").onclick = () => setFull(!app.classList.contains("full"), true);
+  let fullPref = true; try { fullPref = localStorage.getItem("pfeilwerk-full") !== "0"; } catch(e){}
+  setFull(fullPref);
   $("prev").onclick=()=>loadLevel(state.level-1);
   $("next").onclick=()=>loadLevel(state.level+1);
 
