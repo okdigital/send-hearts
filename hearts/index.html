@@ -212,29 +212,31 @@ const FRIED_BOATS = [
   { name: "Stapelholm", l: 2, on: "G" },
 ];
 /* Stadtkarte (selbst gezeichnet, vereinfacht): T = Treene, G = Gracht, sonst Land. Zeile 13 ist die Eider (nur Deko). */
-/* Schematischer Plan der Altstadt (Norden oben, Raster leicht gedreht wie die Stadt selbst):
-   Die Treene liegt im Norden. Westlich der Altstadt liegt der breite Westersielzug (das alte Treene-Bett) und führt
-   nach Süden zur Schleuse und in die Eider. Der Mittelburggraben quert die Altstadt, der Fürstenburggraben liegt parallel im Süden,
-   im Osten zieht der Stadtgraben (Ostersielzug) von der Treene am Großen Garten entlang. Die Altstadt ist ein kompaktes Rechteck. */
+/* Plan der Altstadt nach OpenStreetMap (© OpenStreetMap-Mitwirkende), vereinfacht auf ein 18×18-Raster.
+   Die Stadt ist in echt etwas gedreht, hier stehen die Straßen gerade. Norden (Treene) ist oben.
+   T = Treene (nur dort fährt die Jupiter), G = Grachten, sonst Land. Die unterste Zeile ist die Eider (nur Deko). */
+const FN = 18;
 const FRIED_WATER = (() => {
-  const m = Array.from({ length: 14 }, () => Array(14).fill(""));
-  for (let x = 0; x < 14; x++) m[0][x] = "T";                          // Treene im Norden
-  for (let x = 0; x < 11; x++) m[1][x] = "T";                          // Bogen nach Nordosten: im Osten schmaler
-  for (let y = 2; y < 9; y++) for (let x = 0; x < 3; x++) m[y][x] = "G"; // Westersielzug, breit westlich der Altstadt
-  for (let y = 9; y < 13; y++) m[y][1] = m[y][2] = "G";                // weiter nach Süden zur Schleuse
-  for (let x = 3; x < 12; x++) m[6][x] = "G";                          // Mittelburggraben
-  for (let x = 4; x < 12; x++) m[9][x] = "G";                          // Fürstenburggraben
-  for (let y = 1; y < 11; y++) m[y][12] = "G";                         // Stadtgraben / Ostersielzug
-  m[10][11] = m[10][13] = "G";                                         // am Siel teilt sich das Wasser …
-  for (let y = 11; y < 13; y++) m[y][11] = m[y][13] = "G";             // … um die Insel und fließt zur Eider
+  const m = Array.from({ length: FN }, () => Array(FN).fill(""));
+  const set = (x0, x1, y0, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y][x] = v; };
+  set(0, 17, 0, 1, "T");      // Treene im Norden
+  set(0, 2, 2, 9, "T");       // Treene breit westlich der Altstadt
+  set(0, 1, 10, 16, "G");     // Westersielzug nach Süden zur Schleuse
+  set(3, 14, 8, 8, "G");      // Mittelburggraben quer durch die Altstadt
+  set(3, 3, 10, 15, "G");     // Fürstenburggraben zwischen Eiland und Altstadt …
+  set(4, 13, 15, 15, "G");    // … und weiter am Fürstenburgwall entlang
+  set(14, 14, 2, 10, "G");    // Ostersielzug
+  set(14, 16, 11, 11, "G");   // am Siel teilt sich der Ostersielzug …
+  set(14, 14, 12, 15, "G"); set(16, 16, 12, 15, "G"); // … um die Insel herum …
+  set(14, 16, 16, 16, "G");   // … und läuft unten wieder zusammen
   return m;
 })();
 const normTheme = t => t === "tree" || t === "fried" ? t : "boats";
 const isFried = () => S.theme === "fried";
 function applyTheme() {
-  if (isFried()) { N = 14; BOATS = FRIED_BOATS; WATER = FRIED_WATER; }
+  if (isFried()) { N = FN; BOATS = FRIED_BOATS; WATER = FRIED_WATER; }
   else { N = 10; BOATS = CLASSIC_BOATS; WATER = Array.from({ length: 10 }, () => Array(10).fill("W")); }
-  FLEET = BOATS.map(b => b.l); COLS = "ABCDEFGHIJKLMN".slice(0, N);
+  FLEET = BOATS.map(b => b.l); COLS = "ABCDEFGHIJKLMNOPQR".slice(0, N);
 }
 const waterAt = (x, y) => inside(x, y) ? WATER[y][x] : "";
 const shipOk = (s, i) => !!s && shipCells(s).every(([x, y]) => waterAt(x, y) === BOATS[i].on);
@@ -368,51 +370,55 @@ function header() {
 let MAP_URL = null;
 function mapUrl() {
   if (MAP_URL) return MAP_URL;
-  const W = FRIED_WATER;
+  const W = FRIED_WATER, n = FN;
   const r = (x, y, w, h, f, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
-  let g = r(0, 0, 14, 14, "#1a2630");
-  g += r(11, 1, 3, 1, "#1e3328") + r(13, 2, 1, 11, "#1e3328");           // Badestrand, Großer Garten, Eiderallee
-  g += r(0, 9, 1, 4, "#1e3328");                                          // Wiesen westlich (Remonstrantenweg)
-  g += r(3, 2, 9, 1, "#21382c");                                          // Am Treenefeld
-  g += r(0, 13, 14, 1, "#1a4766");                                        // Eider
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 14; x++) if (W[y][x]) g += r(x - .02, y - .02, 1.04, 1.04, W[y][x] === "T" ? "#1d527a" : "#1f5a85");
-  g += r(1, 12.8, 2, .4, "#1f5a85");
-  g += r(.95, 12.98, 2.1, .14, "#8a7a5c") + r(.95, 13.14, 2.1, .08, "#8a7a5c"); // Schleuse zur Eider
-  // Straßen: Am Westersielzug am Westrand, Prinzenstraße nach Süden, Am Deich / Tönninger Straße im Süden
-  g += r(3.36, 3, .28, 7, "#3a4c5e") + r(3, 10.36, 8, .28, "#3a4c5e") + r(3, 12.3, 8, .34, "#4a5a6a");
-  // Insel im Ostersielzug am Siel zur Eider, mit Sielen an beiden Armen
-  g += r(12.06, 11.06, .88, 1.88, "#24402f", 'rx=".3"') + `<circle cx="12.5" cy="11.6" r=".2" fill="#2f5a3c"/><circle cx="12.5" cy="12.4" r=".2" fill="#2f5a3c"/>`;
-  g += r(10.95, 12.98, 1.1, .14, "#8a7a5c") + r(12.95, 12.98, 1.1, .14, "#8a7a5c");
-  const markt = (x, y) => x >= 6 && x <= 8 && y >= 7 && y <= 8;
-  const feld = (x, y) => x >= 7 && x <= 8 && y >= 3 && y <= 5;
-  for (let y = 3; y < 12; y++) for (let x = 4; x < 12; x++) {
-    if (W[y][x] || markt(x, y) || feld(x, y) || y === 10) continue;
-    if (x === 7 && y >= 9) { g += r(x + .36, y, .28, 1, "#3a4c5e"); continue; }   // Prinzenstraße
-    if (y === 4 && (x < 7 || x > 8)) { g += r(x, y + .36, 1, .28, "#3a4c5e"); continue; }
-    // Backsteinhäuser mit Treppengiebeln (von oben: Dachfirst als helle Linie)
-    const tone = (x * 5 + y * 3) % 4;
+  const green = "#1e3328", road = "#3a4c5e", bigroad = "#4f5f6e";
+  let g = r(0, 0, n, n, "#1a2630");
+  g += r(15, 2, 3, 9, "#1f2d37") + r(17, 11, 1, 6, green) + r(15, 2, 3, 1.2, green);   // Großer Garten und Schleswiger Straße
+  g += r(2, 10, 1, 6, green);                                                         // Eiland
+  g += r(4, 2, 10, 1, "#21382c");                                                     // Am Treenefeld
+  g += r(0, 17, n, 1, "#1a4766");                                                     // Eider
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (W[y][x]) g += r(x - .02, y - .02, 1.04, 1.04, W[y][x] === "T" ? "#1d527a" : "#1f5a85");
+  g += r(0, 16.8, 2, .4, "#1f5a85") + r(14, 16.8, 3, .4, "#1f5a85");
+  g += r(-.05, 16.98, 2.1, .14, "#8a7a5c") + r(-.05, 17.14, 2.1, .08, "#8a7a5c");     // Schleuse
+  g += r(13.95, 16.98, 3.1, .14, "#8a7a5c");                                           // Siel
+  // Insel im Ostersielzug (Inselweg)
+  g += r(15.08, 12.08, .84, 3.84, green, 'rx=".35"');
+  for (const y of [12.6, 13.6, 14.6, 15.4]) g += `<circle cx="15.5" cy="${y}" r=".2" fill="#2f5a3c"/>`;
+  // Straßen
+  g += r(3.36, 2, .28, 6, road) + r(4, 3.36, 10, .28, road) + r(4, 5.36, 10, .28, road);   // Am Westersielzug, Flachsblumen-/Kaneelstr., Lilienstraßen
+  g += r(4, 11.36, 10, .28, road) + r(4, 13.36, 10, .28, road) + r(8.36, 9, .28, 6, road);  // Westermarkt-, Westerhafenstr., Prinzenstraße
+  g += r(2, 16.3, 12, .4, bigroad);                                                         // Am Deich / Tönninger Straße
+  g += r(15, 7.36, 3, .28, bigroad) + r(15, 10.36, 3, .28, road);                           // Schleswiger Straße, Am Ostersielzug
+  const free = (x, y) => (x >= 8 && x <= 9 && y >= 3 && y <= 7) || (x >= 7 && x <= 9 && y >= 9 && y <= 10);
+  for (let y = 3; y < 15; y++) for (let x = 4; x < 14; x++) {
+    if (W[y][x] || free(x, y) || y === 3 || y === 5 || y === 11 || y === 13 || x === 8 && y > 8) continue;
+    const tone = (x * 5 + y * 3) % 4;   // Backsteinhäuser, von oben gesehen
     g += r(x + .08, y + .1, .84, .8, ["#5a3a34", "#4e3631", "#604139", "#473330"][tone], 'rx=".06"');
     g += `<path d="M${x + .14} ${y + .5}h.72" stroke="#7a554b" stroke-width=".07"/>`;
   }
-  // Stadtfeld (grün) nördlich des Mittelburggrabens, Markt südlich davon
-  g += r(7.08, 3.08, 1.84, 2.84, "#24402f", 'rx=".2"');
-  for (const [x, y] of [[7.45, 3.5], [8.55, 3.5], [7.45, 5.5], [8.55, 5.5]]) g += `<circle cx="${x}" cy="${y}" r=".2" fill="#2f5a3c"/>`;
-  g += r(6.08, 7.08, 2.84, 1.84, "#3a4a56", 'rx=".18"');
-  g += `<text x="7.5" y="8.16" font-size=".46" fill="#cbb98f" text-anchor="middle" font-weight="700">Markt</text>`;
-  g += `<text x="8" y="4.6" font-size=".3" fill="#9fc79f" text-anchor="middle" font-style="italic" transform="rotate(-90 8 4.6)">Stadtfeld</text>`;
-  // Brücken: Blaue Brücke über die Treene im Westen, Brückenstraße über den Stadtgraben, Prinzenstraße
-  g += r(-.05, 6.4, 3.1, .2, "#5b86c9", 'opacity=".85"');
-  g += r(11.95, 7.4, 1.1, .2, "#8a7a5c", 'opacity=".6"') + r(11.95, 3.4, 1.1, .2, "#8a7a5c", 'opacity=".6"');
-  g += r(7.4, 8.95, .2, 1.1, "#8a7a5c", 'opacity=".6"') + r(7.4, 5.95, .2, 1.1, "#8a7a5c", 'opacity=".6"');
+  for (let y = 4; y < 10; y++) for (let x = 15; x < 18; x++) if (y !== 7) g += r(x + .12, y + .12, .76, .76, "#34434f", 'rx=".08"');
+  // Stadtfeld nördlich, Markt südlich des Mittelburggrabens
+  g += r(8.08, 3.08, 1.84, 4.84, "#24402f", 'rx=".2"');
+  for (const [x, y] of [[8.5, 3.6], [9.5, 4.6], [8.5, 5.6], [9.5, 6.6]]) g += `<circle cx="${x}" cy="${y}" r=".2" fill="#2f5a3c"/>`;
+  g += r(7.08, 9.08, 2.84, 1.84, "#3a4a56", 'rx=".18"');
+  // Kirchen
+  for (const [x, y] of [[6.5, 6.5], [10.5, 14.5], [4.5, 14.5]]) g += r(x - .38, y - .38, .76, .76, "#6b5a48", 'rx=".1"') + `<path d="M${x} ${y - .3}v.6M${x - .2} ${y - .1}h.4" stroke="#e8d7a8" stroke-width=".09"/>`;
+  // Brücken
+  g += r(-.05, 8.4, 3.1, .2, "#5b86c9", 'opacity=".85"');                                     // über die Treene nach Seebüll
+  for (const x of [8.4, 11.4]) g += r(x, 7.95, .2, 1.1, "#8a7a5c", 'opacity=".6"');           // über den Mittelburggraben
+  g += r(13.95, 7.4, 1.1, .2, "#8a7a5c", 'opacity=".7"') + r(2.95, 16.25, 1.1, .5, "#8a7a5c", 'opacity=".5"');
   const t = (x, y, s, txt, rot = 0, fill = "#9cc4e4") => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" font-style="italic" text-anchor="middle" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ""}>${txt}</text>`;
-  g += t(5.5, .72, .6, "Treene") + t(7, 13.68, .5, "Eider") + t(2.2, 13.68, .3, "Schleuse", 0, "#cbb98f");
-  g += t(1.5, 6.33, .28, "Blaue Brücke", 0, "#cfe0ff");
-  g += t(5.6, 6.66, .36, "Mittelburggraben", 0, "#b9dcf5") + t(9.8, 9.66, .36, "Fürstenburggraben", 0, "#b9dcf5");
-  g += t(1.62, 4.4, .5, "Westersielzug", -90, "#b9dcf5") + t(12.62, 5.5, .36, "Ostersielzug", -90, "#b9dcf5") + t(12.6, 12.08, .22, "Insel", -90, "#9fc79f");
-  g += t(3.62, 6.5, .26, "Am Westersielzug", -90, "#8fa3b3") + t(7.5, 2.68, .3, "Am Treenefeld", 0, "#9fc79f");
-  g += t(7, 12.9, .3, "Am Deich · Tönninger Str.", 0, "#8fa3b3") + t(12.5, 13.68, .26, "Siel", 0, "#cbb98f") + t(7.58, 11.5, .22, "Prinzenstr.", -90, "#8fa3b3");
-  g += t(13.5, 7, .3, "Großer Garten", -90, "#7f9a86") + t(12.5, 1.68, .28, "Badestrand", 0, "#7f9a86");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" font-family="system-ui,sans-serif">${g}</svg>`;
+  g += t(9, .9, .75, "Treene") + t(1.5, 5.6, .6, "Treene", -90) + t(9, 17.7, .55, "Eider");
+  g += t(.6, 13.3, .42, "Westersielzug", -90, "#b9dcf5") + t(3.62, 12.8, .36, "Fürstenburggraben", -90, "#b9dcf5");
+  g += t(6, 8.66, .44, "Mittelburggraben", 0, "#b9dcf5") + t(14.64, 6, .42, "Ostersielzug", -90, "#b9dcf5");
+  g += t(9, 2.68, .38, "Am Treenefeld", 0, "#9fc79f") + t(9.3, 5.25, .32, "Stadtfeld", -90, "#9fc79f");
+  g += t(8.5, 10.16, .5, "Markt", 0, "#cbb98f") + t(8.62, 12.8, .26, "Prinzenstr.", -90, "#8fa3b3");
+  g += t(2.6, 13, .34, "Eiland", -90, "#9fc79f") + t(15.62, 14, .3, "Insel", -90, "#9fc79f");
+  g += t(16.5, 2.85, .32, "Großer Garten", 0, "#9fc79f") + t(16.5, 7.25, .26, "Schleswiger Str.", 0, "#8fa3b3");
+  g += t(8, 16.62, .32, "Am Deich", 0, "#c9d3dc") + t(1, 17.7, .3, "Schleuse", 0, "#cbb98f") + t(15.5, 17.7, .3, "Siel", 0, "#cbb98f");
+  g += t(13, 17.92, .22, "Karte: © OpenStreetMap-Mitwirkende", 0, "#7a8a98");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" font-family="system-ui,sans-serif">${g}</svg>`;
   return MAP_URL = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function boardEl(opts) {
@@ -498,7 +504,7 @@ function viewMenu() {
    "Ihr seid reihum dran und schickt ein Herz in den Baum eines Mitspielers. Wem, entscheidest du selbst.",
    "Hängt dort keine Kugel, bleibt ein rotes Herz im Zweig. Triffst du eine Kugel, strahlt ein goldener Stern auf und du darfst gleich noch ein Herz schicken.",
    "Sind alle 24 Kugeln eines Baums gefunden, ist dieser Spieler raus. Wer als Letzter noch versteckte Kugeln hat, gewinnt.",
-   "Jede Runde gibt es einen neuen Hintergrund."] : [isFried() ? "Jeder versteckt 6 Boote in Friedrichstadt: die Jupiter (4) auf der Treene, dazu Friedrichstadt (3), Klein Amsterdam (3), Klein Venedig (2), Seerose (2) und Stapelholm (2) in den Grachten: Westersielzug, Mittelburggraben, Fürstenburggraben und Ostersielzug."
+   "Jede Runde gibt es einen neuen Hintergrund."] : [isFried() ? "Jeder versteckt 6 Boote in Friedrichstadt: die Jupiter (4) auf der Treene, dazu Friedrichstadt (3), Klein Amsterdam (3), Klein Venedig (2), Seerose (2) und Stapelholm (2) in den Grachten: Westersielzug, Mittelburggraben, Fürstenburggraben und Ostersielzug mit der Insel am Siel. Kartengrundlage: © OpenStreetMap-Mitwirkende."
      : "Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
    "Boote liegen waagerecht oder senkrecht und brauchen etwas Platz: Sie dürfen sich nicht berühren, auch nicht über Eck.",
    "Ihr seid reihum dran und schickt ein Herz aufs Wasser eines Mitspielers. Wem, entscheidest du selbst. Kommt es bei einem Boot an, darfst du gleich noch eins schicken.",
