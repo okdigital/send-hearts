@@ -18,18 +18,18 @@
 :root{
   --bg:#E9EEF2; --surface:#F7F9FB; --ink:#1C2733; --muted:#5E6E7E; --grid:#D3DCE4; --sea:#DCE4EA;
   --w1:#E4572E; --w2:#1B998B; --w3:#4C4FD9; --w4:#E0A100; --w5:#C23B8C; --w6:#3C8D2F;
-  --heart:#E4572E; --overlay:rgba(233,238,242,.92);
+  --heart:#E4572E; --overlay:rgba(233,238,242,.92); --road:#B4C0CB; --curb:#8E9CAA; --car:#7E8C9A;
   --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
   --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744; --sea:#0D141B;
   --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
-  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); color-scheme:dark }}
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744; --sea:#0D141B;
   --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
-  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); color-scheme:dark }
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; color-scheme:dark }
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);
@@ -39,6 +39,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);
 .app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:12px;padding-block:14px;box-sizing:border-box}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-family:var(--display);font-weight:800;font-size:1.9rem;margin:0;letter-spacing:-.02em}
+.lvl-row{display:flex;align-items:center;gap:10px}
+button.mode{padding:5px 12px;font-size:.85rem}
 .lvl{font-family:var(--display);font-weight:600;color:var(--muted);font-size:1rem;font-variant-numeric:tabular-nums}
 .status{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .hearts{display:flex;gap:6px}
@@ -91,7 +93,7 @@ body.full-on{overflow:hidden}
   <div class="top">
   <header>
     <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
-    <span class="lvl" id="lvl">Level 1 / 12</span>
+    <span class="lvl-row"><span class="lvl" id="lvl">Level 1 / 12</span><button id="modeBtn" class="mode">Parkplatz</button></span>
   </header>
   <div class="status">
     <div class="hearts" id="hearts" aria-label="Leben"></div>
@@ -113,7 +115,7 @@ body.full-on{overflow:hidden}
       <button class="primary" id="ovBtn"></button>
     </div>
   </div>
-  <p class="hint">Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Draußen lenken Bumper ihn ab, manchmal zurück ins Feld, und auf den Inseln warten weitere Würmer. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.</p>
+  <p class="hint" id="hint">Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Draußen lenken Bumper ihn ab, manchmal zurück ins Feld, und auf den Inseln warten weitere Würmer. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.</p>
   <div class="controls">
     <button id="restart">Neu starten</button>
     <button id="prev">Level zurück</button>
@@ -144,7 +146,15 @@ body.full-on{overflow:hidden}
     { size:64, minLen:3, maxLen:18, turn:.55, longExit:.92, margin:15, bumpers:84,  pairShare:.8, bumperPref:70, islands:7, islandMax:6, seed:8 },
     { size:72, minLen:3, maxLen:18, turn:.58, longExit:.94, margin:16, bumpers:98,  pairShare:.85, bumperPref:80, islands:8, islandMax:7, seed:6 },
     { size:84, minLen:3, maxLen:20, turn:.6, longExit:.96, margin:18, bumpers:116, pairShare:.85, bumperPref:90, islands:9, islandMax:7, seed:3 },
+    // Parkplatz: Fahrzeuge statt Würmer, ringsum eine Straße, Ausgänge im Rand. exits = Ausgänge je Seite,
+    // cars = Anteil der Fläche mit kleinen Autos, shuffle = wie oft der Bau Autos verschiebt (mehr = mehr Umparken).
+    { type:"park", size:10, exits:3, minLen:3, maxLen:6,  turn:.35, cars:.12, shuffle:2, seed:4 },
+    { type:"park", size:13, exits:4, minLen:3, maxLen:8,  turn:.4,  cars:.12, shuffle:3, seed:1 },
+    { type:"park", size:16, exits:5, minLen:3, maxLen:10, turn:.4,  cars:.12, shuffle:3, seed:40 },
+    { type:"park", size:20, exits:6, minLen:3, maxLen:12, turn:.42, cars:.12, shuffle:4, seed:5 },
+    { type:"park", size:24, exits:7, minLen:3, maxLen:14, turn:.45, cars:.12, shuffle:4, seed:10 },
   ];
+  const FIRST_PARK = LEVELS.findIndex(l => l.type === "park");
 
   function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
     let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
@@ -158,7 +168,7 @@ body.full-on{overflow:hidden}
   const ix = (w,r,c) => (r+w.M)*w.W + (c+w.M);
   const rcOf = (w,i) => [Math.floor(i/w.W)-w.M, i%w.W-w.M];
   const freeCell = (w,r,c,mine) => { if (!inWorld(w,r,c)) return false; const i = ix(w,r,c);
-    return w.land[i]===1 && w.occ[i]<0 && !(mine && mine.has(i)); };
+    return w.land[i]===1 && w.occ[i]<0 && !(mine && mine.has(i)) && !(w.gate && w.gate[i]); };
 
   // "/" und "\" lenken einen Wurm um 90° ab, wie ein Spiegel.
   function bounce(kind, dr, dc){ return kind === "/" ? [-dc, -dr] : [dc, dr]; }
@@ -303,8 +313,173 @@ body.full-on{overflow:hidden}
     return worms;
   }
 
+  // ================= Parkplatz =================
+  // Die Fläche ist 0..n-1. Ringsum läuft eine Straße im Uhrzeigersinn, oben links geht es hinaus zum Ziel.
+  // Große Fahrzeuge (Transporter, Bus, LKW mit Anhänger) fahren geradeaus. Nur durch einen Ausgang kommen sie hinaus.
+  // Kleine Autos (2 Felder) fahren vor bis zum Hindernis. Stehen sie vorne schon an, setzen sie zurück: das ist Umparken.
+  const ROAD = .9; // Abstand der Straßenmitte vom Rand der Fläche
+  const OPP = { right:"left", left:"right", up:"down", down:"up" };
+  const inLot = (w,r,c) => r>=0 && c>=0 && r<w.n && c<w.n;
+  function tracePark(w, r, c, dir, mine){
+    const [dr,dc] = DIRS[dir]; let steps = 0;
+    for (;;){ const nr = r+dr, nc = c+dc;
+      if (!inLot(w,nr,nc)) return w.exits.has(`${r},${c},${dir}`) ? { free:true, steps } : { free:false, block:steps, wall:true };
+      const i = ix(w,nr,nc); if (w.occ[i] >= 0 || (mine && mine.has(i))) return { free:false, block:steps };
+      r = nr; c = nc; steps++; }
+  }
+  // Was ein kleines Auto beim Antippen tut: hinausfahren, vorfahren, zurücksetzen oder (null) gar nichts.
+  function carMove(w, v){
+    const [hr,hc] = v.cells[0], [tr,tc] = v.cells[v.cells.length-1];
+    const f = tracePark(w, hr, hc, v.dir);
+    if (f.free) return { exit:true };
+    if (f.block > 0) return { shift:f.block };
+    const b = tracePark(w, tr, tc, OPP[v.dir]);
+    const k = b.free ? b.steps : b.block;
+    return k > 0 ? { shift:-k } : null;
+  }
+  const shifted = (v, k) => { const [dr,dc] = DIRS[v.dir]; return v.cells.map(([r,c]) => [r+dr*k, c+dc*k]); };
+
+  // Ein großes Fahrzeug wächst vom Kopf rückwärts, wie ein Wurm, mit 90°-Kurven.
+  function growVehicle(rand, w, cfg, r0, c0, dir){
+    if (!freeCell(w,r0,c0)) return null;
+    const target = cfg.minLen + Math.floor(rand()*(cfg.maxLen-cfg.minLen+1));
+    const cells = [[r0,c0]], mine = new Set([ix(w,r0,c0)]);
+    let [br,bc] = DIRS[OPP[dir]];
+    while (cells.length < target){
+      const [r,c] = cells[cells.length-1];
+      const straight = [br,bc], turns = rand()<.5 ? [[bc,br],[-bc,-br]] : [[-bc,-br],[bc,br]];
+      const room = ([a,b]) => { let k=0, rr=r+a, cc=c+b; while (k<5 && freeCell(w,rr,cc,mine)){ k++; rr+=a; cc+=b; } return k; };
+      let opts = (cells.length>1 && rand()<cfg.turn) ? [...turns, straight] : [straight, ...turns];
+      if (cells.length>1 && room(opts[0]) < 2) opts = opts.slice().sort((x,y)=>room(y)-room(x));
+      if (cells.length===1) opts = [straight]; // hinter dem Kopf geht es immer erst gerade weiter
+      let moved = false;
+      for (const [a,b] of opts){ const nr=r+a, nc=c+b;
+        if (freeCell(w,nr,nc,mine)){ cells.push([nr,nc]); mine.add(ix(w,nr,nc)); br=a; bc=b; moved=true; break; } }
+      if (!moved) break;
+    }
+    if (cells.length < cfg.minLen) return null;
+    if (!tracePark(w, r0, c0, dir, mine).free) return null;
+    return { cells, dir };
+  }
+
+  // Das Level wird rückwärts gespielt, vom leeren Ende zum Anfang. Am Ende stehen nur noch kleine Autos herum.
+  // Rückwärts kommt ein großes Fahrzeug nur dazu, wenn sein Weg zum Ausgang gerade frei ist (vorwärts: es fährt hinaus).
+  // Und ein kleines Auto wird rückwärts so verschoben, dass es vorwärts genau so zurückrollen würde (vorwärts: umparken).
+  // Gern schiebt der Bau Autos dabei in die Ausfahrt eines schon gesetzten Fahrzeugs: dann muss man vorwärts umparken.
+  // Weil jeder Schritt rückwärts genau einem erlaubten Zug vorwärts entspricht, ist jedes Level lösbar.
+  function buildPark(rand, cfg){
+    const n = cfg.size, w = makeWorld(n, 3); w.exits = new Set(); w.exitList = [];
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) w.land[ix(w,r,c)] = 1;
+    // Ausgänge: je Seite einige, nicht in den Ecken und mit Abstand zueinander.
+    for (const side of ["up","right","down","left"]){
+      const picks = [];
+      for (let t=0; picks.length<cfg.exits && t<300; t++){ const p = 1 + Math.floor(rand()*(n-2));
+        if (picks.every(q => Math.abs(q-p) >= Math.max(3, Math.floor(n/(cfg.exits+1))-1))) picks.push(p); }
+      for (const p of picks){ const [r,c] = side==="up" ? [0,p] : side==="down" ? [n-1,p] : side==="left" ? [p,0] : [p,n-1];
+        w.exits.add(`${r},${c},${side}`); w.exitList.push({ r, c, dir:side }); }
+    }
+    const vs = [], lane = new Uint8Array(w.W*w.W), must = new Uint8Array(w.W*w.W); let parks = 0;
+    const log = []; // Bauprotokoll, rückwärts gelesen ist es eine Lösung (für Tests)
+    const put = g => { g.id = vs.length; g.cells.forEach(([a,b]) => w.occ[ix(w,a,b)] = g.id); vs.push(g); return g; };
+    const blockedAt = (r,c,dir) => { const [dr,dc] = DIRS[dir], nr = r+dr, nc = c+dc;  // steht vor (r,c) etwas oder ein Bordstein?
+      if (!inLot(w,nr,nc)) return !w.exits.has(`${r},${c},${dir}`);
+      return w.occ[ix(w,nr,nc)] >= 0; };
+    const wallOrCar = (r,c,dir) => { const [dr,dc] = DIRS[dir], nr = r+dr, nc = c+dc;
+      return !inLot(w,nr,nc) || w.occ[ix(w,nr,nc)] >= 0; };
+    // Spuren zu den Ausgängen: dort stehen am Ende keine Autos, sonst käme kein großes Fahrzeug mehr dazu.
+    const line = new Uint8Array(w.W*w.W);
+    for (const e of w.exitList){ const [dr,dc] = DIRS[e.dir]; for (let k=0;k<n;k++) line[ix(w, e.r-dr*k, e.c-dc*k)] = 1; }
+    // Endzustand: kleine Autos verteilt auf der Fläche.
+    const carTarget = Math.round(n*n*cfg.cars/2);
+    for (let t=0, k=0; k<carTarget && t<carTarget*40; t++){
+      const r = Math.floor(rand()*n), c = Math.floor(rand()*n), hor = rand()<.5, r2 = r + (hor?0:1), c2 = c + (hor?1:0);
+      if (!inLot(w,r2,c2) || w.occ[ix(w,r,c)]>=0 || w.occ[ix(w,r2,c2)]>=0 || line[ix(w,r,c)] || line[ix(w,r2,c2)]) continue;
+      const fwd = rand()<.5, dir = hor ? (fwd?"right":"left") : (fwd?"down":"up");
+      put({ cells: fwd ? [[r2,c2],[r,c]] : [[r,c],[r2,c2]], dir, small:true }); k++;
+    }
+    const heads = [];
+    // Vor jedem Ausgang bleiben die letzten Felder frei von großen Fahrzeugen: Platz für Autos, die dort im Weg stehen.
+    const gate = cfg.gate ?? 2; w.gate = new Uint8Array(w.W*w.W);
+    for (const e of w.exitList){ const [dr,dc] = DIRS[e.dir];
+      for (let k=0;k<n;k++){ if (k < gate) w.gate[ix(w, e.r-dr*k, e.c-dc*k)] = 1; else heads.push([e.r-dr*k, e.c-dc*k, e.dir]); } }
+    // Ein Rückwärts-Schritt für ein kleines Auto: alle Stellen P, von denen aus es vorwärts genau hierher rollen würde.
+    function slideOptions(v){
+      const out = [], [dr,dc] = DIRS[v.dir], [hr,hc] = v.cells[0], [tr,tc] = v.cells[1];
+      // (a) Vorwärts gefahren: vorne steht etwas. P liegt k Felder dahinter, der Weg dazwischen ist frei.
+      if (blockedAt(hr,hc,v.dir)) for (let k=1; ; k++){ const r = tr-dr*k, c = tc-dc*k; if (!inLot(w,r,c) || w.occ[ix(w,r,c)]>=0) break;
+        out.push(-k); }
+      // (b) Zurückgesetzt: hinten steht etwas. Von P aus ging es vorn nicht weiter.
+      if (wallOrCar(tr,tc,OPP[v.dir])) for (let k=1; ; k++){ const r = hr+dr*k, c = hc+dc*k; if (!inLot(w,r,c) || w.occ[ix(w,r,c)]>=0) break;
+        if (blockedAt(r,c,v.dir)) out.push(k); }
+      return out;
+    }
+    let idle = 0;
+    for (let round=0; round<600 && idle<25; round++){
+      // Ein großes Fahrzeug dazu, dessen Weg hinaus gerade frei ist.
+      let placed = null;
+      for (let t=0; t<150 && !placed; t++){ const [r,c,d] = heads[Math.floor(rand()*heads.length)];
+        const g = growVehicle(rand, w, cfg, r, c, d); if (g){ g.small = false; placed = put(g); log.push({ id:placed.id }); } }
+      if (!placed){ idle++; } else { idle = 0;
+        // Seine Ausfahrt merken: ein Auto, das später (rückwärts) hineingeschoben wird, muss vorwärts erst umparken.
+        const [dr,dc] = DIRS[placed.dir]; let [r,c] = placed.cells[0];
+        while (inLot(w,r+dr,c+dc)){ r+=dr; c+=dc; lane[ix(w,r,c)]++; must[ix(w,r,c)] = 1; } }
+      // Ein paar Autos verschieben, bevorzugt in eine Ausfahrt hinein.
+      const moves = 1 + Math.floor(rand()*(cfg.shuffle||3));
+      for (let m=0; m<moves; m++){
+        const opts = [];
+        for (const v of vs) if (v.small) for (const k of slideOptions(v)){
+          const cs = shifted(v, k), hits = cs.reduce((s,[r,c]) => s + (lane[ix(w,r,c)]?1:0), 0) - v.cells.reduce((s,[r,c]) => s + (lane[ix(w,r,c)]?1:0), 0);
+          opts.push({ v, k, cs, hits }); }
+        const good = opts.filter(o => o.hits > 0), pool = good.length ? good : (rand()<.35 ? opts : []);
+        if (!pool.length) continue;
+        slide(pool[Math.floor(rand()*pool.length)]);
+      }
+    }
+    function slide(o){
+        { const [dr,dc] = DIRS[o.v.dir], lo = Math.min(0,o.k)-1, hi = Math.max(0,o.k);  // überfahrene Felder
+          for (let j=lo; j<=hi; j++){ const r = o.v.cells[0][0]+dr*j, c = o.v.cells[0][1]+dc*j; if (inLot(w,r,c)) must[ix(w,r,c)] = 1; } }
+        o.v.cells.forEach(([r,c]) => w.occ[ix(w,r,c)] = -1); o.v.cells = o.cs; o.cs.forEach(([r,c]) => w.occ[ix(w,r,c)] = o.v.id);
+        parks++; log.push({ id:o.v.id, k:o.k });
+    }
+    // Zuletzt (vorwärts: ganz am Anfang) Autos gezielt vor die Fahrzeuge schieben, die sonst sofort hinaus könnten.
+    for (let m=0; m<(cfg.block ?? n*2); m++){
+      const open = new Uint8Array(w.W*w.W);
+      for (const v of vs) if (!v.small && tracePark(w, v.cells[0][0], v.cells[0][1], v.dir).free){
+        const [dr,dc] = DIRS[v.dir]; let [r,c] = v.cells[0]; while (inLot(w,r+dr,c+dc)){ r+=dr; c+=dc; open[ix(w,r,c)] = 1; } }
+      let best = [], top = 0;
+      const consider = (v, isNew) => { for (const k of slideOptions(v)){
+        const cs = shifted(v, k), h = cs.reduce((s,[r,c]) => s + open[ix(w,r,c)], 0) - v.cells.reduce((s,[r,c]) => s + open[ix(w,r,c)], 0);
+        if (h > top){ top = h; best = []; } if (h === top && h > 0) best.push({ v, k, cs, isNew }); } };
+      for (const v of vs) if (v.small) consider(v, false);
+      // Auch ein neues Auto kommt in Frage: Es parkt danach in einer Lücke, die später nie gebraucht wird.
+      const spare = (r,c) => inLot(w,r,c) && w.occ[ix(w,r,c)]<0 && !must[ix(w,r,c)];
+      for (let r=0;r<n;r++) for (let c=0;c<n;c++) for (const [a,b,d1,d2] of [[0,1,"right","left"],[1,0,"down","up"]]){
+        if (!spare(r,c) || !spare(r+a,c+b)) continue;
+        for (const dir of [d1,d2]){ const v = { cells: dir===d1 ? [[r+a,c+b],[r,c]] : [[r,c],[r+a,c+b]], dir, small:true, id:-2 };
+          v.cells.forEach(([x,y]) => w.occ[ix(w,x,y)] = -2); consider(v, true); v.cells.forEach(([x,y]) => w.occ[ix(w,x,y)] = -1); } }
+      if (!best.length) break;
+      const o = best[Math.floor(rand()*best.length)];
+      if (o.isNew) put(o.v);
+      slide(o);
+    }
+    // Zum Schluss (vorwärts: von Anfang an) noch kleine Autos in Lücken, die nie gebraucht werden: Sie stehen nur im Weg herum.
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++){
+      const ok = (a,b) => inLot(w,a,b) && w.occ[ix(w,a,b)]<0 && !must[ix(w,a,b)];
+      if (!ok(r,c) || rand() < (cfg.gaps ?? .15)) continue;
+      const hor = rand()<.5, opts = hor ? [[0,1],[1,0]] : [[1,0],[0,1]];
+      for (const [a,b] of opts) if (ok(r+a,c+b)){ const fwd = rand()<.5, dir = a ? (fwd?"down":"up") : (fwd?"right":"left");
+        put({ cells: fwd ? [[r+a,c+b],[r,c]] : [[r,c],[r+a,c+b]], dir, small:true }); break; }
+    }
+    w.gate = null; vs.world = w; vs.parks = parks; vs.log = log; return vs;
+  }
+
+  function generatePark(cfg){
+    return buildPark(rng(cfg.seed), cfg);
+  }
+
   let state = { level:0, worms:[], world:null, size:0, hearts:MAX_HEARTS, busy:false };
   window.__pfeilwerk = state; // for automated tests
+  window.__park = { carMove, tracePark, shifted, ix, generatePark, LEVELS };
   window.__pfeilwerkTrace = (w) => trace(state.world, null, w.cells[0][0], w.cells[0][1], w.dir);
   const board = document.getElementById("board");
   const $ = id => document.getElementById(id);
@@ -313,11 +488,19 @@ body.full-on{overflow:hidden}
 
   function heartSVG(){ return `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--heart)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.4 2.5h1.8c.8-1.4 2.3-2.5 4.4-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>`; }
 
+  const isPark = () => LEVELS[state.level].type === "park";
+  const HINT_WORM = "Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Draußen lenken Bumper ihn ab, manchmal zurück ins Feld, und auf den Inseln warten weitere Würmer. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.";
+  const HINT_PARK = "Tippe ein Fahrzeug an. Busse, Transporter und LKW fahren nur geradeaus und kommen nur durch einen Ausgang im Rand hinaus. Dann fahren sie auf der Ringstraße einmal um den Platz zum Ziel. Die kleinen grauen Autos fahren vor bis zum nächsten Hindernis oder setzen zurück: so parkst du sie um, damit sie die Ausgänge frei machen. Stößt ein großes Fahrzeug an, kostet das ein Leben.";
   function renderHUD(){
-    $("lvl").textContent = `Level ${state.level+1} / ${LEVELS.length}`;
+    const park = isPark();
+    $("lvl").textContent = park ? `Parkplatz ${state.level-FIRST_PARK+1} / ${LEVELS.length-FIRST_PARK}` : `Level ${state.level+1} / ${FIRST_PARK}`;
+    $("modeBtn").textContent = park ? "Würmer" : "Parkplatz";
+    $("hint").textContent = park ? HINT_PARK : HINT_WORM;
     $("hearts").innerHTML = Array.from({length:MAX_HEARTS},()=>heartSVG()).join("");
     [...$("hearts").children].forEach((h,i)=>h.classList.toggle("lost", i>=state.hearts));
-    $("left").textContent = `${state.worms.length} Würmer übrig`;
+    if (park){ const big = state.worms.filter(v => !v.small).length;
+      $("left").textContent = `${big} Fahrzeuge übrig · ${state.parks}× umgeparkt`; }
+    else $("left").textContent = `${state.worms.length} Würmer übrig`;
     $("prev").disabled = state.level===0; $("next").disabled = state.level>=LEVELS.length-1;
   }
 
@@ -388,10 +571,169 @@ body.full-on{overflow:hidden}
       state.bumperEls.set(k, g); });
   }
 
+  // ---- Parkplatz zeichnen ----
+  function drawPark(){
+    const W = state.world, n = W.n, R = ROAD;
+    // Ringstraße mit Mittellinie, oben links zweigt die Straße nach oben zum Ziel ab.
+    const ring = `M${-R} ${-R}H${n+R}V${n+R}H${-R}Z`, spur = `M${-R} ${-R}V${-W.M-2}`;
+    for (const d of [ring, spur]) el("path",{d, fill:"none", stroke:"var(--road)", "stroke-width":1.25, "stroke-linejoin":"round"}, board);
+    el("path",{d:ring+spur, fill:"none", stroke:"var(--surface)", "stroke-width":.06, "stroke-dasharray":".35 .35", opacity:.7}, board);
+    // Fahrtrichtung: kleine Pfeile auf der Straße (im Uhrzeigersinn).
+    const arrows = [];
+    const arrowAt = (x,y,a) => arrows.push(`<path transform="translate(${x} ${y}) rotate(${a})" d="M-.18 -.2 L.12 0 L-.18 .2" />`);
+    for (let p=2; p<n-1; p+=Math.max(3, Math.floor(n/4))){ arrowAt(p, -R, 0); arrowAt(n+R, p, 90); arrowAt(n-p, n+R, 180); arrowAt(-R, n-p, -90); }
+    const ag = el("g",{fill:"none", stroke:"var(--curb)", "stroke-width":.08, "stroke-linecap":"round", "stroke-linejoin":"round"}, board);
+    ag.innerHTML = arrows.join("");
+    // Ziel: Zielflagge an der Abzweigung.
+    const fy = -R-2.1, flag = el("g",{transform:`translate(${-R+.85} ${fy})`}, board);
+    for (let a=0;a<2;a++) for (let b=0;b<3;b++) el("rect",{x:b*.3, y:a*.3, width:.3, height:.3, fill:(a+b)%2 ? "var(--surface)" : "var(--ink)"}, flag);
+    el("text",{x:1.1, y:.5, "font-size":.62, "font-family":"var(--display)", "font-weight":800, fill:"var(--ink)"}, flag).textContent = "Ziel";
+    // Die Fläche mit Bordstein. An den Ausgängen fehlt der Bordstein, eine Zufahrt führt zur Straße.
+    el("rect",{x:0, y:0, width:n, height:n, fill:"var(--surface)"}, board);
+    const ramps = [], curb = [];
+    for (const e of W.exitList){ const {r,c,dir} = e;
+      if (dir==="up") ramps.push(`M${c+.08} ${-R}V0h.84V${-R}z`); if (dir==="down") ramps.push(`M${c+.08} ${n}V${n+R}h.84V${n}z`);
+      if (dir==="left") ramps.push(`M${-R} ${r+.08}H0v.84H${-R}z`); if (dir==="right") ramps.push(`M${n} ${r+.08}H${n+R}v.84H${n}z`); }
+    el("path",{d:ramps.join(""), fill:"var(--road)"}, board);
+    for (let p=0;p<n;p++){
+      if (!W.exits.has(`0,${p},up`)) curb.push(`M${p} 0h1`); if (!W.exits.has(`${n-1},${p},down`)) curb.push(`M${p} ${n}h1`);
+      if (!W.exits.has(`${p},0,left`)) curb.push(`M0 ${p}v1`); if (!W.exits.has(`${p},${n-1},right`)) curb.push(`M${n} ${p}v1`); }
+    el("path",{d:curb.join(""), stroke:"var(--curb)", "stroke-width":.16, "stroke-linecap":"square"}, board);
+    // Ausgänge markieren: ein Pfeil im Boden zeigt hinaus.
+    const ex = el("g",{fill:"none", stroke:"var(--heart)", "stroke-width":.1, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:.75}, board);
+    ex.innerHTML = W.exitList.map(({r,c,dir}) => { const a = {right:0, down:90, left:180, up:-90}[dir], [dr,dc] = DIRS[dir];
+      return `<path transform="translate(${c+.5+dc*.95} ${r+.5+dr*.95}) rotate(${a})" d="M-.15 -.22 L.1 0 L-.15 .22" />`; }).join("");
+    // Parkplatzlinien als feine Punkte wie im Wurm-Modus.
+    const dots = []; for (let r=0;r<n;r++) for (let c=0;c<n;c++) dots.push(`M${c+.5} ${r+.43}v.14`);
+    el("path",{d:dots.join(""), stroke:"var(--grid)", "stroke-width":.14, "stroke-linecap":"round"}, board);
+  }
+
+  // Weg eines Fahrzeugs: Heck bis Kopf, dann geradeaus. Zeigt es auf einen Ausgang, geht es weiter auf die Ringstraße,
+  // im Uhrzeigersinn um den Platz bis zur Abzweigung oben links und hinauf zum Ziel.
+  function vehicleRoute(v){
+    const W = state.world, n = W.n, R = ROAD, [dr,dc] = DIRS[v.dir];
+    let [r,c] = v.cells[0]; while (inLot(W, r+dr, c+dc)){ r+=dr; c+=dc; }
+    if (!W.exits.has(`${r},${c},${v.dir}`)) return { out:false, route:[[c+.5+dc*.9, r+.5+dr*.9]] };
+    const route = [ v.dir==="up" ? [c+.5,-R] : v.dir==="down" ? [c+.5,n+R] : v.dir==="left" ? [-R,r+.5] : [n+R,r+.5] ];
+    const corner = { TR:[n+R,-R], BR:[n+R,n+R], BL:[-R,n+R], TL:[-R,-R] };
+    ({ up:["TR","BR","BL","TL"], right:["BR","BL","TL"], down:["BL","TL"], left:["TL"] })[v.dir].forEach(k => route.push(corner[k]));
+    route.push([-R, -W.M - 4 - v.cells.length]);
+    return { out:true, route };
+  }
+  const OVER = .38; // so weit ragt ein Fahrzeug über die Mitte von Kopf- und Heckfeld hinaus
+  function drawVehicle(v){
+    const len = v.cells.length, kind = v.small ? "car" : len<=3 ? "van" : len<=5 ? "bus" : "truck";
+    const name = { car:"Auto", van:"Transporter", bus:"Bus", truck:"LKW mit Anhänger" }[kind];
+    const color = v.small ? "var(--car)" : kind==="van" ? "var(--w2)" : kind==="bus" ? "var(--w4)" : `var(${["--w3","--w1","--w5","--w6"][v.id%4]})`;
+    const body = v.cells.slice().reverse().map(([r,c]) => [c+.5, r+.5]);
+    const [t1,t2] = [body[0], body[1]], tl = Math.hypot(t1[0]-t2[0], t1[1]-t2[1]);
+    const tail = [t1[0]+(t1[0]-t2[0])/tl*OVER, t1[1]+(t1[1]-t2[1])/tl*OVER];
+    const [hr,hc] = v.cells[0], [d0r,d0c] = DIRS[v.dir], nose = [hc+.5+d0c*OVER, hr+.5+d0r*OVER];
+    const { route } = vehicleRoute(v);
+    const g = el("g", {class:"worm", tabindex:"0", role:"button",
+      "aria-label":`${name}, ${len} Felder lang, fährt nach ${({right:"rechts",left:"links",up:"oben",down:"unten"})[v.dir]}`});
+    const own = [tail, ...body, nose];
+    const hit = el("path",{d:rounded(own), fill:"none", stroke:"transparent", "stroke-width":1, "stroke-linecap":"square",
+      "stroke-linejoin":"round", "pointer-events":"stroke"}, g);
+    const d = rounded([...own, ...route]), L = hit.getTotalLength();
+    const sw = v.small ? .62 : .72, parts = [];
+    const part = (from, l, attrs) => { const p = el("path",{d, fill:"none", "stroke-linecap":"butt", "stroke-linejoin":"round",
+      "pointer-events":"none", ...attrs}, g); parts.push({ p, from, l }); return p; };
+    if (kind==="truck"){ const cab = 1.05, gap = .16;
+      part(0, L-cab-gap, { stroke:color, "stroke-width":sw });
+      part(L-cab, cab, { stroke:color, "stroke-width":sw*.92 }); }
+    else part(0, L, { stroke:color, "stroke-width":sw });
+    // Bus: eine Reihe Fenster. Ihre Striche gleiten wie der Rest mit.
+    if (kind==="bus"){ const win = [], w0 = .35, ww = .42, wg = .18; let x = w0;
+      while (x + ww < L - .9){ win.push(ww, wg); x += ww + wg; }
+      const p = part(0, L, { stroke:"var(--surface)", "stroke-width":.26, opacity:.8 });
+      p.dataset.win = [ .0001, w0 - .0001, ...win.slice(0,-1), 1e5 ].join(" "); }
+    // Front: ein heller Pfeil zeigt die Fahrtrichtung.
+    const head = el("g",{"pointer-events":"none"}, g);
+    el("path",{d:"M-.13 -.2 L.08 0 L-.13 .2", fill:"none", stroke:"var(--surface)", "stroke-width":.1, "stroke-linecap":"round", "stroke-linejoin":"round"}, head);
+    g.addEventListener("click",()=>tap(v));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(v);} });
+    v.g = g; v.parts = parts; v.head = head; v.ownLen = L; v.body = parts[0].p; v.full = parts[0].p.getTotalLength();
+    slideParts(v, 0);
+    return g;
+  }
+  // Alle Striche eines Fahrzeugs um f nach vorn schieben, die Front-Markierung mitnehmen.
+  function slideParts(v, f){
+    for (const { p, from, l } of v.parts){
+      p.setAttribute("stroke-dasharray", p.dataset.win || `${l} 100000`);
+      p.setAttribute("stroke-dashoffset", -(from + f) + (p.dataset.win ? 0 : 0)); }
+    const at = v.ownLen - .3 + f, a = v.body.getPointAtLength(at), b = v.body.getPointAtLength(Math.max(0, at - .08));
+    v.head.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${Math.atan2(a.y-b.y, a.x-b.x)*180/Math.PI})`);
+  }
+
+  function driveOut(v){
+    const W = state.world;
+    v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = -1);
+    state.worms = state.worms.filter(x => x !== v); renderHUD();
+    v.g.style.pointerEvents = "none"; v.g.parentNode.appendChild(v.g); // auf der Straße über allem
+    const dist = v.full - v.ownLen - .5;
+    const duration = Math.min(700 + dist*38, 7500);
+    const t0 = performance.now();
+    (function step(now){
+      const t = Math.min(1, (now-t0)/duration), f = dist * (t<.15 ? (t*t/.3) : (t-.075)/.925);
+      slideParts(v, f);
+      if (t > .9) v.g.setAttribute("opacity", Math.max(0, (1-t)/.1));
+      if (t < 1) requestAnimationFrame(step);
+      else { v.g.remove(); if (!state.worms.some(x => !x.small) && $("overlay").hidden && state.hearts>0) win(); }
+    })(t0);
+  }
+  function animateShift(v, k, done){
+    const [dr,dc] = DIRS[v.dir], dur = Math.min(160 + Math.abs(k)*70, 900), t0 = performance.now();
+    (function step(now){ const t = Math.min(1, (now-t0)/dur), e = easeInOut(t);
+      v.g.setAttribute("transform", `translate(${dc*k*e} ${dr*k*e})`);
+      if (t < 1) requestAnimationFrame(step); else done(); })(t0);
+  }
+  function shake(v){
+    const [dr,dc] = DIRS[v.dir], t0 = performance.now();
+    (function step(now){ const t = Math.min(1, (now-t0)/260), s = Math.sin(t*Math.PI*3)*.12*(1-t);
+      v.g.setAttribute("transform", `translate(${dc*s} ${dr*s})`);
+      if (t < 1) requestAnimationFrame(step); else v.g.removeAttribute("transform"); })(t0);
+    if (navigator.vibrate) try{navigator.vibrate(20);}catch(e){}
+  }
+  function tapPark(v){
+    if (state.busy || !$("overlay").hidden || v.moving) return;
+    const W = state.world;
+    if (v.small){
+      const m = carMove(W, v);
+      if (!m) return shake(v);
+      if (m.exit) return driveOut(v);
+      // Umparken: Platz sofort umbuchen, dann hinrollen und neu zeichnen.
+      v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = -1);
+      const old = v.g; v.cells = shifted(v, m.shift); v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = v.id);
+      state.parks++; renderHUD(); v.moving = true;
+      animateShift({ g:old, dir:v.dir }, m.shift, () => { v.moving = false; old.replaceWith(drawVehicle(v)); });
+      return;
+    }
+    const t = tracePark(W, v.cells[0][0], v.cells[0][1], v.dir);
+    if (t.free) return driveOut(v);
+    state.hearts--; renderHUD(); state.busy = true;
+    const nudge = t.block + (t.wall ? .12 : .2), dur = Math.min(320 + t.block*50, 1400), t0 = performance.now();
+    (function step(now){ const tt = Math.min(1, (now-t0)/dur);
+      slideParts(v, nudge * Math.sin(Math.PI*easeInOut(tt)));
+      if (tt < 1) requestAnimationFrame(step); else { state.busy = false; if (state.hearts<=0) lose(); } })(t0);
+    if (navigator.vibrate) try{navigator.vibrate(40);}catch(e){}
+  }
+
   function loadLevel(i){
     state.level = Math.max(0, Math.min(LEVELS.length-1, i));
     try { localStorage.setItem("pfeilwerk-level", String(state.level)); } catch(e){}
     const cfg = LEVELS[state.level]; const n = cfg.size;
+    if (cfg.type === "park"){
+      state.size = n; state.hearts = MAX_HEARTS; state.busy = false; state.parks = 0; state.bumperEls = new Map();
+      state.worms = generatePark(cfg); state.world = state.worms.world;
+      const M = state.world.M; board.innerHTML = "";
+      full = {x:-M-.5, y:-M-.5, w:n+2*M+1}; setView({...full});
+      drawPark();
+      // Kleine Autos zuerst, große Fahrzeuge darüber.
+      [...state.worms.filter(v => v.small), ...state.worms.filter(v => !v.small)].forEach(v => board.appendChild(drawVehicle(v)));
+      $("overlay").hidden = true; renderHUD(); return;
+    }
+    state.lastWorm = state.level;
     state.size = n; state.hearts = MAX_HEARTS; state.busy = false;
     state.worms = generate(cfg); state.world = state.worms.world; state.bumperEls = new Map();
     const W = state.world, M = W.M;
@@ -429,6 +771,7 @@ body.full-on{overflow:hidden}
   }
 
   function tap(w){
+    if (isPark()) return tapPark(w);
     if (state.busy || !$("overlay").hidden) return;
     const t = trace(state.world, null, w.cells[0][0], w.cells[0][1], w.dir);
     if (t.free){
@@ -454,12 +797,13 @@ body.full-on{overflow:hidden}
   function overlay(title,text,btn,fn){ $("ovTitle").textContent=title; $("ovText").textContent=text;
     $("ovBtn").textContent=btn; $("ovBtn").onclick=fn; $("overlay").hidden=false; $("ovBtn").focus(); }
   function win(){
-    const last = state.level>=LEVELS.length-1;
-    overlay(last?"Alle Level geschafft!":"Level geschafft!",
-      `Mit ${state.hearts} von ${MAX_HEARTS} Leben übrig.`,
-      last?"Nochmal von vorn":"Nächstes Level", ()=>loadLevel(last?0:state.level+1));
+    const last = state.level>=LEVELS.length-1 || state.level===FIRST_PARK-1;
+    const park = isPark();
+    overlay(park ? (last ? "Alle Parkplätze geräumt!" : "Parkplatz geräumt!") : (last?"Alle Level geschafft!":"Level geschafft!"),
+      park ? `${state.parks}× umgeparkt, ${state.hearts} von ${MAX_HEARTS} Leben übrig.` : `Mit ${state.hearts} von ${MAX_HEARTS} Leben übrig.`,
+      last?"Nochmal von vorn":"Nächstes Level", ()=>loadLevel(last ? (park ? FIRST_PARK : 0) : state.level+1));
   }
-  function lose(){ overlay("Keine Leben mehr","Ein Wurm war blockiert. Versuch es nochmal.","Level neu starten",()=>loadLevel(state.level)); }
+  function lose(){ overlay("Keine Leben mehr", isPark() ? "Ein Fahrzeug ist angestoßen. Versuch es nochmal." : "Ein Wurm war blockiert. Versuch es nochmal.","Level neu starten",()=>loadLevel(state.level)); }
 
   // ---- Zoom and pan: the visible part of the board is the SVG viewBox ----
   let full = {x:0,y:0,w:1}, view = {x:0,y:0,w:1};
@@ -529,6 +873,7 @@ body.full-on{overflow:hidden}
   $("fsToggle").onclick = () => setFull(!app.classList.contains("full"), true);
   let fullPref = true; try { fullPref = localStorage.getItem("pfeilwerk-full") !== "0"; } catch(e){}
   setFull(fullPref);
+  $("modeBtn").onclick = () => loadLevel(isPark() ? (state.lastWorm ?? 0) : FIRST_PARK);
   $("prev").onclick=()=>loadLevel(state.level-1);
   $("next").onclick=()=>loadLevel(state.level+1);
 
