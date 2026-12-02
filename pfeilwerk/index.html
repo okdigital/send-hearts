@@ -9,6 +9,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script src="../challenge-config.js"></script>
 <title>Pfeilwerk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,6 +67,17 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 .overlay h2{font-family:var(--display);font-weight:800;font-size:1.8rem;margin:0;text-wrap:balance}
 .overlay p{margin:0;color:var(--muted)}
+.overlay{overflow:auto}
+.rank{margin:0;padding:0;list-style:none;width:min(320px,100%);display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.rank li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--surface);text-align:left;font-size:.9rem}
+.rank li.me{outline:2px solid var(--w3)}
+.rank .pos{font-family:var(--display);font-weight:800;color:var(--muted)}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .hs{color:var(--heart);letter-spacing:-.1em}
+.rank-empty{color:var(--muted)}
+.namebox{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.namebox input{font:600 .95rem var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--grid);border-radius:10px;padding:7px 10px;width:10em}
+.ovbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .hint{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
 .bumper circle,.bumper line{transform-box:fill-box;transform-origin:center}
 .bumper.hit circle,.bumper.hit line{animation:bump .4s ease-out}
@@ -95,7 +107,7 @@ body.full-on{overflow:hidden}
   <div class="top">
   <header>
     <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
-    <span class="lvl-row"><span class="lvl" id="lvl">Level 1 / 12</span><button id="modeBtn" class="mode">Parkplatz</button></span>
+    <span class="lvl-row"><span class="lvl" id="lvl">Level 1 / 12</span><button id="bestBtn" class="mode" aria-label="Bestenliste" title="Bestenliste">🏆</button><button id="modeBtn" class="mode">Parkplatz</button></span>
   </header>
   <div class="status">
     <div class="hearts" id="hearts" aria-label="Leben"></div>
@@ -114,7 +126,10 @@ body.full-on{overflow:hidden}
     <div class="overlay" id="overlay" hidden>
       <h2 id="ovTitle"></h2>
       <p id="ovText"></p>
-      <button class="primary" id="ovBtn"></button>
+      <label class="namebox" id="ovName" hidden>Dein Name <input id="nameIn" maxlength="16" autocomplete="nickname"></label>
+      <ol class="rank" id="ovRank" hidden></ol>
+      <p id="ovNote" hidden></p>
+      <div class="ovbtns"><button class="primary" id="ovBtn"></button><button id="ovBtn2" hidden></button><button id="ovBtn3" hidden></button></div>
     </div>
   </div>
   <p class="hint" id="hint">Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Draußen lenken Bumper ihn ab, manchmal zurück ins Feld, und auf den Inseln warten weitere Würmer. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.</p>
@@ -793,7 +808,7 @@ body.full-on{overflow:hidden}
   }
 
   function loadLevel(i){
-    state.token = (state.token || 0) + 1; state.guards = [];
+    state.token = (state.token || 0) + 1; state.guards = []; state.startedAt = performance.now();
     state.level = Math.max(0, Math.min(LEVELS.length-1, i));
     try { localStorage.setItem("pfeilwerk-level", String(state.level)); } catch(e){}
     const cfg = LEVELS[state.level]; const n = cfg.size;
@@ -869,13 +884,115 @@ body.full-on{overflow:hidden}
   }
 
   function overlay(title,text,btn,fn){ $("ovTitle").textContent=title; $("ovText").textContent=text;
-    $("ovBtn").textContent=btn; $("ovBtn").onclick=fn; $("overlay").hidden=false; $("ovBtn").focus(); }
+    $("ovBtn").textContent=btn; $("ovBtn").onclick=fn; $("overlay").hidden=false;
+    $("ovName").hidden = true; $("ovRank").hidden = true; $("ovBtn2").hidden = true; $("ovBtn3").hidden = true; $("ovNote").hidden = true;
+    $("ovBtn").focus(); }
+
+  // ---- Bestenliste: pro Level die 10 besten Ergebnisse auf diesem Gerät ----
+  // Besser ist: mehr Leben übrig, dann schneller. Im Parkplatz bei Gleichstand weniger Umparken.
+  const levelName = i => LEVELS[i].type === "park" ? `Parkplatz ${i-FIRST_PARK+1}` : `Level ${i+1}`;
+  const fmtTime = ms => { const s = Math.round(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+  function loadBest(i){ try { const a = JSON.parse(localStorage.getItem("pfeilwerk-best-" + i) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function saveBest(i, list){ try { localStorage.setItem("pfeilwerk-best-" + i, JSON.stringify(list)); } catch(e){} }
+  const better = (a, b) => (b.hearts - a.hearts) || (a.ms - b.ms) || ((a.parks||0) - (b.parks||0)) || (a.at - b.at);
+  function myName(){ try { return localStorage.getItem("pfeilwerk-name") || "Ich"; } catch(e){ return "Ich"; } }
+  function showRank(i, mine){
+    const list = loadBest(i), ol = $("ovRank"); ol.innerHTML = ""; ol.hidden = false;
+    if (!list.length){ const li = document.createElement("li"); li.className = "rank-empty"; li.style.display = "block";
+      li.textContent = "Noch keine Einträge. Schaff das Level, dann stehst du hier."; ol.append(li); return; }
+    list.forEach((e, k) => { const li = document.createElement("li"); if (mine && e.at === mine.at) li.className = "me";
+      const cell = (cls, txt) => { const sp = document.createElement("span"); sp.className = cls; sp.textContent = txt; li.append(sp); };
+      cell("pos", (k+1) + "."); cell("nm", e.name);
+      cell("hs", "♥".repeat(e.hearts)); cell("tm", fmtTime(e.ms) + (e.parks != null ? ` · ${e.parks}×P` : ""));
+      li.title = new Date(e.at).toLocaleDateString("de-DE"); ol.append(li); });
+  }
+  function recordWin(){
+    const i = state.level, e = { name: myName(), ms: performance.now() - state.startedAt, hearts: state.hearts, at: Date.now() };
+    if (isPark()) e.parks = state.parks;
+    const list = loadBest(i); list.push(e); list.sort(better);
+    const place = list.indexOf(e) + 1; saveBest(i, list.slice(0, 10));
+    return { e, place: place <= 10 ? place : 0 };
+  }
+  // ---- Online-Bestenliste (Supabase aus challenge-config.js). Hochgeladen wird nur, wenn man es ausdrücklich bestätigt. ----
+  const CFG = window.HS_CHALLENGE || {}, ONLINE = !!(CFG.supabaseUrl && CFG.supabaseKey);
+  async function rpc(fn, args){
+    const h = { "Content-Type":"application/json", apikey: CFG.supabaseKey };
+    if (/^eyJ/.test(CFG.supabaseKey)) h.Authorization = "Bearer " + CFG.supabaseKey;
+    let r; try { r = await fetch(CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method:"POST", headers:h, body:JSON.stringify(args), cache:"no-store" }); }
+    catch(e){ throw "Keine Verbindung. Für die Online-Bestenliste brauchst du Internet."; }
+    const j = await r.json().catch(() => null);
+    if (!r.ok){ const m = j && j.message || "";
+      if ((j && j.code) === "PGRST202" || /could not find the function/i.test(m)) throw "Die Online-Bestenliste ist auf dem Server noch nicht eingerichtet.";
+      if (m === "busy") throw "Gerade ist online sehr viel los. Versuch es gleich nochmal.";
+      if (m === "name") throw "Bitte gib einen Namen mit 1 bis 16 Zeichen ein.";
+      throw "Das Hochladen hat nicht geklappt. Versuch es gleich nochmal."; }
+    return j;
+  }
+  function note(txt){ $("ovNote").hidden = !txt; $("ovNote").textContent = txt || ""; }
+  // Zweistufig: erst erklären, was öffentlich wird, dann erst nach dem zweiten Tippen senden.
+  function offerUpload(i, entry, after){
+    const b = $("ovBtn3");
+    if (!ONLINE || !entry || entry.up){ b.hidden = true; return; }
+    b.hidden = false; b.disabled = false; b.textContent = "Online hochladen";
+    b.onclick = () => {
+      note(`Dein Name „${myName()}“ und dieses Ergebnis (${fmtTime(entry.ms)}, ${entry.hearts} Leben) erscheinen dann öffentlich in der Online-Bestenliste. Sonst wird nichts gesendet.`);
+      $("ovName").hidden = false; if (!$("nameIn").value) $("nameIn").value = myName();
+      b.textContent = "Ja, öffentlich hochladen";
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = "Lädt hoch …";
+        try {
+          const place = await rpc("pfeilwerk_submit", { p_level:i, p_name:myName(), p_ms:Math.round(entry.ms), p_hearts:entry.hearts, p_parks:entry.parks ?? null });
+          const list = loadBest(i), mine = list.find(x => x.at === entry.at); if (mine){ mine.up = true; mine.name = myName(); saveBest(i, list); }
+          entry.up = true; b.hidden = true; note(`Hochgeladen! Online bist du auf Platz ${place}.`); after && after();
+        } catch(err){ b.disabled = false; b.textContent = "Nochmal versuchen"; note(String(err)); }
+      };
+    };
+  }
+  async function showOnline(i){
+    const ol = $("ovRank"); ol.hidden = false; ol.innerHTML = "<li class='rank-empty' style='display:block'>Lädt …</li>";
+    try {
+      const rows = await rpc("pfeilwerk_top", { p_level:i });
+      ol.innerHTML = "";
+      if (!rows.length){ ol.innerHTML = "<li class='rank-empty' style='display:block'>Online noch keine Einträge. Sei die oder der Erste!</li>"; return; }
+      rows.forEach((e, k) => { const li = document.createElement("li");
+        const cell = (cls, txt) => { const sp = document.createElement("span"); sp.className = cls; sp.textContent = txt; li.append(sp); };
+        cell("pos", (k+1) + "."); cell("nm", e.name); cell("hs", "♥".repeat(e.hearts)); cell("tm", fmtTime(e.ms) + (e.parks != null ? ` · ${e.parks}×P` : ""));
+        ol.append(li); });
+    } catch(err){ ol.innerHTML = ""; const li = document.createElement("li"); li.className = "rank-empty"; li.style.display = "block"; li.textContent = String(err); ol.append(li); }
+  }
+  function showBest(){
+    if (!$("overlay").hidden) return;
+    const i = state.level;
+    overlay("Bestenliste", `${levelName(i)} auf diesem Gerät. Mehr Leben übrig zählt zuerst, dann die Zeit.`, "Weiter spielen", () => { $("overlay").hidden = true; });
+    showRank(i);
+    if (!ONLINE) return;
+    let online = false;
+    const b2 = $("ovBtn2"); b2.hidden = false; b2.textContent = "Online ansehen";
+    const bestLocal = () => loadBest(i).find(e => !e.up);
+    b2.onclick = () => { online = !online; note("");
+      $("ovText").textContent = online ? `${levelName(i)}: die Besten online, von allen Geräten.` : `${levelName(i)} auf diesem Gerät. Mehr Leben übrig zählt zuerst, dann die Zeit.`;
+      b2.textContent = online ? "Dieses Gerät" : "Online ansehen";
+      if (online) showOnline(i); else showRank(i);
+      offerUpload(i, online ? null : bestLocal()); };
+    offerUpload(i, bestLocal(), () => { if (online) showOnline(i); });
+    if (!$("ovBtn3").hidden) $("ovBtn3").textContent = "Meinen Bestwert hochladen";
+  }
   function win(){
     const last = state.level>=LEVELS.length-1 || state.level===FIRST_PARK-1;
-    const park = isPark();
+    const park = isPark(), { e, place } = recordWin();
     overlay(park ? (last ? "Alle Parkplätze geräumt!" : "Parkplatz geräumt!") : (last?"Alle Level geschafft!":"Level geschafft!"),
-      park ? `${state.parks}× umgeparkt, ${state.hearts} von ${MAX_HEARTS} Leben übrig.` : `Mit ${state.hearts} von ${MAX_HEARTS} Leben übrig.`,
+      (park ? `${state.parks}× umgeparkt, ${state.hearts} von ${MAX_HEARTS} Leben übrig, Zeit ${fmtTime(e.ms)}.` : `Mit ${state.hearts} von ${MAX_HEARTS} Leben übrig, Zeit ${fmtTime(e.ms)}.`)
+        + (place === 1 ? " Neuer Rekord!" : place ? ` Platz ${place} in der Bestenliste.` : ""),
       last?"Nochmal von vorn":"Nächstes Level", ()=>loadLevel(last ? (park ? FIRST_PARK : 0) : state.level+1));
+    showRank(state.level, e);
+    $("ovBtn2").hidden = false; $("ovBtn2").textContent = "Nochmal spielen"; $("ovBtn2").onclick = () => loadLevel(state.level);
+    // Name ändern: gilt für diesen Eintrag und alle künftigen.
+    if (place){ $("ovName").hidden = false; const inp = $("nameIn"); inp.value = e.name;
+      inp.oninput = () => { const nm = inp.value.trim().slice(0,16) || "Ich";
+        try { localStorage.setItem("pfeilwerk-name", nm); } catch(err){}
+        const list = loadBest(state.level), mine = list.find(x => x.at === e.at); if (mine){ mine.name = nm; e.name = nm; saveBest(state.level, list); }
+        showRank(state.level, e); }; }
+    offerUpload(state.level, e, () => showOnline(state.level));
   }
   function lose(){ overlay("Keine Leben mehr", isPark() ? "Ein Fahrzeug ist angestoßen. Versuch es nochmal." : "Ein Wurm war blockiert. Versuch es nochmal.","Level neu starten",()=>loadLevel(state.level)); }
 
@@ -947,6 +1064,7 @@ body.full-on{overflow:hidden}
   $("fsToggle").onclick = () => setFull(!app.classList.contains("full"), true);
   let fullPref = true; try { fullPref = localStorage.getItem("pfeilwerk-full") !== "0"; } catch(e){}
   setFull(fullPref);
+  $("bestBtn").onclick = showBest;
   $("modeBtn").onclick = () => loadLevel(isPark() ? (state.lastWorm ?? 0) : FIRST_PARK);
   $("prev").onclick=()=>loadLevel(state.level-1);
   $("next").onclick=()=>loadLevel(state.level+1);

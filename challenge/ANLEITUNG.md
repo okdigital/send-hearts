@@ -88,3 +88,20 @@ delete from challenge_private.challenge_entry where lower(email) = lower('name@e
 - Bei einer Flotte für alle können Teilnehmende sich die Bootspositionen verraten (siehe Punkt 7).
 - Wer die App-Daten im Browser löscht, kann sein angefangenes Spiel nicht fortsetzen.
   Du kannst den Eintrag dann löschen (Punkt 8), damit die Person neu anfangen kann.
+
+## 9. Pfeilwerk-Bestenliste online
+Pfeilwerk hat eine Bestenliste pro Level (🏆 oben neben der Levelanzeige). Auf dem Gerät klappt sie immer, auch offline.
+Wer möchte, kann ein Ergebnis zusätzlich **online hochladen**. Die App erklärt vorher, dass Name und Ergebnis
+öffentlich erscheinen, und sendet erst nach dem zweiten Tippen „Ja, öffentlich hochladen“. Ohne das wird nichts gesendet.
+
+Einrichten (einmalig, etwa 2 Minuten, gleiches Supabase-Projekt wie die Challenge):
+1. In Supabase **SQL Editor → New query** öffnen.
+2. Den ganzen Inhalt von `challenge/pfeilwerk-bestenliste.sql` hineinkopieren und **Run** drücken.
+
+Gespeichert werden nur Spitzname, Level, Zeit, übrige Leben und Umpark-Züge. Keine E-Mail.
+Die Zeiten meldet die App selbst, sie lassen sich also fälschen. Für ein Gewinnspiel taugt die Liste deshalb nicht.
+
+Einträge löschen (z. B. bei unpassenden Namen oder auf Wunsch):
+```sql
+delete from pfeilwerk_private.score where name = 'Spitzname';
+```
