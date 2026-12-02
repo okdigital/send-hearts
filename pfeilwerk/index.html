@@ -18,18 +18,18 @@
 :root{
   --bg:#E9EEF2; --surface:#F7F9FB; --ink:#1C2733; --muted:#5E6E7E; --grid:#D3DCE4; --sea:#DCE4EA;
   --w1:#E4572E; --w2:#1B998B; --w3:#4C4FD9; --w4:#E0A100; --w5:#C23B8C; --w6:#3C8D2F;
-  --heart:#E4572E; --overlay:rgba(233,238,242,.92); --road:#B4C0CB; --curb:#8E9CAA; --car:#7E8C9A;
+  --heart:#E4572E; --overlay:rgba(233,238,242,.92); --road:#B4C0CB; --curb:#8E9CAA; --car:#7E8C9A; --guard:#F28C28;
   --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
   --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744; --sea:#0D141B;
   --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
-  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; color-scheme:dark }}
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; --guard:#FFA040; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744; --sea:#0D141B;
   --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
-  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; color-scheme:dark }
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; --guard:#FFA040; color-scheme:dark }
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);
@@ -69,6 +69,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
 .bumper circle,.bumper line{transform-box:fill-box;transform-origin:center}
 .bumper.hit circle,.bumper.hit line{animation:bump .4s ease-out}
+.guard .fig{transform-box:fill-box;transform-origin:center}
+.guard.hit .fig{animation:bump .5s ease-out 2}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .top{display:flex;flex-direction:column;gap:12px}
 .fsonly{display:none}
@@ -153,6 +155,18 @@ body.full-on{overflow:hidden}
     { type:"park", size:16, exits:5, minLen:3, maxLen:10, turn:.4,  cars:.12, shuffle:3, seed:40 },
     { type:"park", size:20, exits:6, minLen:3, maxLen:12, turn:.42, cars:.12, shuffle:4, seed:5 },
     { type:"park", size:24, exits:7, minLen:3, maxLen:14, turn:.45, cars:.12, shuffle:4, seed:10 },
+    // Ab Parkplatz 6: Parkwächter laufen am Rand zwischen Fläche und Straße hin und her. Fährt man einen an, kostet das ein Leben.
+    // guards = Anzahl, guardSpeed = Felder pro Sekunde. Später mehr Wächter, schneller, größere Plätze, mehr Fahrzeuge.
+    { type:"park", size:12, exits:3, minLen:3, maxLen:7,  turn:.4,  cars:.12, shuffle:3, guards:2, guardSpeed:1.4, seed:2 },
+    { type:"park", size:14, exits:4, minLen:3, maxLen:8,  turn:.4,  cars:.12, shuffle:3, guards:3, guardSpeed:1.5, seed:25 },
+    { type:"park", size:16, exits:4, minLen:3, maxLen:9,  turn:.42, cars:.12, shuffle:3, guards:3, guardSpeed:1.7, seed:31 },
+    { type:"park", size:18, exits:5, minLen:3, maxLen:10, turn:.42, cars:.12, shuffle:4, guards:4, guardSpeed:1.8, seed:10 },
+    { type:"park", size:20, exits:5, minLen:3, maxLen:11, turn:.45, cars:.12, shuffle:4, guards:4, guardSpeed:2.0, seed:34 },
+    { type:"park", size:22, exits:6, minLen:3, maxLen:12, turn:.45, cars:.11, shuffle:4, guards:5, guardSpeed:2.1, seed:37 },
+    { type:"park", size:24, exits:6, minLen:3, maxLen:13, turn:.48, cars:.11, shuffle:5, guards:6, guardSpeed:2.2, seed:28 },
+    { type:"park", size:26, exits:7, minLen:3, maxLen:14, turn:.48, cars:.10, shuffle:5, guards:6, guardSpeed:2.4, seed:41 },
+    { type:"park", size:28, exits:7, minLen:3, maxLen:15, turn:.5,  cars:.10, shuffle:5, guards:7, guardSpeed:2.5, seed:59 },
+    { type:"park", size:30, exits:8, minLen:3, maxLen:16, turn:.5,  cars:.10, shuffle:6, guards:8, guardSpeed:2.7, seed:44 },
   ];
   const FIRST_PARK = LEVELS.findIndex(l => l.type === "park");
 
@@ -474,7 +488,14 @@ body.full-on{overflow:hidden}
   }
 
   function generatePark(cfg){
-    return buildPark(rng(cfg.seed), cfg);
+    const rand = rng(cfg.seed), vs = buildPark(rand, cfg), n = cfg.size;
+    // Parkwächter: jeder läuft auf einem Stück einer Seite hin und her. Auf das Lösen haben sie keinen Einfluss, nur aufs Timing.
+    const sides = ["up","right","down","left"].sort(() => rand() - .5);
+    vs.guards = Array.from({ length: cfg.guards || 0 }, (_, k) => {
+      const len = Math.max(4, Math.round(n * (.45 + rand()*.55))), a = rand() * (n - len);
+      return { side: sides[k % 4], a, len, speed: (cfg.guardSpeed||1.5) * (.8 + rand()*.4), phase: rand() * 2 * len };
+    });
+    return vs;
   }
 
   let state = { level:0, worms:[], world:null, size:0, hearts:MAX_HEARTS, busy:false };
@@ -495,7 +516,7 @@ body.full-on{overflow:hidden}
     const park = isPark();
     $("lvl").textContent = park ? `Parkplatz ${state.level-FIRST_PARK+1} / ${LEVELS.length-FIRST_PARK}` : `Level ${state.level+1} / ${FIRST_PARK}`;
     $("modeBtn").textContent = park ? "Würmer" : "Parkplatz";
-    $("hint").textContent = park ? HINT_PARK : HINT_WORM;
+    $("hint").textContent = park ? HINT_PARK + (state.guards && state.guards.length ? " Achtung: Orange Parkwächter laufen am Rand hin und her. Fährt ein Fahrzeug einen an, kostet das ein Leben. Warte, bis der Ausgang frei ist." : "") : HINT_WORM;
     $("hearts").innerHTML = Array.from({length:MAX_HEARTS},()=>heartSVG()).join("");
     [...$("hearts").children].forEach((h,i)=>h.classList.toggle("lost", i>=state.hearts));
     if (park){ const big = state.worms.filter(v => !v.small).length;
@@ -666,8 +687,60 @@ body.full-on{overflow:hidden}
     v.head.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${Math.atan2(a.y-b.y, a.x-b.x)*180/Math.PI})`);
   }
 
+  // ---- Parkwächter ----
+  const GUARD_OFF = .3; // Wächter laufen so weit außerhalb des Bordsteins
+  function guardPos(g, time){
+    const u = (time / 1000 * g.speed + g.phase) % (2 * g.len), p = g.a + (u < g.len ? u : 2 * g.len - u), n = state.size;
+    const back = u >= g.len;
+    const xy = g.side==="up" ? [p, -GUARD_OFF] : g.side==="down" ? [p, n+GUARD_OFF] : g.side==="left" ? [-GUARD_OFF, p] : [n+GUARD_OFF, p];
+    return { p, x:xy[0], y:xy[1], back };
+  }
+  function drawGuards(){
+    state.guardEls = (state.guards || []).map(g => {
+      const e = el("g", { class:"guard", "pointer-events":"none" }, board), fig = el("g", { class:"fig" }, e);
+      el("circle", { r:.34, fill:"var(--guard)", stroke:"var(--surface)", "stroke-width":.07 }, fig);  // Warnweste
+      el("circle", { r:.15, fill:"var(--ink)" }, fig);                                                // Mütze von oben
+      el("path", { d:"M.2 -.06h.2v.12h-.2z", fill:"var(--ink)" }, fig);                                 // Mützenschirm
+      return e; });
+    const token = state.token;
+    (function loop(now){
+      if (token !== state.token) return;
+      (state.guards || []).forEach((g, i) => { const q = guardPos(g, now), horiz = g.side==="up" || g.side==="down";
+        const a = horiz ? (q.back ? 180 : 0) : (q.back ? -90 : 90);
+        state.guardEls[i].setAttribute("transform", `translate(${q.x} ${q.y}) rotate(${a})`); });
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+  // Welcher Wächter steht zur Zeit time vor dem Ausgang an Randfeld (r,c)?
+  function guardAt(dir, r, c, time){
+    const p = dir==="up" || dir==="down" ? c + .5 : r + .5;
+    return (state.guards || []).findIndex(g => g.side === dir && Math.abs(guardPos(g, time).p - p) < .8);
+  }
+  // Angefahren: das Fahrzeug fährt bis zum Wächter, der erschrickt, das Fahrzeug setzt zurück auf seinen Platz.
+  function caught(v, fC, gi, tHit, posf, duration){
+    state.hearts--; renderHUD(); state.busy = true; v.moving = true;
+    const t0 = performance.now(), back = 380, fwd = tHit*duration;
+    setTimeout(() => { const e = state.guardEls[gi]; if (e){ e.classList.remove("hit"); void e.getBBox(); e.classList.add("hit"); }
+      if (navigator.vibrate) try{navigator.vibrate([40,60,40]);}catch(e){} }, fwd);
+    (function step(now){ const dt = now - t0;
+      const f = dt < fwd ? posf(dt/duration) : fC * (1 - Math.min(1, (dt-fwd)/back));
+      slideParts(v, Math.min(f, fC));
+      if (dt < fwd + back) requestAnimationFrame(step);
+      else { slideParts(v, 0); state.busy = false; v.moving = false; if (state.hearts<=0) lose(); }
+    })(t0);
+  }
+
   function driveOut(v){
     const W = state.world;
+    const dist0 = v.full - v.ownLen - .5, dur0 = Math.min(700 + dist0*38, 7500);
+    const posf = t => dist0 * (t<.15 ? (t*t/.3) : (t-.075)/.925);
+    if (state.guards && state.guards.length){
+      const tr = tracePark(W, v.cells[0][0], v.cells[0][1], v.dir), [dr,dc] = DIRS[v.dir];
+      const fC = tr.steps + .5 + GUARD_OFF - OVER + .1, x = fC / dist0;
+      const tHit = x < .075 ? Math.sqrt(.3*x) : x*.925 + .075;
+      const gi = guardAt(v.dir, v.cells[0][0] + dr*tr.steps, v.cells[0][1] + dc*tr.steps, performance.now() + tHit*dur0);
+      if (gi >= 0) return caught(v, fC, gi, tHit, posf, dur0);
+    }
     v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = -1);
     state.worms = state.worms.filter(x => x !== v); renderHUD();
     v.g.style.pointerEvents = "none"; v.g.parentNode.appendChild(v.g); // auf der Straße über allem
@@ -720,15 +793,16 @@ body.full-on{overflow:hidden}
   }
 
   function loadLevel(i){
+    state.token = (state.token || 0) + 1; state.guards = [];
     state.level = Math.max(0, Math.min(LEVELS.length-1, i));
     try { localStorage.setItem("pfeilwerk-level", String(state.level)); } catch(e){}
     const cfg = LEVELS[state.level]; const n = cfg.size;
     if (cfg.type === "park"){
       state.size = n; state.hearts = MAX_HEARTS; state.busy = false; state.parks = 0; state.bumperEls = new Map();
-      state.worms = generatePark(cfg); state.world = state.worms.world;
+      state.worms = generatePark(cfg); state.world = state.worms.world; state.guards = state.worms.guards;
       const M = state.world.M; board.innerHTML = "";
       full = {x:-M-.5, y:-M-.5, w:n+2*M+1}; setView({...full});
-      drawPark();
+      drawPark(); drawGuards();
       // Kleine Autos zuerst, große Fahrzeuge darüber.
       [...state.worms.filter(v => v.small), ...state.worms.filter(v => !v.small)].forEach(v => board.appendChild(drawVehicle(v)));
       $("overlay").hidden = true; renderHUD(); return;
