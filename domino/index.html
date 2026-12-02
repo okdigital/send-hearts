@@ -20,6 +20,7 @@
   --chalk:#e8efe6; --muted:#93ab9c; --panel:#18291f;
   --ivory:#f6efe0; --ivory-edge:#d9ccb0; --pip:#2b1d14; --heart:#e0335a;
   --gold:#e8c36a; --ok:#5fd4a6;
+  --heartsvg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C5 15 1 11 1 6.5A5.5 5.5 0 0 1 12 4a5.5 5.5 0 0 1 11 2.5C23 11 19 15 12 21Z'/%3E%3C/svg%3E");
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -73,29 +74,91 @@ details[open] summary{margin-bottom:8px}
 .dot.go{background:var(--ok);box-shadow:0 0 0 4px rgba(95,212,166,.2)}
 .dot.wait{background:var(--heart)}
 .log{font-size:13px;min-height:18px}
-/* Steine */
-.tile{--u:22px;appearance:none;border:0;padding:3px;margin:0;display:inline-grid;grid-auto-flow:column;gap:3px;background:var(--ivory);border-radius:7px;
-  box-shadow:inset 0 -2px 0 var(--ivory-edge),0 2px 4px #0006;cursor:default;flex:none;position:relative}
-.tile.v{grid-auto-flow:row}
-.tile .half{width:var(--u);height:var(--u);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:2px}
-.tile .half i{border-radius:50%;background:var(--pip);margin:12%}
+/* Steine: Elfenbein mit Messingstift in der Mitte, Doppelsteine tragen Herzen */
+.tile{--u:22px;appearance:none;border:0;padding:0;margin:0;display:inline-flex;flex:none;position:relative;width:calc(var(--u)*2);height:var(--u);
+  border-radius:calc(var(--u)*.2);background:linear-gradient(150deg,#fffdf6,#f4ebd8 55%,#e7d9ba);color:inherit;
+  box-shadow:inset 0 0 0 1px #ffffff90,inset 0 calc(var(--u)*-.08) 0 #cdb991,0 1px 1px #0006,0 3px 8px #0005;cursor:default}
+.tile.v{flex-direction:column;width:var(--u);height:calc(var(--u)*2)}
+.tile .half{flex:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--u)*.12)}
+.tile .half i{border-radius:50%;margin:15%;background:radial-gradient(circle at 38% 32%,#6d5242,#1f130b 68%)}
 .tile .half i.o{visibility:hidden}
-.tile.dbl .half i:not(.o){background:var(--heart)}
-.tile::before{content:"";position:absolute;background:var(--ivory-edge)}
-.tile:not(.v)::before{left:50%;top:18%;bottom:18%;width:1px}
-.tile.v::before{top:50%;left:18%;right:18%;height:1px}
-.hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:var(--felt-2);border:1px solid var(--line);border-radius:16px;min-height:70px}
-.hand .tile{--u:30px;cursor:pointer}
-.hand .tile.playable{box-shadow:inset 0 -2px 0 var(--ivory-edge),0 0 0 3px var(--ok)}
-.hand .tile.sel{transform:translateY(-6px);box-shadow:inset 0 -2px 0 var(--ivory-edge),0 0 0 3px var(--gold),0 8px 14px #0008}
-.hand .tile.dim{opacity:.55}
-.table{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:14px 10px;min-height:120px;border-radius:18px;
-  background:radial-gradient(120% 120% at 50% 40%,#21412f,#162a1f);border:1px solid var(--line);align-content:center}
+.tile.dbl .half i:not(.o){background:var(--heart);border-radius:0;margin:6%;-webkit-mask:var(--heartsvg) center/contain no-repeat;mask:var(--heartsvg) center/contain no-repeat}
+.tile::before{content:"";position:absolute;background:#bca57c}
+.tile:not(.v)::before{left:50%;top:14%;bottom:14%;width:1px}
+.tile.v::before{top:50%;left:14%;right:14%;height:1px}
+.tile::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*.17);height:calc(var(--u)*.17);transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff2c0,#c99f45 60%,#7d5e1c)}
+/* Dreieckssteine (Hand) */
+.ttile{appearance:none;border:0;background:none;padding:0;margin:0;flex:none;cursor:pointer;width:72px;height:65px;border-radius:10px;position:relative}
+.ttile svg{width:100%;height:100%;display:block;overflow:visible}
+/* Hand: ein Holzbänkchen */
+.hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-end;padding:10px 10px 12px;border-radius:16px;min-height:72px;
+  background:linear-gradient(#4a301c,#36220f);border:1px solid #6e4b2c;box-shadow:inset 0 1px 0 #8a6340,inset 0 -6px 10px #0005,0 6px 16px #0006}
+.hand .tile{--u:29px;cursor:pointer}
+.hand .tile.v{--u:27px}
+.hand .tile.playable,.hand .ttile.playable{box-shadow:inset 0 0 0 1px #ffffff90,inset 0 -2px 0 #cdb991,0 0 0 3px var(--ok)}
+.hand .ttile.playable{box-shadow:none;filter:drop-shadow(0 0 3px var(--ok)) drop-shadow(0 0 1px var(--ok))}
+.hand .tile.sel{transform:translateY(-8px);box-shadow:inset 0 -2px 0 #cdb991,0 0 0 3px var(--gold),0 10px 16px #0009}
+.hand .ttile.sel{transform:translateY(-8px);filter:drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 2px var(--gold))}
+.hand .tile.dim,.hand .ttile.dim{opacity:.5}
+.tile,.ttile{transition:transform .15s ease}
+/* Kleiner Tisch im Menü */
+.table{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:16px 10px;min-height:110px;border-radius:18px;
+  background:radial-gradient(90% 80% at 50% 45%,#2b5c40,#173524);border:5px solid #5d3c23;box-shadow:inset 0 4px 14px #0008,0 6px 16px #0006;align-content:center}
 .table .tile{--u:18px}
-.table .tile.fresh{animation:pop .45s ease-out}
-@keyframes pop{from{transform:scale(1.35)}to{transform:scale(1)}}
-.end-btn{appearance:none;border:2px dashed var(--gold);background:rgba(232,195,106,.12);color:var(--gold);border-radius:8px;min-width:46px;height:46px;font:800 13px/1 var(--font);cursor:pointer}
-.table .hint{color:var(--muted);font-size:14px}
+/* Modus-Wahl */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 15px/1.2 var(--font)}
+.mode small{font-weight:500;font-size:12px;color:var(--muted);text-align:center}
+.mode .art{height:54px;display:flex;align-items:center;justify-content:center;gap:3px}
+.mode .art .tile{--u:15px}
+.mode .art svg{height:50px;width:auto}
+.mode[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:#22382a}
+.mode:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Spielansicht im Vollbild */
+body.playing{overflow:hidden;overscroll-behavior:none}
+body.playing .app{max-width:none;height:100vh;height:100dvh;min-height:0;gap:8px;
+  padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+body.playing header .brand small{display:none}
+body.playing .icon-btn{width:36px;height:36px}
+.game{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.topbar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.topbar .status{flex:1 1 180px;font-size:16px;min-height:0}
+.topbar .log{flex:1 1 100%;font-size:13px;min-height:0;margin-top:-4px}
+.boardwrap{flex:1;min-height:150px;position:relative;border-radius:20px;padding:7px;
+  background:linear-gradient(160deg,#8d6039,#5d3c23 50%,#432a16);box-shadow:0 10px 30px #0008,inset 0 1px 0 #c0915e,inset 0 -2px 0 #2b1a0c}
+.board{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;touch-action:manipulation;
+  background:radial-gradient(80% 70% at 50% 42%,#2f6446,#1d4330 62%,#14301f);box-shadow:inset 0 0 0 1px #0005,inset 0 8px 26px #000a}
+.board::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#0000000c 0 1px,transparent 1px 4px)}
+.board .tile{position:absolute}
+.board .tile.fresh{animation:pop .45s ease-out}
+.board svg.tri{position:absolute;inset:0;width:100%;height:100%;display:block}
+.board .hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#d6e8db;font-weight:600;opacity:.85;pointer-events:none}
+@keyframes pop{from{transform:scale(1.3);filter:brightness(1.15)}to{transform:scale(1)}}
+.slot{position:absolute;appearance:none;padding:0;border:2px dashed var(--gold);background:rgba(232,195,106,.16);border-radius:7px;color:var(--gold);
+  font:800 12px/1 var(--font);display:grid;place-items:center;cursor:pointer;animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(232,195,106,0)}to{box-shadow:0 0 16px 3px rgba(232,195,106,.55)}}
+.tslot{fill:rgba(232,195,106,.16);stroke:var(--gold);stroke-dasharray:.06 .05;cursor:pointer;animation:tglow 1.1s ease-in-out infinite alternate}
+@keyframes tglow{from{fill:rgba(232,195,106,.08)}to{fill:rgba(232,195,106,.34)}}
+.tfresh{animation:tpop .45s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes tpop{from{transform:scale(1.25)}to{transform:scale(1)}}
+.tpreview{cursor:pointer}
+.handbar{display:flex;flex-direction:column;gap:8px;flex:none}
+.handbar .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.handbar .acts .btn{flex:0 1 auto}
+body.playing .hand{max-height:34vh;overflow:auto}
+.over{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;z-index:2;
+  background:rgba(18,32,24,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--gold);border-radius:18px;padding:16px;
+  display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px #000b}
+.over .big{font-size:32px}
+@media (orientation:landscape) and (max-height:520px){
+  body.playing .game{display:grid;grid-template-columns:minmax(0,1fr) min(300px,38vw);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  body.playing .topbar{grid-column:1/3}
+  body.playing .boardwrap{grid-column:1;grid-row:2}
+  body.playing .handbar{grid-column:2;grid-row:2;min-height:0;overflow:auto}
+  body.playing .hand{max-height:none}
+}
 .score{font:600 12px/1 var(--mono);color:var(--muted)}
 /* Verbinden */
 .qr{background:#fff;border-radius:14px;padding:10px;width:min(78vw,300px);aspect-ratio:1;align-self:center}
@@ -108,7 +171,7 @@ textarea{width:100%;min-height:80px;background:var(--felt-2);color:var(--chalk);
 .scanner{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .scanner video{width:min(88vw,420px);aspect-ratio:1;object-fit:cover;border-radius:18px;border:3px solid var(--gold);background:#000}
-@media (prefers-reduced-motion:reduce){.table .tile.fresh{animation:none}}
+@media (prefers-reduced-motion:reduce){.board .tile.fresh,.tfresh,.slot,.tslot{animation:none}}
 </style>
 <!--CUT-->
 </head>
@@ -154,10 +217,11 @@ function tone(kind) {
 }
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
 
-/* ---------- Domino-Regeln ---------- */
+/* ---------- Domino-Regeln (klassisch) ---------- */
 const ALL = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) ALL.push([a, b]);
-const pips = t => t[0] + t[1];
-const sameTile = (t, u) => (t[0] === u[0] && t[1] === u[1]) || (t[0] === u[1] && t[1] === u[0]);
+const pips = t => t.reduce((a, b) => a + b, 0);
+const isDbl = t => t.every(v => v === t[0]);
+const sameTile = (t, u) => t.length === u.length && t.slice().sort().join() === u.slice().sort().join();
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* Kette: Liste von [links, rechts] in Leserichtung. Enden: chain[0][0] und chain[last][1]. */
 function ends(chain) { return chain.length ? [chain[0][0], chain[chain.length - 1][1]] : null; }
@@ -172,37 +236,146 @@ function place(chain, t, side) {
   const o = t[0] === e[1] ? [t[0], t[1]] : [t[1], t[0]]; return [...chain, o];
 }
 
+/* ---------- Dreiecks-Domino ----------
+   56 Dreiecke, jede Kante trägt eine Zahl 0–5 (im Uhrzeigersinn gespeichert). Das Spielfeld ist ein Dreiecksgitter:
+   Feld (r, c) zeigt nach oben, wenn r + c gerade ist. Kanten: oben-Dreieck L, R, B (unten); unten-Dreieck T (oben), R, L.
+   Wer anlegt, muss mit jeder Kante, die einen liegenden Stein berührt, dieselbe Zahl treffen. */
+const TRI = []; for (let a = 0; a <= 5; a++) for (let b = a; b <= 5; b++) for (let c = b; c <= 5; c++) TRI.push([a, b, c]);
+const isUp = (r, c) => ((r + c) % 2 + 2) % 2 === 0;
+const EDG = up => up ? ["L", "R", "B"] : ["T", "R", "L"];
+const OPP = { L: "R", R: "L", B: "T", T: "B" };
+const across = (r, c, e) => e === "L" ? [r, c - 1] : e === "R" ? [r, c + 1] : e === "B" ? [r + 1, c] : [r - 1, c];
+const cellKey = (r, c) => r + "," + c;
+function edgeVals(t, k, up) { const m = {}; EDG(up).forEach((e, i) => m[e] = t[(i + k) % 3]); return m; }
+function triIndex(board) { const m = new Map(); board.forEach(p => m.set(cellKey(p.r, p.c), p)); return m; }
+/* Anzahl berührter Kanten, oder -1 wenn eine Kante nicht passt */
+function triCheck(mp, t, r, c, k) {
+  if (mp.has(cellKey(r, c))) return -1;
+  const up = isUp(r, c), v = edgeVals(t, k, up); let touch = 0;
+  for (const e of EDG(up)) {
+    const [nr, nc] = across(r, c, e), q = mp.get(cellKey(nr, nc)); if (!q) continue;
+    if (edgeVals(q.t, q.k, !up)[OPP[e]] !== v[e]) return -1; touch++;
+  }
+  return touch;
+}
+function triFits(board, t) {
+  if (!board.length) return [{ r: 0, c: 0, k: 0, touch: 0 }];
+  const mp = triIndex(board), seen = new Set(), out = [];
+  for (const p of board) for (const e of EDG(isUp(p.r, p.c))) {
+    const [r, c] = across(p.r, p.c, e), key = cellKey(r, c);
+    if (mp.has(key) || seen.has(key)) continue; seen.add(key);
+    const got = new Set();
+    for (let k = 0; k < 3; k++) {
+      const n = triCheck(mp, t, r, c, k); if (n <= 0) continue;
+      const sig = EDG(isUp(r, c)).map(x => edgeVals(t, k, isUp(r, c))[x]).join();
+      if (!got.has(sig)) { got.add(sig); out.push({ r, c, k, touch: n }); }
+    }
+  }
+  return out;
+}
+function canPlayTile(mode, chain, board, t) { return mode === "tri" ? triFits(board, t).length > 0 : fitSides(chain, t).length > 0; }
+
 /* ---------- Zustand ---------- */
 const MAX_PLAYERS = 4;
 const PCOLORS = ["#e8c36a", "#ff7aa2", "#7fd1ff", "#b6e07a"];
 const S = {
-  view: "menu", name: store.get("name", ""), draw: store.get("dominoDraw", true),
+  view: "menu", name: store.get("name", ""), draw: store.get("dominoDraw", true), mode: store.get("dominoMode", "classic") === "tri" ? "tri" : "classic",
   host: false, me: 0, players: [], round: 0, wins: {},
-  hand: [], chain: [], counts: {}, stock: 0, turn: null, sel: null, log: "", fresh: -1,
+  hand: [], chain: [], origin: 0, board: [], counts: {}, stock: 0, turn: null, sel: null, slot: null, log: "", fresh: -1,
   over: null, winner: null, reveal: null, lostHost: false, pair: { step: 0, code: "", err: "" },
 };
 const myName = () => (S.name || "").trim().slice(0, 16) || "Ich";
 const player = id => S.players.find(p => p.id === id);
 const pname = id => id === S.me ? "Du" : (player(id)?.name || "Jemand");
 const pcolor = id => PCOLORS[Math.max(0, S.players.findIndex(p => p.id === id)) % PCOLORS.length];
+const MODE_NAME = { classic: "Klassisch", tri: "Dreiecke" };
 
-/* ---------- Darstellung ---------- */
+/* ---------- Darstellung: Steine ---------- */
 const PIP = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const PIPV = { 0: [], 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 1, 2, 6, 7, 8] };
+/* t = [erste Hälfte, zweite Hälfte]: links/rechts, bei v oben/unten */
 function tileEl(t, opts = {}) {
   const b = el(opts.button ? "button" : "div", "tile" + (opts.v ? " v" : "") + (t[0] === t[1] ? " dbl" : "") + (opts.cls ? " " + opts.cls : ""));
   if (opts.button) b.type = "button";
   b.setAttribute("aria-label", `Stein ${t[0]} zu ${t[1]}`);
   for (const n of t) {
-    const h = el("span", "half");
-    for (let i = 0; i < 9; i++) h.append(el("i", PIP[n].includes(i) ? "" : "o"));
+    const h = el("span", "half"), pat = (opts.v ? PIP : PIPV)[n];
+    for (let i = 0; i < 9; i++) h.append(el("i", pat.includes(i) ? "" : "o"));
     b.append(h);
   }
   return b;
 }
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
+const H3 = Math.sqrt(3) / 2;
+const VCOL = ["#8f8778", "#c48a12", "#d42a52", "#2378c4", "#2f9450", "#7b4fd0"];
+const HEART = "M0 .35C-.2 .2-.5 0-.5-.2A.27 .27 0 0 1 0-.33A.27 .27 0 0 1 .5-.2C.5 0 .2 .2 0 .35Z";
+function triCorners(up, x, y) { return up ? { A: [x + .5, y], B: [x + 1, y + H3], C: [x, y + H3] } : { P: [x, y], Q: [x + 1, y], D: [x + .5, y + H3] }; }
+function triPoly(up, x, y) { const p = triCorners(up, x, y); return Object.values(p); }
+/* Zeichnet einen Dreiecksstein mit Seitenlänge 1, linke obere Ecke des Feldes bei x, y */
+function triTileG(t, k, up, x, y, cls) {
+  const g = sv("g", cls ? { class: cls } : {});
+  const p = triCorners(up, x, y), pts = Object.values(p);
+  const G = [(pts[0][0] + pts[1][0] + pts[2][0]) / 3, (pts[0][1] + pts[1][1] + pts[2][1]) / 3];
+  const ins = (q, f) => [G[0] + (q[0] - G[0]) * f, G[1] + (q[1] - G[1]) * f];
+  const poly = pts.map(q => ins(q, .9)), str = poly.map(q => q.join(",")).join(" ");
+  const triple = isDbl(t);
+  sv("polygon", { points: poly.map(q => [q[0] + .012, q[1] + .03].join(",")).join(" "), fill: "#000", opacity: .35, "stroke-width": .08, stroke: "#000", "stroke-linejoin": "round", "stroke-opacity": .35 }, g);
+  sv("polygon", { points: str, fill: "url(#ivory)", stroke: triple ? "#e8c36a" : "#efe3c7", "stroke-width": .07, "stroke-linejoin": "round" }, g);
+  const seg = up ? { L: [p.C, p.A], R: [p.A, p.B], B: [p.B, p.C] } : { T: [p.P, p.Q], R: [p.Q, p.D], L: [p.D, p.P] };
+  const vals = edgeVals(t, k, up);
+  for (const e of EDG(up)) {
+    const v = vals[e], [a0, b0] = seg[e].map(q => ins(q, .9));
+    const mid = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2], nl = Math.hypot(G[0] - mid[0], G[1] - mid[1]);
+    const n = [(G[0] - mid[0]) / nl, (G[1] - mid[1]) / nl], len = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
+    const at = (f, d) => [a0[0] + (b0[0] - a0[0]) * f + n[0] * d, a0[1] + (b0[1] - a0[1]) * f + n[1] * d];
+    const s1 = at(.2, .055), s2 = at(.8, .055);
+    sv("line", { x1: s1[0], y1: s1[1], x2: s2[0], y2: s2[1], stroke: VCOL[v], "stroke-width": .045, "stroke-linecap": "round", opacity: v ? .9 : .45 }, g);
+    for (let j = 0; j < v; j++) {
+      const f = .5 + (j - (v - 1) / 2) * (.112 / len), q = at(f, .175);
+      if (triple) sv("path", { d: HEART, fill: VCOL[v], transform: `translate(${q[0]} ${q[1]}) scale(.11)` }, g);
+      else sv("circle", { cx: q[0], cy: q[1], r: .039, fill: VCOL[v] }, g);
+    }
+  }
+  sv("circle", { cx: G[0], cy: G[1], r: .045, fill: "url(#brass)" }, g);
+  return g;
+}
+function triDefs(svg) {
+  const d = sv("defs", {}, svg);
+  const iv = sv("linearGradient", { id: "ivory", x1: 0, y1: 0, x2: .7, y2: 1 }, d);
+  sv("stop", { offset: 0, "stop-color": "#fffdf6" }, iv); sv("stop", { offset: .6, "stop-color": "#f3e9d4" }, iv); sv("stop", { offset: 1, "stop-color": "#e4d4b2" }, iv);
+  const br = sv("radialGradient", { id: "brass", cx: .35, cy: .3, r: .8 }, d);
+  sv("stop", { offset: 0, "stop-color": "#fff2c0" }, br); sv("stop", { offset: .6, "stop-color": "#c99f45" }, br); sv("stop", { offset: 1, "stop-color": "#7d5e1c" }, br);
+}
+function triTileEl(t, opts = {}) {
+  const b = el(opts.button ? "button" : "div", "ttile" + (opts.cls ? " " + opts.cls : ""));
+  if (opts.button) b.type = "button";
+  b.setAttribute("aria-label", `Dreieck ${t.join(", ")}`);
+  if (opts.size) { b.style.width = opts.size + "px"; b.style.height = Math.round(opts.size * .9) + "px"; }
+  const s = sv("svg", { viewBox: `-.04 -.03 1.08 ${H3 + .08}` }); triDefs(s); s.append(triTileG(t, 0, true, 0, 0)); b.append(s);
+  return b;
+}
+const anyTileEl = (t, o) => t.length === 3 ? triTileEl(t, o) : tileEl(t, o);
+
+/* ---------- Darstellung: Kopf, Menü, Lobby ---------- */
+const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toggleFull(on) {
+  try {
+    if (on === undefined) on = !isFull();
+    const d = document.documentElement;
+    if (on && !isFull()) (d.requestFullscreen || d.webkitRequestFullscreen).call(d)?.catch?.(() => {});
+    else if (!on && isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
+  } catch {}
+}
+/* Auf Handys beim Spielstart gleich ins Vollbild (nur mit Fingertipp erlaubt) */
+function autoFull() { if (canFull() && matchMedia("(pointer:coarse)").matches) toggleFull(true); }
+document.addEventListener("fullscreenchange", () => { if (S.view === "game") render(); });
 function header() {
   const h = el("header");
-  const b = el("div", "brand"); const a = el("a", null, "Domino"); a.href = HOME; b.append(a, el("small", null, "Herzensspiele"));
-  const r = el("div", "row");
+  const b = el("div", "brand"); const a = el("a", null, S.view === "game" ? "Domino · " + MODE_NAME[S.mode] : "Domino"); a.href = HOME; b.append(a, el("small", null, "Herzensspiele"));
+  const r = el("div", "row"); r.style.flexWrap = "nowrap"; r.style.gap = "8px";
+  if (S.view === "game" && canFull()) { const f = el("button", "icon-btn", isFull() ? "🗗" : "⛶"); f.type = "button"; f.title = isFull() ? "Vollbild beenden" : "Vollbild"; f.onclick = () => toggleFull(); r.append(f); }
   const m = el("button", "icon-btn", muted ? "🔇" : "🔊"); m.type = "button"; m.title = muted ? "Ton an" : "Ton aus";
   m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };
   r.append(m);
@@ -210,26 +383,53 @@ function header() {
   else { const x = el("a", "icon-btn", "⌂"); x.href = HOME; x.title = "Zur Spielesammlung"; x.style.display = "grid"; x.style.placeItems = "center"; x.style.textDecoration = "none"; r.append(x); }
   h.append(b, r); return h;
 }
+let boardRO = null;
 function render() {
+  document.body.classList.toggle("playing", S.view === "game");
+  if (boardRO) { boardRO.disconnect(); }
   $app.replaceChildren(header());
   ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, game: viewGame }[S.view])();
 }
 function rulesBox() {
-  const d = el("details", "panel"); d.append(el("summary", null, "Spielregeln"));
+  const d = el("details", "panel"); d.append(el("summary", null, "Spielregeln: " + MODE_NAME[S.mode]));
   const ul = el("ul", "rules");
-  ["Gespielt wird mit 28 Steinen (Doppel-Sechs). Jeder bekommt 7 Steine, bei 3 oder 4 Spielern 5.",
-   "Reihum legt jeder einen passenden Stein an eines der beiden Enden der Schlange. Die Augenzahl muss übereinstimmen.",
-   "Mit Nachziehen: Wer nicht kann, zieht vom Stapel, bis ein Stein passt. Ohne Nachziehen werden mehr Steine verteilt und wer nicht kann, setzt aus.",
-   "Wer zuerst alle Steine angelegt hat, gewinnt. Geht nichts mehr, gewinnt die kleinste Augensumme auf der Hand.",
-   "Doppelsteine tragen bei uns Herzen statt Punkte."].forEach(t => ul.append(el("li", null, t)));
+  (S.mode === "tri" ? [
+    "Gespielt wird mit 56 dreieckigen Steinen. Jede der drei Kanten trägt eine Zahl von 0 bis 5, als Punkte und Farbe.",
+    "Leg deinen Stein Kante an Kante an einen liegenden Stein. Jede Kante, die einen Stein berührt, muss dieselbe Zahl haben. In Lücken müssen also zwei oder drei Kanten passen.",
+    "Tippe einen Stein an und dann eins der leuchtenden Felder. Passt er dort auf mehrere Arten, drehst du ihn mit ↻ und legst ihn mit ✓.",
+    "Jeder bekommt 9 Steine, bei 3 oder 4 Spielern 7. Wer nicht kann, zieht nach oder setzt aus (je nach Einstellung).",
+    "Wer zuerst alle Steine angelegt hat, gewinnt. Geht nichts mehr, gewinnt die kleinste Summe auf der Hand.",
+    "Steine mit dreimal derselben Zahl tragen Herzen."]
+  : ["Gespielt wird mit 28 Steinen (Doppel-Sechs). Jeder bekommt 7 Steine, bei 3 oder 4 Spielern 5.",
+    "Reihum legt jeder einen passenden Stein an eines der beiden Enden der Schlange. Die Augenzahl muss übereinstimmen.",
+    "Passt ein Stein an beide Enden, tippst du auf das leuchtende Feld, wo er hin soll.",
+    "Mit Nachziehen: Wer nicht kann, zieht vom Stapel, bis ein Stein passt. Ohne Nachziehen werden mehr Steine verteilt und wer nicht kann, setzt aus.",
+    "Wer zuerst alle Steine angelegt hat, gewinnt. Geht nichts mehr, gewinnt die kleinste Augensumme auf der Hand.",
+    "Doppelsteine tragen bei uns Herzen statt Punkte."]).forEach(t => ul.append(el("li", null, t)));
   d.append(ul); return d;
+}
+function modePicker(onChange) {
+  const box = el("div", "modes"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Spielart");
+  const mk = (id, title, note, art) => {
+    const b = el("button", "mode"); b.type = "button"; b.setAttribute("aria-pressed", S.mode === id ? "true" : "false");
+    const a = el("span", "art"); art(a); b.append(a, el("span", null, title), el("small", null, note));
+    b.onclick = () => { if (S.mode === id) return; S.mode = id; store.set("dominoMode", id); onChange && onChange(); render(); };
+    return b;
+  };
+  box.append(
+    mk("classic", "Klassisch", "Zwei Enden, eine lange Schlange", a => { a.append(tileEl([5, 3]), tileEl([3, 3], { v: true }), tileEl([3, 1])); }),
+    mk("tri", "Dreiecke", "Drei Kanten, wächst in alle Richtungen", a => {
+      const s = sv("svg", { viewBox: `-.05 -.05 2.1 ${H3 * 2 + .1}` }); triDefs(s);
+      s.append(triTileG([2, 4, 5], 0, true, 0, 0), triTileG([2, 3, 4], 1, false, .5, 0), triTileG([1, 3, 3], 2, true, 1, 0), triTileG([4, 4, 4], 0, false, .5, H3));
+      a.append(s);
+    }));
+  return box;
 }
 function viewMenu() {
   const s = el("div", "stack");
   s.append(el("h1", null, "Leg an, Stein für Stein."));
   s.append(el("p", "muted", "Domino für 2 bis 4 Spieler. Mit Handys im selben WLAN per QR-Code, mit einer Einladung per Link über das Internet oder mit Computer-Mitspielern."));
-  const demo = el("div", "table"); [[6, 6], [6, 3], [3, 1], [1, 1], [1, 5]].forEach(t => demo.append(tileEl(t, { v: t[0] === t[1] })));
-  s.append(demo);
+  s.append(modePicker());
   const nameIn = el("input", "name-in"); nameIn.id = "playerName"; nameIn.maxLength = 16; nameIn.placeholder = "Dein Name"; nameIn.value = S.name;
   nameIn.setAttribute("aria-label", "Dein Name"); nameIn.oninput = () => { S.name = nameIn.value; store.set("name", S.name); };
   const b1 = el("button", "btn primary"); b1.type = "button"; b1.append("Spiel erstellen", el("span", null, PREVIEW ? "Mit einem oder mehreren Computer-Mitspielern" : "Du bist Gastgeber und holst Handys oder Computer dazu"));
@@ -237,7 +437,7 @@ function viewMenu() {
   const b2 = el("button", "btn"); b2.type = "button"; b2.append("Spiel beitreten", el("span", null, "Scanne den QR-Code auf dem Gastgeber-Handy"));
   b2.onclick = () => startGuest();
   const b3 = el("button", "btn"); b3.type = "button"; b3.append("Mit dem Computer spielen", el("span", null, "Zum Üben, allein auf diesem Handy"));
-  b3.onclick = () => { hostInit(); addAI(); hostDeal(); };
+  b3.onclick = () => { autoFull(); hostInit(); addAI(); hostDeal(); };
   if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, n, b3, b1, rulesBox()); }
   else s.append(nameIn, b1, b2, b3, rulesBox());
   $app.append(s);
@@ -256,6 +456,7 @@ function viewLobby() {
   });
   s.append(list);
   if (S.host) {
+    s.append(modePicker(() => hostLobby()));
     const tg = el("label", "toggle"); const cb = el("input"); cb.type = "checkbox"; cb.id = "drawOpt"; cb.checked = S.draw;
     cb.onchange = () => { S.draw = cb.checked; store.set("dominoDraw", S.draw); hostLobby(); };
     tg.append(el("span", null, "Nachziehen, wenn nichts passt"), cb); s.append(tg);
@@ -265,87 +466,207 @@ function viewLobby() {
     const ai = el("button", "btn small", "+ Computer"); ai.type = "button"; ai.disabled = full; ai.onclick = () => { addAI(); render(); }; r.append(ai);
     s.append(r);
     const go = el("button", "btn primary"); go.type = "button";
-    go.append("Los geht's", el("span", null, S.players.length < 2 ? "Es braucht mindestens zwei Spieler" : `${S.players.length} Spieler`));
-    go.disabled = S.players.length < 2; go.onclick = () => hostDeal(); s.append(go);
-  } else s.append(el("p", "muted", S.draw ? "Mit Nachziehen" : "Ohne Nachziehen"));
+    go.append("Los geht's", el("span", null, S.players.length < 2 ? "Es braucht mindestens zwei Spieler" : `${S.players.length} Spieler · ${MODE_NAME[S.mode]}`));
+    go.disabled = S.players.length < 2; go.onclick = () => { autoFull(); hostDeal(); }; s.append(go);
+  } else s.append(el("p", "muted", `Spielart: ${MODE_NAME[S.mode]} · ${S.draw ? "mit Nachziehen" : "ohne Nachziehen"}`));
   s.append(rulesBox());
   $app.append(s);
 }
-function viewGame() {
-  const s = el("div", "stack");
-  if (S.lostHost) s.append(lostBanner());
-  const myTurn = S.turn === S.me && !S.over;
-  if (S.over) {
-    const box = el("div", "panel stack");
-    box.append(el("div", "big", S.winner === S.me ? "Du gewinnst! ♥" : pname(S.winner) + " gewinnt!"));
-    box.append(el("p", "muted", S.over === "blocked" ? "Nichts ging mehr. Gewonnen hat die kleinste Augensumme auf der Hand." : (S.winner === S.me ? "Alle deine Steine liegen auf dem Tisch." : pname(S.winner) + " hat alle Steine angelegt.")));
-    if (S.reveal) {
-      const rv = el("div", "stack");
-      S.players.filter(p => p.id !== S.me && S.reveal[p.id]).forEach(p => {
-        const line = el("div", "row"); line.style.alignItems = "center";
-        line.append(el("span", "score", p.name + " (" + S.reveal[p.id].reduce((a, t) => a + pips(t), 0) + "):"));
-        S.reveal[p.id].forEach(t => { const te = tileEl(t); te.style.setProperty("--u", "14px"); line.append(te); });
-        rv.append(line);
-      });
-      box.append(rv);
+
+/* ---------- Spielfeld klassisch: Schlange mit Kurven ----------
+   Der erste Stein liegt in der Mitte. Nach rechts wächst die Schlange bis zum Rand, biegt mit einem senkrechten Stein nach unten
+   und läuft in der nächsten Reihe zurück. Nach links genauso, nur nach oben. Einheiten: ein halber Stein = 1. */
+function snake(chain, origin, W, ghost) {
+  const items = [], minX = -W / 2, maxX = W / 2;
+  if (!chain.length) return ghost.C ? [{ x: -1, y: -.5, w: 2, h: 1, ghost: "C" }] : [];
+  const o = chain[origin], od = o[0] === o[1];
+  items.push(od ? { x: -.5, y: -1, w: 1, h: 2, v: true, t: o, i: origin } : { x: -1, y: -.5, w: 2, h: 1, v: false, t: o, i: origin });
+  const arm = (list, dir0, vd) => {
+    let x = dir0 > 0 ? (od ? .5 : 1) : (od ? -.5 : -1), y = 0, dir = dir0, lastD = od;
+    for (const it of list) {
+      const [inn, out] = it.io, d = inn === out, room = dir > 0 ? maxX - x : x - minX;
+      if (room >= (d ? 3 : 2)) {
+        if (d) items.push({ x: dir > 0 ? x : x - 1, y: y - 1, w: 1, h: 2, v: true, t: [inn, out], ...it.m });
+        else items.push({ x: dir > 0 ? x : x - 2, y: y - .5, w: 2, h: 1, v: false, t: dir > 0 ? [inn, out] : [out, inn], ...it.m });
+        x += dir * (d ? 1 : 2); lastD = d;
+      } else {
+        // Kurve: senkrechter Stein unter (bzw. über) der letzten Hälfte, danach geht es in die andere Richtung weiter
+        const cx = dir > 0 ? x - 1 : x, drop = lastD ? 1 : .5;
+        items.push({ x: cx, y: vd > 0 ? y + drop : y - drop - 2, w: 1, h: 2, v: true, t: vd > 0 ? [inn, out] : [out, inn], ...it.m });
+        y += vd * (drop + 1.5); dir = -dir; x = dir > 0 ? cx + 1 : cx; lastD = false;
+      }
     }
-    const sc = el("p", "score", "Siege: " + S.players.map(p => `${p.id === S.me ? "Du" : p.name} ${S.wins[p.id] || 0}`).join(" · ")); box.append(sc);
-    const r = el("div", "row");
-    if (S.host) { const a = el("button", "btn primary small", "Noch eine Runde"); a.type = "button"; a.onclick = () => hostDeal(); r.append(a);
-      const l = el("button", "btn small", "Mitspieler ändern"); l.type = "button"; l.onclick = () => { S.view = "lobby"; S.players = S.players.filter(p => !p.gone); hostLobby(); render(); }; r.append(l); }
-    else r.append(el("p", "muted", `Warte, bis ${player(0)?.name || "der Gastgeber"} eine neue Runde startet.`));
-    box.append(r); s.append(box);
-  } else {
-    const st = el("div", "status");
-    st.append(el("span", "dot " + (myTurn ? "go" : "wait")), document.createTextNode(myTurn ? "Du bist dran." : pname(S.turn) + " ist dran …"));
-    s.append(st);
+  };
+  const R = [], L = [];
+  for (let i = origin + 1; i < chain.length; i++) R.push({ io: [chain[i][0], chain[i][1]], m: { i } });
+  for (let i = origin - 1; i >= 0; i--) L.push({ io: [chain[i][1], chain[i][0]], m: { i } });
+  const e = ends(chain);
+  if (ghost.R) R.push({ io: ghost.R[0] === e[1] ? [ghost.R[0], ghost.R[1]] : [ghost.R[1], ghost.R[0]], m: { ghost: "R" } });
+  if (ghost.L) L.push({ io: ghost.L[0] === e[0] ? [ghost.L[0], ghost.L[1]] : [ghost.L[1], ghost.L[0]], m: { ghost: "L" } });
+  arm(R, 1, 1); arm(L, -1, -1);
+  return items;
+}
+function drawClassic(bd, myTurn) {
+  const bw = bd.clientWidth, bh = bd.clientHeight; if (!bw || !bh) return;
+  const selT = myTurn && S.sel != null ? S.hand[S.sel] : null, sides = selT ? fitSides(S.chain, selT) : [];
+  const ghost = {}; if (selT) { if (!S.chain.length) ghost.C = selT; else sides.forEach(sd => ghost[sd] = selT); }
+  let best = null;
+  for (let u = 46; u >= 8; u--) {
+    const W = Math.max(8, Math.floor((bw - 20) / u));
+    const items = snake(S.chain, S.origin, W, ghost);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const it of items) { x0 = Math.min(x0, it.x); x1 = Math.max(x1, it.x + it.w); y0 = Math.min(y0, it.y); y1 = Math.max(y1, it.y + it.h); }
+    if (!items.length) { x0 = y0 = 0; x1 = y1 = 1; }
+    best = { u, items, x0, x1, y0, y1 };
+    if ((y1 - y0) * u <= bh - 20 && (x1 - x0) * u <= bw - 12) break;
   }
-  if (S.log) s.append(el("p", "muted log", S.log));
+  const { u, items, x0, x1, y0, y1 } = best;
+  const ox = (bw - (x1 - x0) * u) / 2, oy = (bh - (y1 - y0) * u) / 2;
+  const frag = document.createDocumentFragment();
+  for (const it of items) {
+    const left = ox + (it.x - x0) * u, top = oy + (it.y - y0) * u, w = it.w * u, h = it.h * u;
+    let n;
+    if (it.ghost) {
+      n = el("button", "slot", it.ghost === "C" ? "hier" : "hier"); n.type = "button";
+      n.setAttribute("aria-label", it.ghost === "L" ? "Am linken Ende anlegen" : it.ghost === "R" ? "Am rechten Ende anlegen" : "In die Mitte legen");
+      n.onclick = () => playSel(it.ghost === "C" ? "R" : it.ghost);
+      n.style.fontSize = Math.max(10, Math.min(14, u * .38)) + "px";
+    } else {
+      n = tileEl(it.t, { v: it.v, cls: it.i === S.fresh ? "fresh" : "" });
+      n.style.setProperty("--u", (u - 1.5) + "px");
+    }
+    Object.assign(n.style, { left: left + 1 + "px", top: top + 1 + "px", width: w - 2 + "px", height: h - 2 + "px" });
+    frag.append(n);
+  }
+  if (!S.chain.length && !selT) { const hint = el("div", "hint", myTurn ? "Wähle einen Stein und leg ihn in die Mitte." : "Der Tisch ist noch leer."); frag.append(hint); }
+  bd.replaceChildren(frag);
+}
+
+/* ---------- Spielfeld Dreiecke ---------- */
+function drawTri(bd, myTurn) {
+  const bw = bd.clientWidth, bh = bd.clientHeight; if (!bw || !bh) return;
+  const selT = myTurn && S.sel != null ? S.hand[S.sel] : null;
+  const fits = selT && S.board.length ? triFits(S.board, selT) : [];
+  const cells = new Map(); fits.forEach(f => { const k = cellKey(f.r, f.c); if (!cells.has(k)) cells.set(k, { r: f.r, c: f.c, opts: [] }); cells.get(k).opts.push(f); });
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const grow = (r, c) => { x0 = Math.min(x0, c * .5); x1 = Math.max(x1, c * .5 + 1); y0 = Math.min(y0, r * H3); y1 = Math.max(y1, r * H3 + H3); };
+  S.board.forEach(p => grow(p.r, p.c)); cells.forEach(cl => grow(cl.r, cl.c));
+  if (!S.board.length) grow(0, 0);
+  // Rand, Mindestgröße, und nie größer als 120 px pro Kante
+  const pad = .35; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  let vw = x1 - x0, vh = y1 - y0; const minW = 4.2, minH = 3.2 * H3;
+  if (vw < minW) { x0 -= (minW - vw) / 2; vw = minW; } if (vh < minH) { y0 -= (minH - vh) / 2; vh = minH; }
+  const sc = Math.min(bw / vw, bh / vh, 120);
+  const fw = bw / sc, fh = bh / sc; x0 -= (fw - vw) / 2; y0 -= (fh - vh) / 2;
+  const svg = sv("svg", { class: "tri", viewBox: `${x0} ${y0} ${fw} ${fh}`, preserveAspectRatio: "xMidYMid meet", role: "img", "aria-label": "Spielfeld" });
+  triDefs(svg);
+  S.board.forEach((p, i) => svg.append(triTileG(p.t, p.k, isUp(p.r, p.c), p.c * .5, p.r * H3, i === S.fresh ? "tfresh" : "")));
+  cells.forEach(cl => {
+    if (S.slot && S.slot.r === cl.r && S.slot.c === cl.c) return;
+    const pts = triPoly(isUp(cl.r, cl.c), cl.c * .5, cl.r * H3);
+    const G = [(pts[0][0] + pts[1][0] + pts[2][0]) / 3, (pts[0][1] + pts[1][1] + pts[2][1]) / 3];
+    const poly = sv("polygon", { class: "tslot", points: pts.map(q => [G[0] + (q[0] - G[0]) * .86, G[1] + (q[1] - G[1]) * .86].join(",")).join(" "), "stroke-width": .03, "stroke-linejoin": "round", tabindex: 0, role: "button", "aria-label": "Hier anlegen" }, svg);
+    const pick = () => { if (cl.opts.length === 1) return playTri(cl.opts[0]); S.slot = { r: cl.r, c: cl.c, opts: cl.opts, i: 0 }; render(); };
+    poly.addEventListener("click", pick); poly.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  if (S.slot && selT) {
+    const o = S.slot.opts[S.slot.i], g = triTileG(selT, o.k, isUp(o.r, o.c), o.c * .5, o.r * H3, "tpreview");
+    g.setAttribute("opacity", ".92"); g.addEventListener("click", () => rotateSlot());
+    const ring = sv("polygon", { points: triPoly(isUp(o.r, o.c), o.c * .5, o.r * H3).map(q => q.join(",")).join(" "), fill: "none", stroke: "#e8c36a", "stroke-width": .035, "stroke-linejoin": "round" });
+    svg.append(g, ring);
+  }
+  bd.replaceChildren(svg);
+  if (!S.board.length && !selT) bd.append(el("div", "hint", myTurn ? "Wähle einen Stein, er kommt in die Mitte." : "Der Tisch ist noch leer."));
+}
+function rotateSlot() { if (!S.slot) return; S.slot.i = (S.slot.i + 1) % S.slot.opts.length; tone("click"); render(); }
+function playTri(o) { const t = S.hand[S.sel]; if (!t) return; S.sel = null; S.slot = null; act({ t: "play", tile: t, r: o.r, c: o.c, k: o.k }); }
+function drawBoard() {
+  const bd = document.querySelector(".board"); if (!bd) return;
+  const myTurn = S.turn === S.me && !S.over;
+  if (S.mode === "tri") drawTri(bd, myTurn); else drawClassic(bd, myTurn);
+}
+
+/* ---------- Spielansicht ---------- */
+function overPanel() {
+  const box = el("div", "over");
+  box.append(el("div", "big", S.winner === S.me ? "Du gewinnst! ♥" : pname(S.winner) + " gewinnt!"));
+  box.append(el("p", "muted", S.over === "blocked" ? "Nichts ging mehr. Gewonnen hat die kleinste Summe auf der Hand." : (S.winner === S.me ? "Alle deine Steine liegen auf dem Tisch." : pname(S.winner) + " hat alle Steine angelegt.")));
+  if (S.reveal) {
+    const rv = el("div", "stack");
+    S.players.filter(p => p.id !== S.me && S.reveal[p.id]).forEach(p => {
+      const line = el("div", "row"); line.style.alignItems = "center"; line.style.gap = "5px";
+      line.append(el("span", "score", p.name + " (" + S.reveal[p.id].reduce((a, t) => a + pips(t), 0) + "):"));
+      S.reveal[p.id].forEach(t => { const te = t.length === 3 ? triTileEl(t, { size: 34 }) : tileEl(t); if (t.length !== 3) te.style.setProperty("--u", "13px"); line.append(te); });
+      rv.append(line);
+    });
+    box.append(rv);
+  }
+  box.append(el("p", "score", "Siege: " + S.players.map(p => `${p.id === S.me ? "Du" : p.name} ${S.wins[p.id] || 0}`).join(" · ")));
+  const r = el("div", "row");
+  if (S.host) { const a = el("button", "btn primary small", "Noch eine Runde"); a.type = "button"; a.onclick = () => hostDeal(); r.append(a);
+    const l = el("button", "btn small", "Mitspieler ändern"); l.type = "button"; l.onclick = () => { S.view = "lobby"; S.players = S.players.filter(p => !p.gone); hostLobby(); render(); }; r.append(l); }
+  else r.append(el("p", "muted", `Warte, bis ${player(0)?.name || "der Gastgeber"} eine neue Runde startet.`));
+  const sh = el("button", "btn small", "Tisch ansehen"); sh.type = "button"; sh.onclick = () => box.remove(); r.append(sh);
+  box.append(r); return box;
+}
+function viewGame() {
+  const g = el("div", "game");
+  if (S.lostHost) g.append(lostBanner());
+  const myTurn = S.turn === S.me && !S.over;
+  const T = S.mode === "tri";
+  const top = el("div", "topbar");
+  const st = el("div", "status");
+  st.append(el("span", "dot " + (myTurn ? "go" : "wait")), document.createTextNode(S.over ? (S.winner === S.me ? "Du hast gewonnen! ♥" : pname(S.winner) + " hat gewonnen.") : myTurn ? "Du bist dran." : pname(S.turn) + " ist dran …"));
+  top.append(st);
   const opps = el("div", "opps");
   S.players.filter(p => p.id !== S.me).forEach(p => {
     const o = el("div", "opp" + (S.turn === p.id && !S.over ? " turn" : "")); const dot = el("i", "pdot"); dot.style.background = pcolor(p.id);
-    o.append(dot, el("span", null, p.name), el("small", null, p.gone ? "weg" : (S.counts[p.id] ?? 0) + " Steine"));
+    o.append(dot, el("span", null, p.name), el("small", null, p.gone ? "weg" : (S.counts[p.id] ?? 0) + " St."));
     opps.append(o);
   });
-  opps.append(el("span", "score", S.draw ? `Stapel: ${S.stock}` : "ohne Nachziehen"));
-  s.append(opps);
-  // Tisch
-  const table = el("div", "table");
-  const selT = S.sel != null ? S.hand[S.sel] : null;
-  const sides = myTurn && selT ? fitSides(S.chain, selT) : [];
-  const endBtn = side => { const b = el("button", "end-btn", side === "L" ? "◀ hier" : "hier ▶"); b.type = "button"; b.onclick = () => playSel(side); return b; };
-  if (!S.chain.length) {
-    if (sides.length) table.append(endBtn("R")); else table.append(el("span", "hint", myTurn ? "Wähle einen Stein und leg ihn in die Mitte." : "Der Tisch ist noch leer."));
-  } else {
-    if (S.chain.length && sides.includes("L")) table.append(endBtn("L"));
-    S.chain.forEach((t, i) => table.append(tileEl(t, { v: t[0] === t[1], cls: i === S.fresh ? "fresh" : "" })));
-    if (sides.includes("R")) table.append(endBtn("R"));
-  }
-  s.append(table);
+  opps.append(el("span", "score", S.draw ? `Stapel: ${S.stock}` : "ohne Nachziehen")); opps.style.alignItems = "center";
+  top.append(opps);
+  if (S.log) top.append(el("p", "muted log", S.log));
+  const wrap = el("div", "boardwrap"), bd = el("div", "board"); wrap.append(bd);
+  if (S.over) wrap.append(overPanel());
   // Hand
-  s.append(el("div", "label", "Deine Steine"));
-  const hand = el("div", "hand");
-  const canAny = S.hand.some(t => fitSides(S.chain, t).length);
+  const hb = el("div", "handbar");
+  const hand = el("div", "hand"); hand.setAttribute("aria-label", "Deine Steine");
+  const canAny = S.hand.some(t => canPlayTile(S.mode, S.chain, S.board, t));
   S.hand.forEach((t, i) => {
-    const ok = fitSides(S.chain, t).length > 0;
-    const b = tileEl(t, { button: true, cls: (S.sel === i ? "sel" : "") + (myTurn ? (ok ? " playable" : " dim") : "") });
+    const ok = canPlayTile(S.mode, S.chain, S.board, t);
+    const cls = (S.sel === i ? "sel" : "") + (myTurn ? (ok ? " playable" : " dim") : "");
+    const b = T ? triTileEl(t, { button: true, cls }) : tileEl(t, { button: true, v: true, cls });
     b.onclick = () => {
       if (!myTurn) return;
-      if (!ok) { toast("Dieser Stein passt gerade nicht."); return; }
-      S.sel = i; const sd = fitSides(S.chain, t);
-      if (sd.length === 1 || (ends(S.chain) && ends(S.chain)[0] === ends(S.chain)[1])) playSel(sd[0]); else render();
+      if (!ok) { toast(T ? "Dieser Stein passt gerade nirgends." : "Dieser Stein passt gerade nicht."); return; }
+      if (S.sel === i) { S.sel = null; S.slot = null; render(); return; }
+      S.sel = i; S.slot = null; tone("click");
+      if (T) { if (!S.board.length) return playTri({ r: 0, c: 0, k: 0 }); render(); return; }
+      const sd = fitSides(S.chain, t);
+      if (sd.length === 1) playSel(sd[0]); else render();
     };
     hand.append(b);
   });
   if (!S.hand.length) hand.append(el("span", "muted", "Keine Steine mehr"));
-  s.append(hand);
+  hb.append(hand);
+  const acts = el("div", "acts");
   if (myTurn && !canAny) {
-    const r = el("div", "row");
-    if (S.draw && S.stock > 0) { const d = el("button", "btn primary small", "Stein ziehen"); d.type = "button"; d.onclick = () => act({ t: "draw" }); r.append(d); }
-    else { const p = el("button", "btn primary small", "Passen"); p.type = "button"; p.onclick = () => act({ t: "pass" }); r.append(p); }
-    s.append(r);
-  } else if (myTurn && S.sel != null && sides.length > 1) s.append(el("p", "muted", "Der Stein passt an beide Enden. Tippe auf „hier“, wo er hin soll."));
-  $app.append(s);
+    if (S.draw && S.stock > 0) { const d = el("button", "btn primary small", "Stein ziehen"); d.type = "button"; d.onclick = () => act({ t: "draw" }); acts.append(d); }
+    else { const p = el("button", "btn primary small", "Passen"); p.type = "button"; p.onclick = () => act({ t: "pass" }); acts.append(p); }
+    acts.append(el("span", "muted", "Nichts passt."));
+  } else if (myTurn && T && S.slot) {
+    if (S.slot.opts.length > 1) { const r = el("button", "btn small", "↻ Drehen"); r.type = "button"; r.onclick = () => rotateSlot(); acts.append(r); }
+    const ok = el("button", "btn primary small", "✓ Hier legen"); ok.type = "button"; ok.onclick = () => playTri(S.slot.opts[S.slot.i]); acts.append(ok);
+    const no = el("button", "btn small", "Anderes Feld"); no.type = "button"; no.onclick = () => { S.slot = null; render(); }; acts.append(no);
+  } else if (myTurn && S.sel != null) acts.append(el("span", "muted", T ? "Tippe auf ein leuchtendes Feld." : "Tippe auf „hier“, wo der Stein hin soll."));
+  else if (myTurn) acts.append(el("span", "muted", "Wähle einen leuchtenden Stein."));
+  if (acts.childNodes.length) hb.append(acts);
+  g.append(top, wrap, hb);
+  $app.append(g);
+  drawBoard();
+  if (!boardRO && "ResizeObserver" in window) boardRO = new ResizeObserver(() => drawBoard());
+  boardRO && boardRO.observe(bd);
 }
 function playSel(side) {
   const t = S.hand[S.sel]; if (!t) return;
@@ -356,11 +677,11 @@ function act(m) { if (S.host) hostAction(0, m); else sendDC(hostDC, m); }
 /* ---------- Gastgeber ---------- */
 const peers = new Map();
 let nextId = 1, pending = null;
-const G = { hands: {}, stock: [], chain: [], turn: null, passes: 0 };
+const G = { hands: {}, stock: [], chain: [], origin: 0, board: [], mode: "classic", turn: null, passes: 0 };
 function hostInit() { closeAll(); S.host = true; S.me = 0; S.round = 0; S.wins = {}; S.lostHost = false; nextId = 1; S.players = [{ id: 0, name: myName(), kind: "host" }]; S.view = "lobby"; }
 function addAI() { const n = S.players.filter(p => p.kind === "ai").length + 1; S.players.push({ id: nextId++, name: "Computer" + (n > 1 ? " " + n : ""), kind: "ai" }); hostLobby(); }
 function pubPlayers() { return S.players.map(({ id, name, kind, gone }) => ({ id, name, kind, gone: !!gone })); }
-function hostLobby() { broadcast({ t: "lobby", players: pubPlayers(), draw: S.draw }); }
+function hostLobby() { broadcast({ t: "lobby", players: pubPlayers(), draw: S.draw, mode: S.mode }); }
 function broadcast(m) { for (const [, p] of peers) sendDC(p.dc, m); }
 function sendTo(id, m) { const p = peers.get(id); if (p) sendDC(p.dc, m); }
 function sendDC(ch, m) { try { ch && ch.readyState === "open" && ch.send(JSON.stringify(m)); } catch {} }
@@ -368,21 +689,22 @@ function activePlayers() { return S.players.filter(p => !p.gone); }
 function hostDeal() {
   S.players = S.players.filter(p => !p.gone);
   if (S.players.length < 2) { S.view = "lobby"; render(); return; }
-  const n = S.players.length, per = S.draw ? (n === 2 ? 7 : 5) : 7;
-  const deck = shuffle(ALL); G.hands = {};
+  const n = S.players.length, T = S.mode === "tri";
+  const per = T ? (S.draw ? (n === 2 ? 9 : 7) : (n === 2 ? 14 : n === 3 ? 12 : 10)) : (S.draw ? (n === 2 ? 7 : 5) : 7);
+  const deck = shuffle(T ? TRI : ALL); G.hands = {};
   S.players.forEach(p => { G.hands[p.id] = deck.splice(0, per); });
-  G.stock = S.draw ? deck : []; G.chain = []; G.passes = 0;
-  // Wer den höchsten Doppelstein hat, beginnt. Sonst reihum.
+  G.stock = S.draw ? deck : []; G.chain = []; G.origin = 0; G.board = []; G.mode = S.mode; G.passes = 0;
+  // Wer den höchsten Doppelstein (bzw. Dreifachstein) hat, beginnt. Sonst reihum.
   let start = null, best = -1;
-  S.players.forEach(p => G.hands[p.id].forEach(t => { if (t[0] === t[1] && t[0] > best) { best = t[0]; start = p.id; } }));
+  S.players.forEach(p => G.hands[p.id].forEach(t => { if (isDbl(t) && t[0] > best) { best = t[0]; start = p.id; } }));
   G.turn = start != null ? start : S.players[S.round % n].id;
   S.round++; S.over = null; S.winner = null; S.reveal = null;
   hostLobby();
-  hostSync(`${player(G.turn).name} beginnt${best >= 0 ? " mit dem höchsten Doppelstein" : ""}.`, -1, true);
+  hostSync(`${player(G.turn).name} beginnt${best >= 0 ? (T ? " mit dem höchsten Herzstein" : " mit dem höchsten Doppelstein") : ""}.`, -1, true);
 }
 function hostSync(log, fresh, newGame) {
   const counts = {}; S.players.forEach(p => counts[p.id] = (G.hands[p.id] || []).length);
-  const base = { t: "state", chain: G.chain, counts, stock: G.stock.length, turn: G.turn, log: log || "", fresh, draw: S.draw, newGame: !!newGame };
+  const base = { t: "state", mode: G.mode, chain: G.chain, origin: G.origin, board: G.board.slice(), counts, stock: G.stock.length, turn: G.turn, log: log || "", fresh, draw: S.draw, newGame: !!newGame };
   for (const p of S.players) if (p.kind === "phone") sendTo(p.id, { ...base, hand: G.hands[p.id] });
   applyState({ ...base, hand: G.hands[0], logMine: log });
   aiMaybe();
@@ -392,15 +714,27 @@ function nextAfter(id) {
   for (let k = 1; k <= ps.length; k++) { const p = ps[(i + k) % ps.length]; if (!p.gone) return p.id; }
   return id;
 }
-function canPlay(id) { return (G.hands[id] || []).some(t => fitSides(G.chain, t).length); }
+function canPlay(id) { return (G.hands[id] || []).some(t => canPlayTile(G.mode, G.chain, G.board, t)); }
 function hostAction(id, m) {
   if (S.view !== "game" || S.over || G.turn !== id) return;
   const hand = G.hands[id]; const nm = player(id)?.name || "Jemand";
+  if (m.t === "play" && G.mode === "tri") {
+    const t = Array.isArray(m.tile) ? m.tile.slice(0, 3).map(v => v | 0) : null;
+    const idx = t && t.length === 3 ? hand.findIndex(u => sameTile(u, t)) : -1; if (idx < 0) return;
+    const r = m.r | 0, c = m.c | 0, k = ((m.k | 0) % 3 + 3) % 3;
+    if (G.board.length ? triCheck(triIndex(G.board), hand[idx], r, c, k) <= 0 : (r !== 0 || c !== 0)) return;
+    const tile = hand.splice(idx, 1)[0];
+    G.board.push({ r, c, t: tile, k }); G.passes = 0;
+    if (!hand.length) return hostEnd(id, "out", `${nm} legt den letzten Stein.`);
+    G.turn = nextAfter(id);
+    return hostSync(`${nm} legt ${tile.join("-")} an.`, G.board.length - 1);
+  }
   if (m.t === "play") {
     const t = Array.isArray(m.tile) ? [m.tile[0] | 0, m.tile[1] | 0] : null;
     const idx = t ? hand.findIndex(u => sameTile(u, t)) : -1; if (idx < 0) return;
     const sd = fitSides(G.chain, hand[idx]); const side = sd.includes(m.side) ? m.side : sd[0]; if (!side) return;
     const tile = hand.splice(idx, 1)[0];
+    if (side === "L" && G.chain.length) G.origin++;
     G.chain = place(G.chain, tile, side); G.passes = 0;
     const fresh = side === "L" ? 0 : G.chain.length - 1;
     if (!hand.length) return hostEnd(id, "out", `${nm} legt den letzten Stein.`);
@@ -428,7 +762,7 @@ function hostBlocked() {
 function hostEnd(w, how, log) {
   const reveal = {}; S.players.forEach(p => reveal[p.id] = G.hands[p.id] || []);
   S.wins[w] = (S.wins[w] || 0) + 1;
-  hostSync(log, G.chain.length - 1);
+  hostSync(log, G.mode === "tri" ? G.board.length - 1 : G.chain.length - 1);
   const m = { t: "end", winner: w, how, reveal, wins: S.wins };
   broadcast(m); applyEnd(m);
 }
@@ -462,6 +796,15 @@ function aiMaybe() {
   aiTimer = setTimeout(() => {
     if (S.over || G.turn !== p.id) return;
     const hand = G.hands[p.id];
+    if (G.mode === "tri") {
+      // Computer: möglichst viele Kanten treffen, sonst hohe Steine zuerst loswerden
+      let best = null, bs = -1;
+      for (const t of hand) for (const f of triFits(G.board, t)) { const sc = f.touch * 20 + pips(t) + (isDbl(t) ? 8 : 0) + Math.random() * 3; if (sc > bs) { bs = sc; best = { t, f }; } }
+      if (best) hostAction(p.id, { t: "play", tile: best.t, r: best.f.r, c: best.f.c, k: best.f.k });
+      else if (S.draw && G.stock.length) hostAction(p.id, { t: "draw" });
+      else hostAction(p.id, { t: "pass" });
+      return;
+    }
     const opts = hand.map(t => ({ t, sd: fitSides(G.chain, t) })).filter(o => o.sd.length);
     if (opts.length) {
       opts.sort((a, b) => (b.t[0] === b.t[1]) - (a.t[0] === a.t[1]) || pips(b.t) - pips(a.t));
@@ -522,25 +865,28 @@ async function guestGotOffer(code) {
   render(); if (S.pair.step === 2) connectTimeout();
 }
 function guestLost() { if (S.host || S.lostHost || S.view === "menu" || S.view === "pair") return; S.lostHost = true; render(); }
-const cleanTile = t => Array.isArray(t) ? [Math.min(6, Math.max(0, t[0] | 0)), Math.min(6, Math.max(0, t[1] | 0))] : [0, 0];
+const cleanTile = t => Array.isArray(t) && t.length >= 2 ? t.slice(0, 3).map(v => Math.min(6, Math.max(0, v | 0))) : [0, 0];
+const cleanCell = p => ({ r: Math.max(-99, Math.min(99, p?.r | 0)), c: Math.max(-199, Math.min(199, p?.c | 0)), t: cleanTile(p?.t), k: ((p?.k | 0) % 3 + 3) % 3 });
 function guestOnMsg(m) {
   if (m.t === "welcome") { S.me = m.you | 0; render(); }
   else if (m.t === "lobby") {
     S.players = Array.isArray(m.players) ? m.players.slice(0, MAX_PLAYERS).map(p => ({ id: p.id | 0, name: String(p.name || "").slice(0, 16), kind: ["host", "ai", "phone"].includes(p.kind) ? p.kind : "phone", gone: !!p.gone })) : S.players;
-    S.draw = !!m.draw; render();
+    S.draw = !!m.draw; S.mode = m.mode === "tri" ? "tri" : "classic"; render();
   }
-  else if (m.t === "state") applyState({ ...m, chain: (m.chain || []).map(cleanTile), hand: (m.hand || []).map(cleanTile) });
+  else if (m.t === "state") applyState({ ...m, chain: (m.chain || []).map(cleanTile), board: (m.board || []).slice(0, 80).map(cleanCell), hand: (m.hand || []).slice(0, 60).map(cleanTile) });
   else if (m.t === "end") applyEnd(m);
 }
 
 /* ---------- Gemeinsam ---------- */
 function applyState(m) {
-  const before = S.chain.length;
+  const before = S.chain.length + S.board.length;
   if (m.newGame) { S.over = null; S.winner = null; S.reveal = null; }
-  S.view = "game"; S.chain = m.chain; S.hand = m.hand || []; S.counts = m.counts || {}; S.stock = m.stock | 0;
+  S.mode = m.mode === "tri" ? "tri" : "classic";
+  S.view = "game"; S.chain = m.chain || []; S.board = m.board || []; S.hand = m.hand || []; S.slot = null;
+  S.origin = Math.max(0, Math.min(S.chain.length - 1, m.origin | 0)); S.counts = m.counts || {}; S.stock = m.stock | 0;
   S.turn = m.turn; S.draw = !!m.draw; S.fresh = m.fresh; S.sel = null;
   S.log = (m.log || "").replace(new RegExp("^" + escapeRe(myName()) + " "), "Du ");
-  if (S.chain.length !== before) tone("click");
+  if (S.chain.length + S.board.length !== before) tone("click");
   if (S.turn === S.me && !S.over) buzz(30);
   render();
 }
@@ -753,7 +1099,8 @@ function toast(t) {
 }
 function quitToMenu() {
   closeScanner(); closeAll(); clearTimeout(ctTimer);
-  Object.assign(S, { view: "menu", host: false, players: [], over: null, lostHost: false, chain: [], hand: [], pair: { step: 0, code: "", err: "" } });
+  toggleFull(false); S.mode = store.get("dominoMode", "classic") === "tri" ? "tri" : "classic";
+  Object.assign(S, { view: "menu", host: false, players: [], over: null, lostHost: false, chain: [], board: [], origin: 0, sel: null, slot: null, hand: [], pair: { step: 0, code: "", err: "" } });
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   render();
 }
