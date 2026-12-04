@@ -1,6 +1,6 @@
 # Herzensspiele
 
-Spielesammlung für Handys: Send Hearts, Domino, Pfeilwerk und Leitwerk. Die Mehrspieler-Spiele (2–4 Spieler) laufen im selben WLAN ganz ohne Internet. Die Handys verbinden sich, indem sie einen QR-Code scannen.
+Spielesammlung für Handys: Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen. Die Mehrspieler-Spiele (2–4 Spieler) laufen im selben WLAN ganz ohne Internet. Die Handys verbinden sich, indem sie einen QR-Code scannen.
 
 Spielen: https://okdigital.github.io/send-hearts/
 

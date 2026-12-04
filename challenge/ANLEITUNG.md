@@ -118,3 +118,17 @@ Einträge löschen:
 ```sql
 delete from leitwerk_private.score where name = 'Spitzname';
 ```
+
+## 11. Gleisweichen-Bestenliste online
+Gleisweichen hat ebenfalls eine Bestenliste pro Level (🏆 oben). Sie funktioniert wie bei Pfeilwerk und Leitwerk:
+auf dem Gerät immer, online nur nach ausdrücklichem „Ja, öffentlich hochladen“.
+Weniger Fehler zählen zuerst, dann die Zeit, dann weniger Weichenstellungen.
+
+Einrichten (einmalig, gleiches Supabase-Projekt):
+1. In Supabase **SQL Editor → New query** öffnen.
+2. Den ganzen Inhalt von `challenge/gleisweichen-bestenliste.sql` hineinkopieren und **Run** drücken.
+
+Einträge löschen:
+```sql
+delete from gleisweichen_private.score where name = 'Spitzname';
+```

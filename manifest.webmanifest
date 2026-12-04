@@ -1,7 +1,7 @@
 {
   "name": "Herzensspiele",
   "short_name": "Herzensspiele",
-  "description": "Send Hearts, Domino, Pfeilwerk und Leitwerk: Spiele für 1 bis 4 Spieler, im selben WLAN ohne Internet.",
+  "description": "Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen: Spiele für 1 bis 4 Spieler, im selben WLAN ohne Internet.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
