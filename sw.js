@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.7";
-const NOTES = "Neues Spiel Gleisweichen: Stell die Weichen rechtzeitig, damit jeder Zug den Bahnhof seiner Farbe erreicht. 12 Level, Vollbild und Bestenliste.";
+const VERSION = "3.8";
+const NOTES = "Gleisweichen entspannter: langsamere Züge mit mehr Abstand, größere Tippflächen, und Weichen lassen sich unter einem Zug für den nächsten vormerken.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html"];
