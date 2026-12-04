@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.5";
-const NOTES = "Neues Spiel: Leitwerk. Dreh die Leitungen, bis das Licht alle Lampen erreicht, und dreh schnell nach, wenn es fließt.";
+const VERSION = "3.6";
+const NOTES = "Leitwerk: 12 größere Level mit bis zu 18 Lampen, Vollbild und Bestenliste (auch online). Wackelteile gibt es nur noch in Level 4.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html"];

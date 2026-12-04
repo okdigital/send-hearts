@@ -105,3 +105,16 @@ Einträge löschen (z. B. bei unpassenden Namen oder auf Wunsch):
 ```sql
 delete from pfeilwerk_private.score where name = 'Spitzname';
 ```
+
+## 10. Leitwerk-Bestenliste online
+Leitwerk hat ebenfalls eine Bestenliste pro Level (🏆 oben). Sie funktioniert genauso wie bei Pfeilwerk:
+auf dem Gerät immer, online nur nach ausdrücklichem „Ja, öffentlich hochladen“. Schneller zählt zuerst, dann weniger Drehungen.
+
+Einrichten (einmalig, gleiches Supabase-Projekt):
+1. In Supabase **SQL Editor → New query** öffnen.
+2. Den ganzen Inhalt von `challenge/leitwerk-bestenliste.sql` hineinkopieren und **Run** drücken.
+
+Einträge löschen:
+```sql
+delete from leitwerk_private.score where name = 'Spitzname';
+```

@@ -9,6 +9,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script src="../challenge-config.js"></script>
 <title>Leitwerk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,15 +43,15 @@ h1{font-weight:800;font-size:1.9rem;line-height:1.05;margin:0;letter-spacing:-.0
 .hs-home{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:18px;opacity:.7}
 .lvl-row{display:flex;align-items:center;gap:6px}
 .lvl{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:5.6em;text-align:center}
-.status{display:flex;justify-content:space-between;align-items:center;gap:10px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
 .status b{color:var(--ink)}
-.lamps{display:flex;gap:5px;align-items:center}
+.lamps{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .lamps i{width:14px;height:14px;border-radius:50%;background:var(--chan);border:2px solid var(--pipe);display:inline-block}
 .lamps i.on{background:var(--lamp);border-color:var(--lamp);box-shadow:0 0 10px var(--lamp)}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:var(--light);transition:width .2s linear}
 .board-wrap{position:relative;width:100%;aspect-ratio:1;max-height:calc(100dvh - 230px);margin:0 auto}
-#board{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;background:var(--board);touch-action:manipulation;cursor:pointer}
+#board{position:absolute;border-radius:18px;background:var(--board);touch-action:manipulation;cursor:pointer}
 .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 button{font:700 .95rem var(--font);color:var(--ink);background:var(--plate);border:1.5px solid var(--line);
   border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer}
@@ -61,6 +62,7 @@ button.sq{width:44px;padding:0}
 button.on{background:var(--wob);color:#04201F;border-color:var(--wob)}
 .overlay{position:absolute;inset:0;border-radius:18px;background:color-mix(in srgb,var(--bg) 90%,transparent);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:22px;overflow:auto}
+.overlay{z-index:3}
 .overlay h2{font-weight:800;font-size:1.8rem;line-height:1.05;margin:0;text-wrap:balance}
 .overlay p{margin:0;color:var(--muted);max-width:34ch}
 .overlay.peek{background:transparent;justify-content:flex-end;pointer-events:none}
@@ -68,6 +70,23 @@ button.on{background:var(--wob);color:#04201F;border-color:var(--wob)}
 .card{display:flex;flex-direction:column;align-items:center;gap:12px}
 .ovbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .hint{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+.rank{margin:0;padding:0;list-style:none;width:min(320px,100%);display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.rank li{display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--plate);text-align:left;font-size:.9rem}
+.rank li.me{outline:2px solid var(--light)}
+.rank li.empty{display:block;color:var(--muted);background:none;text-align:center}
+.rank .pos{font-weight:800;color:var(--muted)}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.namebox{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.namebox input{font:600 16px var(--font);color:var(--ink);background:var(--plate);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;width:10em}
+.small{font-size:.85rem}
+.tools{display:flex;gap:6px}
+/* Vollbild: alles auf eine Bildschirmhöhe, das Brett nimmt den ganzen Rest */
+.app.full{max-width:none;height:100dvh;min-height:0;gap:6px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.app.full h1{font-size:1.35rem}
+body.full-on{padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+.app.full .hint:not(.warn){display:none}
+.app.full .board-wrap{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
+body.full-on{overflow:hidden}
 .hint.warn{color:var(--ink);font-size:1rem}.hint.warn b{color:var(--danger)}
 @media (prefers-reduced-motion:reduce){.bar span{transition:none}}
 </style>
@@ -76,6 +95,7 @@ button.on{background:var(--wob);color:#04201F;border-color:var(--wob)}
 <div class="app">
   <header>
     <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Leitwerk</h1>
+    <span class="tools"><button id="bestBtn" class="sq" aria-label="Bestenliste" title="Bestenliste">🏆</button><button id="fsToggle" aria-pressed="false">Vollbild</button></span>
     <span class="lvl-row">
       <button id="prev" class="sq" aria-label="Voriges Level">‹</button>
       <span class="lvl" id="lvl">Level 1 / 8</span>
@@ -93,7 +113,10 @@ button.on{background:var(--wob);color:#04201F;border-color:var(--wob)}
       <div class="card">
       <h2 id="ovTitle"></h2>
       <p id="ovText"></p>
-      <div class="ovbtns"><button class="primary" id="ovBtn"></button><button id="ovBtn2" hidden></button></div>
+      <label class="namebox" id="ovName" hidden>Dein Name <input id="nameIn" maxlength="16" autocomplete="nickname"></label>
+      <ol class="rank" id="ovRank" hidden></ol>
+      <p id="ovNote" class="small" hidden></p>
+      <div class="ovbtns"><button class="primary" id="ovBtn"></button><button id="ovBtn2" hidden></button><button id="ovBtn3" hidden></button></div>
       </div>
     </div>
   </div>
@@ -114,14 +137,18 @@ const bits=m=>DIRS.filter(d=>m&d);
 
 // Level: Größe, Lampen, festgeschraubte Teile, Wackelteile, Planungszeit (s, null = unbegrenzt), Fließzeit je Feld (ms), Notiz
 const LEVELS=[
-  {n:4,t:1,fix:0,wob:0,plan:null,tick:800,seed:11,title:"Erstes Licht",note:"Drehe die Teile so, dass eine Leitung von der Quelle zur Lampe führt. Dann tippe „Strom an“."},
-  {n:5,t:2,fix:0,wob:0,plan:null,tick:720,seed:23,title:"Abzweig",note:"Zwei Lampen. Ein T-Stück teilt das Licht in zwei Richtungen."},
-  {n:5,t:3,fix:2,wob:0,plan:40,tick:680,seed:37,title:"Gegen die Uhr",note:"Ab jetzt läuft eine Uhr. Ist sie leer, fließt das Licht von selbst. Festgeschraubte Teile lassen sich nicht drehen."},
-  {n:6,t:3,fix:2,wob:1,plan:45,tick:660,seed:41,title:"Wackelteil",note:"Teile mit türkisem Ring drehen sich von selbst. Erwisch den Moment, damit sie richtig stehen, wenn das Licht ankommt."},
-  {n:6,t:4,fix:3,wob:2,plan:45,tick:600,seed:53,title:"Vier Lampen",note:"Mehr Lampen, zwei Wackelteile. Du darfst während des Fließens weiterdrehen."},
-  {n:7,t:4,fix:3,wob:2,plan:55,tick:560,seed:67,title:"Großes Netz",note:"Ein größeres Brett. Plane den Weg, bevor die Uhr abläuft."},
-  {n:7,t:5,fix:4,wob:3,plan:50,tick:520,seed:79,title:"Unruhe",note:"Drei Wackelteile und schnelleres Licht."},
-  {n:8,t:6,fix:4,wob:4,plan:60,tick:480,seed:97,title:"Leitwerk",note:"Das Meisterstück: sechs Lampen, vier Wackelteile."}
+  {n:5,t:2,fix:0,wob:0,plan:null,tick:700,seed:11,title:"Erstes Licht",note:"Drehe die Teile so, dass Leitungen von der Quelle zu beiden Lampen führen. Dann tippe „Strom an“."},
+  {n:6,t:3,fix:0,wob:0,plan:null,tick:660,seed:23,title:"Abzweig",note:"Drei Lampen. T-Stücke teilen das Licht in mehrere Richtungen."},
+  {n:7,t:4,fix:3,wob:0,plan:60,tick:620,seed:37,title:"Gegen die Uhr",note:"Ab jetzt läuft eine Uhr. Ist sie leer, fließt das Licht von selbst. Festgeschraubte Teile lassen sich nicht drehen."},
+  {n:7,t:5,fix:3,wob:2,plan:70,tick:600,seed:41,title:"Wackelteile",note:"Nur in diesem Level: Teile mit türkisem Ring drehen sich von selbst. Erwisch den Moment, bevor das Licht ankommt."},
+  {n:8,t:6,fix:4,wob:0,plan:75,tick:560,seed:53,title:"Sechs Lampen",note:"Du darfst auch während das Licht fließt weiterdrehen, nur nicht an Teilen, die schon leuchten."},
+  {n:9,t:7,fix:5,wob:0,plan:90,tick:520,seed:67,title:"Großes Netz",note:"Ein größeres Brett. Tipp: Im Vollbild werden die Felder größer."},
+  {n:10,t:8,fix:6,wob:0,plan:105,tick:490,seed:79,title:"Zehn mal zehn",note:"Acht Lampen auf hundert Feldern."},
+  {n:10,t:10,fix:6,wob:0,plan:115,tick:460,seed:97,title:"Lichterkette",note:"Zehn Lampen. Plane von der Quelle aus nach außen."},
+  {n:11,t:11,fix:7,wob:0,plan:130,tick:440,seed:113,title:"Verteiler",note:"Elf Lampen, schnelleres Licht."},
+  {n:12,t:13,fix:8,wob:0,plan:150,tick:420,seed:131,title:"Stadtnetz",note:"Dreizehn Lampen auf einem großen Brett."},
+  {n:13,t:15,fix:9,wob:0,plan:170,tick:400,seed:149,title:"Kraftwerk",note:"Fünfzehn Lampen. Gute Planung spart dir die Hektik."},
+  {n:14,t:18,fix:10,wob:0,plan:190,tick:380,seed:173,title:"Leitwerk",note:"Das Meisterstück: achtzehn Lampen auf 14 mal 14 Feldern."}
 ];
 
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -141,7 +168,7 @@ function generate(cfg){
       for(let i=0;i<C;i++){ if(i===src||isT[i]) continue;
         let d=Math.min(dist(i,src),...targets.map(t=>dist(i,t)));
         if(dist(i,src)<2) continue;
-        const sc=Math.min(d,4)+r()*2.2; if(sc>bs){bs=sc;best=i} }
+        const sc=Math.min(d,Math.max(4,Math.round(n/3)))+r()*2.2; if(sc>bs){bs=sc;best=i} }
       targets.push(best); isT[best]=true;
     }
     let ok=true;
@@ -166,7 +193,7 @@ function generate(cfg){
     }
     if(!ok) continue;
     const treeCells=[]; for(let i=0;i<C;i++) if(inTree[i]) treeCells.push(i);
-    if(treeCells.length<Math.min(C*0.45,cfg.t*3+3)) continue;
+    if(treeCells.length<Math.min(C*0.4,cfg.t*3+3)) continue;
     // Abstand zur Quelle entlang des Netzes
     const depth=new Array(C).fill(-1); depth[src]=0; const q=[src];
     while(q.length){const u=q.shift(); const[x,y]=xy(u); for(const dir of bits(conn[u])){const v=id(x+DX[dir],y+DY[dir]); if(depth[v]<0){depth[v]=depth[u]+1;q.push(v)}}}
@@ -200,7 +227,7 @@ function generate(cfg){
 
 const $=id=>document.getElementById(id);
 const hint=$("hint"), HINT=hint.textContent, goBtn=$("go"), cv=$("board"), ctx=cv.getContext("2d");
-let L=null, lv=0, phase="intro", planLeft=0, clock=0, speed=1, filled=new Map(), leaks=[], rotations=0, t0=0, elapsed=0, last=0, col={};
+let pausedPhase=null, L=null, lv=0, phase="intro", planLeft=0, clock=0, speed=1, filled=new Map(), leaks=[], rotations=0, t0=0, elapsed=0, last=0, col={};
 let maxLv=0; try{ maxLv=parseInt(localStorage.getItem("leitwerk-max")||"0",10)||0; lv=Math.min(maxLv,parseInt(localStorage.getItem("leitwerk-level")||"0",10)||0) }catch(e){}
 
 function readColors(){ const cs=getComputedStyle(document.documentElement);
@@ -209,9 +236,12 @@ function readColors(){ const cs=getComputedStyle(document.documentElement);
 const probe=document.createElement("i"); probe.style.display="none"; document.body.append(probe);
 function resolve(){ readColors(); for(const k in col){ probe.style.color=`var(--${k})`; col[k]=getComputedStyle(probe).color } }
 
-function size(){ const r=cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,3);
-  cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); ctx.setTransform(d,0,0,d,0,0); }
-const ro=new ResizeObserver(()=>size()); ro.observe(cv);
+const wrap=$("wrap");
+function size(){ const w=wrap.clientWidth, h=wrap.clientHeight, side=Math.floor(Math.min(w,h)), d=Math.min(window.devicePixelRatio||1,3);
+  if(!side) return;
+  Object.assign(cv.style,{width:side+"px",height:side+"px",left:Math.floor((w-side)/2)+"px",top:Math.floor((h-side)/2)+"px"});
+  cv.width=Math.round(side*d); cv.height=Math.round(side*d); ctx.setTransform(d,0,0,d,0,0); }
+const ro=new ResizeObserver(()=>size()); ro.observe(wrap);
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",resolve);
 new MutationObserver(resolve).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
@@ -224,26 +254,25 @@ function load(i){
   $("prev").disabled=lv===0; $("next").disabled=lv>=Math.min(maxLv,LEVELS.length-1);
   $("fast").classList.remove("on"); $("fast").setAttribute("aria-pressed","false");
   $("barWrap").style.visibility=cfg.plan==null?"hidden":"visible";
-  const best=getBest(lv);
-  show(`${lv+1}. ${cfg.title}`, cfg.note+(best?` Deine Bestzeit: ${fmt(best.t)}.`:""), "Los", ()=>{hide(); phase="plan"; t0=performance.now(); startWobble()});
+  const best=loadBest(lv)[0];
+  show(`${lv+1}. ${cfg.title}`, cfg.note+(best?` Bestzeit hier: ${fmt(best.ms)}.`:""), "Los", ()=>{hide(); phase="plan"; t0=performance.now(); startWobble()});
   ui();
 }
 function startWobble(){ const now=performance.now(); L.cells.forEach(c=>{ if(c.wob) c.wob.next=now+c.wob.period }) }
-function getBest(i){ try{ return JSON.parse(localStorage.getItem("leitwerk-best-"+i)||"null") }catch(e){ return null } }
 const fmt=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 
-function show(t,p,b,fn,b2,fn2,peek){ $("overlay").classList.toggle("peek",!!peek); $("ovTitle").textContent=t; $("ovText").textContent=p; $("ovBtn").textContent=b; $("ovBtn").onclick=fn;
+function show(t,p,b,fn,b2,fn2){ ["ovName","ovRank","ovNote","ovBtn3"].forEach(k=>$(k).hidden=true); $("ovTitle").textContent=t; $("ovText").textContent=p; $("ovBtn").textContent=b; $("ovBtn").onclick=fn;
   $("ovBtn2").hidden=!b2; if(b2){$("ovBtn2").textContent=b2; $("ovBtn2").onclick=fn2} $("overlay").hidden=false; $("ovBtn").focus({preventScroll:true}); }
 function hide(){ $("overlay").hidden=true }
 
 function lit(){ return L.targets.filter(t=>filled.has(t)&&clock-filled.get(t).t0>=LEVELS[lv].tick*.5).length }
 function ui(){
-  const cfg=LEVELS[lv], k=lit();
-  $("lamps").innerHTML=L.targets.map((_,i)=>`<i class="${i<k?"on":""}"></i>`).join("");
-  let txt=`Drehungen <b>${rotations}</b> · Zeit <b>${fmt(elapsed)}</b>`;
-  if(phase==="plan"&&planLeft!=null) txt=`Strom in <b>${Math.ceil(planLeft/1000)} s</b> · `+txt;
+  const cfg=LEVELS[lv], k=lit(), ph=phase==="pause"?pausedPhase:phase;
+  $("lamps").innerHTML=`<i class="${k&&k===L.targets.length?"on":""}"></i> Lampen <b>${k} / ${L.targets.length}</b>`;
+  let txt=`Zeit <b>${fmt(elapsed)}</b> · Drehungen <b>${rotations}</b>`;
+  if(ph==="plan"&&planLeft!=null) txt=`Strom in <b>${Math.ceil(planLeft/1000)} s</b> · Drehungen <b>${rotations}</b>`;
   $("info").innerHTML=txt;
-  $("bar").style.width=planLeft==null||phase!=="plan"?(phase==="flow"||phase==="end"?"0%":"100%"):(planLeft/(cfg.plan*1000)*100)+"%";
+  $("bar").style.width=planLeft==null||ph!=="plan"?(ph==="flow"||ph==="end"?"0%":"100%"):(planLeft/(cfg.plan*1000)*100)+"%";
   if(!(phase==="end"&&goBtn.textContent==="Nochmal")) goBtn.disabled=phase!=="plan"; $("fast").disabled=phase!=="flow";
 }
 
@@ -272,13 +301,19 @@ function step(dt,now){
 function end(win,t,p){
   phase="end"; ui();
   if(win){
-    const best=getBest(lv), rec=!best||elapsed<best.t;
-    if(rec) try{localStorage.setItem("leitwerk-best-"+lv,JSON.stringify({t:elapsed,r:rotations}))}catch(e){}
-    if(lv+1>maxLv){ maxLv=Math.min(lv+1,LEVELS.length-1); try{localStorage.setItem("leitwerk-max",String(maxLv))}catch(e){} }
-    const last=lv===LEVELS.length-1;
-    setTimeout(()=>show(last?"Alles leuchtet!":"Alle Lampen an!",
-      `Zeit ${fmt(elapsed)}, ${rotations} Drehungen.`+(rec?" Neue Bestzeit!":` Bestzeit ${fmt(best.t)}.`)+(last?" Du hast alle Level geschafft.":""),
-      last?"Nochmal":"Weiter", ()=>load(last?lv:lv+1), "Level wiederholen", ()=>load(lv)), 700);
+    const {e,place}=recordWin();
+    if(lv+1>maxLv){ maxLv=Math.min(lv+1,LEVELS.length-1); try{localStorage.setItem("leitwerk-max",String(maxLv))}catch(err){} }
+    const lastL=lv===LEVELS.length-1;
+    setTimeout(()=>{
+      show(lastL?"Alles leuchtet!":"Alle Lampen an!",
+        `Zeit ${fmt(e.ms)}, ${e.rot} Drehungen.`+(place===1?" Neuer Rekord!":place?` Platz ${place} in der Bestenliste.`:"")+(lastL?" Du hast alle Level geschafft.":""),
+        lastL?"Nochmal von vorn":"Weiter", ()=>load(lastL?0:lv+1), "Nochmal spielen", ()=>load(lv));
+      showRank(lv,e);
+      if(place){ $("ovName").hidden=false; const inp=$("nameIn"); inp.value=e.name;
+        inp.oninput=()=>{ const nm=inp.value.trim().slice(0,16)||"Ich"; try{localStorage.setItem("leitwerk-name",nm)}catch(err){}
+          const list=loadBest(lv), mine=list.find(x=>x.at===e.at); if(mine){mine.name=nm; e.name=nm; saveBest(lv,list)} showRank(lv,e) } }
+      offerUpload(lv,e,()=>showOnline(lv));
+    },700);
   } else { hint.innerHTML=""; const b=document.createElement("b"); b.textContent=t+" "; hint.append(b,p); hint.classList.add("warn"); goBtn.textContent="Nochmal"; goBtn.disabled=false; }
 }
 
@@ -319,7 +354,7 @@ function draw(now){
     ctx.restore();
     // Licht im Rohr
     if(f){ const p=Math.min(1,Math.max(0,(clock-f.t0)/tick));
-      ctx.strokeStyle=col.light; ctx.lineWidth=s*.11; ctx.shadowColor=col.glow; ctx.shadowBlur=s*.25;
+      ctx.strokeStyle=col.light; ctx.lineWidth=s*.11; ctx.shadowColor=col.glow; ctx.shadowBlur=n<=9?s*.25:0;
       if(f.from) arm(cx,cy,f.from,Math.min(1,p*2),s);
       const q=f.from?Math.max(0,p*2-1):p;
       if(q>0) for(const d of ds) if(d!==f.from) arm(cx,cy,d,q,s);
@@ -354,6 +389,85 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+// ---- Bestenliste: pro Level die 10 besten auf diesem Gerät. Schneller zählt zuerst, dann weniger Drehungen. ----
+function loadBest(i){ try{ const a=JSON.parse(localStorage.getItem("leitwerk-rank-"+i)||"[]"); return Array.isArray(a)?a:[] }catch(e){ return [] } }
+function saveBest(i,list){ try{ localStorage.setItem("leitwerk-rank-"+i,JSON.stringify(list)) }catch(e){} }
+const better=(a,b)=>(a.ms-b.ms)||(a.rot-b.rot)||(a.at-b.at);
+function myName(){ try{ return localStorage.getItem("leitwerk-name")||"Ich" }catch(e){ return "Ich" } }
+function rankRow(ol,k,e,me){ const li=document.createElement("li"); if(me) li.className="me";
+  for(const [c,t] of [["pos",(k+1)+"."],["nm",e.name],["tm",`${fmt(e.ms)} · ${e.rot}×↻`]]){ const sp=document.createElement("span"); sp.className=c; sp.textContent=t; li.append(sp) }
+  ol.append(li) }
+function rankMsg(ol,t){ ol.innerHTML=""; const li=document.createElement("li"); li.className="empty"; li.textContent=t; ol.append(li) }
+function showRank(i,mine){ const list=loadBest(i), ol=$("ovRank"); ol.hidden=false; ol.innerHTML="";
+  if(!list.length) return rankMsg(ol,"Noch keine Einträge. Schaff das Level, dann stehst du hier.");
+  list.forEach((e,k)=>rankRow(ol,k,e,mine&&e.at===mine.at)) }
+function recordWin(){ const e={name:myName(),ms:Math.round(elapsed),rot:rotations,at:Date.now()};
+  const list=loadBest(lv); list.push(e); list.sort(better); const place=list.indexOf(e)+1; saveBest(lv,list.slice(0,10));
+  return {e,place:place<=10?place:0} }
+// ---- Online-Bestenliste (Supabase aus challenge-config.js). Hochgeladen wird nur nach ausdrücklicher Bestätigung. ----
+const CFG=window.HS_CHALLENGE||{}, ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+async function rpc(fn,args){
+  const h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
+  if(/^eyJ/.test(CFG.supabaseKey)) h.Authorization="Bearer "+CFG.supabaseKey;
+  let r; try{ r=await fetch(CFG.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args),cache:"no-store"}) }
+  catch(e){ throw "Keine Verbindung. Für die Online-Bestenliste brauchst du Internet." }
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){ const m=j&&j.message||"";
+    if((j&&j.code)==="PGRST202"||/could not find the function/i.test(m)) throw "Die Online-Bestenliste ist auf dem Server noch nicht eingerichtet.";
+    if(m==="busy") throw "Gerade ist online sehr viel los. Versuch es gleich nochmal.";
+    if(m==="name") throw "Bitte gib einen Namen mit 1 bis 16 Zeichen ein.";
+    throw "Das Hochladen hat nicht geklappt. Versuch es gleich nochmal." }
+  return j }
+function note(t){ $("ovNote").hidden=!t; $("ovNote").textContent=t||"" }
+function offerUpload(i,entry,after){ const b=$("ovBtn3");
+  if(!ONLINE||!entry||entry.up){ b.hidden=true; return }
+  b.hidden=false; b.disabled=false; b.textContent="Online hochladen";
+  b.onclick=()=>{ note(`Dein Name „${myName()}“ und dieses Ergebnis (${fmt(entry.ms)}, ${entry.rot} Drehungen) erscheinen dann öffentlich in der Online-Bestenliste. Sonst wird nichts gesendet.`);
+    $("ovName").hidden=false; if(!$("nameIn").value) $("nameIn").value=myName();
+    b.textContent="Ja, öffentlich hochladen";
+    b.onclick=async()=>{ b.disabled=true; b.textContent="Lädt hoch …";
+      try{ const place=await rpc("leitwerk_submit",{p_level:i,p_name:myName(),p_ms:Math.round(entry.ms),p_rot:entry.rot});
+        const list=loadBest(i), mine=list.find(x=>x.at===entry.at); if(mine){mine.up=true; mine.name=myName(); saveBest(i,list)}
+        entry.up=true; b.hidden=true; note(`Hochgeladen! Online bist du auf Platz ${place}.`); after&&after() }
+      catch(err){ b.disabled=false; b.textContent="Nochmal versuchen"; note(String(err)) } } } }
+async function showOnline(i){ const ol=$("ovRank"); ol.hidden=false; rankMsg(ol,"Lädt …");
+  try{ const rows=await rpc("leitwerk_top",{p_level:i}); ol.innerHTML="";
+    if(!rows.length) return rankMsg(ol,"Online noch keine Einträge. Sei die oder der Erste!");
+    rows.forEach((e,k)=>rankRow(ol,k,e,false)) }
+  catch(err){ rankMsg(ol,String(err)) } }
+// Bestenliste ansehen hält Uhr und Licht an
+function showBest(){
+  if(!$("overlay").hidden) return;
+  pausedPhase=phase; if(phase==="plan"||phase==="flow") phase="pause";
+  const i=lv, txt=`Level ${i+1} auf diesem Gerät. Schneller zählt zuerst, dann weniger Drehungen.`;
+  show("Bestenliste",txt,"Weiter spielen",()=>{ hide(); phase=pausedPhase; ui() });
+  showRank(i);
+  if(!ONLINE) return;
+  let online=false; const b2=$("ovBtn2"); b2.hidden=false; b2.textContent="Online ansehen";
+  const bestLocal=()=>loadBest(i).find(e=>!e.up);
+  const relabel=()=>{ if(!$("ovBtn3").hidden) $("ovBtn3").textContent="Meinen Bestwert hochladen" };
+  b2.onclick=()=>{ online=!online; note("");
+    $("ovText").textContent=online?`Level ${i+1}: die Besten online, von allen Geräten.`:txt;
+    b2.textContent=online?"Dieses Gerät":"Online ansehen";
+    if(online) showOnline(i); else showRank(i);
+    offerUpload(i,online?null:bestLocal()); relabel() };
+  offerUpload(i,bestLocal(),()=>{ if(online) showOnline(i) }); relabel();
+}
+$("bestBtn").onclick=showBest;
+// ---- Vollbild: das Brett nimmt die ganze Bildschirmhöhe ----
+const app=document.querySelector(".app"); let apiFull=false;
+function setFull(on,fromUser){
+  app.classList.toggle("full",on); document.body.classList.toggle("full-on",on);
+  $("fsToggle").textContent=on?"Normal":"Vollbild"; $("fsToggle").setAttribute("aria-pressed",String(on));
+  try{ localStorage.setItem("leitwerk-full",on?"1":"0") }catch(e){}
+  const de=document.documentElement;
+  if(fromUser&&on&&de.requestFullscreen&&!document.fullscreenElement) de.requestFullscreen().then(()=>apiFull=true).catch(()=>{});
+  if(fromUser&&!on&&document.fullscreenElement&&document.exitFullscreen){ apiFull=false; document.exitFullscreen().catch(()=>{}) }
+  requestAnimationFrame(size);
+}
+document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement&&apiFull){ apiFull=false; setFull(false) } });
+$("fsToggle").onclick=()=>setFull(!app.classList.contains("full"),true);
+{ let fp=false; try{ fp=localStorage.getItem("leitwerk-full")==="1" }catch(e){} setFull(fp) }
 goBtn.onclick=()=>{ if(goBtn.textContent==="Nochmal") load(lv); else startFlow() };
 $("fast").onclick=()=>{ speed=speed===1?3:1; $("fast").classList.toggle("on",speed>1); $("fast").setAttribute("aria-pressed",String(speed>1)) };
 $("restart").onclick=()=>load(lv);
