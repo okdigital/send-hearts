@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#1a1020">
+<title>Hilfe und Datenschutz · Herzensspiele</title>
+<style>
+/* Gleiche Farben wie die Startseite: warmes Dunkel, rosa Herz, Gold für Links. */
+:root{
+  --bg:#1a1020; --bg-2:#26172e; --ink:#f6eaf0; --muted:#b9a3b5; --line:#3b2643;
+  --heart:#ff4f7b; --gold:#e8c36a; --ok:#7fd1a8;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#3a1838 0%,var(--bg) 65%) fixed;color:var(--ink);font:16px/1.55 var(--font)}
+.app{max-width:680px;margin:0 auto;padding-block:22px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px}
+.home{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:18px;flex:none}
+.home:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{margin:4px 0 0;font-size:36px;line-height:1.05;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+h1 span{color:var(--heart)}
+h2{margin:40px 0 8px;font-size:23px;line-height:1.2;text-wrap:balance}
+h2 .em{margin-right:6px}
+h3{margin:22px 0 4px;font-size:17px;color:var(--gold)}
+p{margin:8px 0}
+.lead{color:var(--muted);max-width:60ch}
+a{color:var(--gold)}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+li::marker{color:var(--muted)}
+b.ui{font-weight:700;background:#ffffff14;border:1px solid #ffffff22;border-radius:6px;padding:0 5px;white-space:nowrap}
+.toc{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.toc a{display:block;padding:9px 11px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14.5px}
+.toc a:hover{border-color:var(--heart)}
+.box{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:12px 0}
+.box.tip{border-color:#e8c36a66}
+.box.warn{border-color:#ff4f7b88}
+.box > :first-child{margin-top:0}.box > :last-child{margin-bottom:0}
+.label{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.who{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media (max-width:540px){.who{grid-template-columns:1fr}}
+.who .box{margin:0}
+.scen{display:grid;gap:10px;margin:14px 0}
+.scen .box{margin:0}
+.scen h3{margin:0 0 4px;color:var(--ink)}
+.tag{display:inline-block;font:600 11px/1 var(--mono);padding:5px 7px;border-radius:7px;background:#ffffff1a;margin:2px 4px 2px 0}
+.tag.off{background:#7fd1a82a;color:var(--ok)}
+.tag.net{background:#ff4f7b2a;color:#ffb3c6}
+.flow{font-size:14.5px;color:var(--muted)}
+details{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+details > summary{cursor:pointer;font-weight:700}
+details[open] > summary{margin-bottom:6px}
+.foot{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--muted);display:grid;gap:6px}
+.foot a{color:var(--gold)}
+.ver{font:600 12px/1.6 var(--mono)}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <a class="home" href="../index.html" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>
+    <div>
+      <div class="kicker">Herzensspiele · Hilfe</div>
+      <h1>So spielt ihr zusammen <span>♥</span></h1>
+    </div>
+  </div>
+  <p class="lead">Hier steht ausführlich, wie ihr Handys verbindet, wie Einladungen per Link funktionieren, was ohne Internet geht und welche Daten wohin gehen. Ganz unten findest du den Datenschutz und das Impressum.</p>
+
+  <nav class="toc" aria-label="Inhalt">
+    <a href="#ueberblick">🗺️ Welche Verbindung passt?</a>
+    <a href="#installieren">📲 Installieren und offline</a>
+    <a href="#wlan">📶 Im selben WLAN per QR-Code</a>
+    <a href="#internet">🌍 Über das Internet per Link</a>
+    <a href="#mehr">👨‍👩‍👧 Drei oder vier Spieler</a>
+    <a href="#computer">🤖 Mit dem Computer</a>
+    <a href="#challenge">🏆 Challenge accepted</a>
+    <a href="#bestenliste">⏱️ Bestenlisten</a>
+    <a href="#probleme">🛠️ Wenn es nicht klappt</a>
+    <a href="#datenschutz">🔒 Datenschutz</a>
+    <a href="#impressum">📄 Impressum und Kontakt</a>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <h2 id="ueberblick"><span class="em">🗺️</span>Welche Verbindung passt?</h2>
+  <p>Mit mehreren Handys spielen kann man <b>Send Hearts</b> und <b>Domino</b>. Pfeilwerk, Leitwerk und Gleisweichen spielst du allein. Für das gemeinsame Spielen gibt es zwei Wege, und ihr könnt sie in einem Spiel auch mischen.</p>
+  <div class="scen">
+    <div class="box">
+      <h3>Ihr sitzt zusammen</h3>
+      <span class="tag off">ohne Internet</span><span class="tag">QR-Code</span><span class="tag">WLAN oder Hotspot</span>
+      <p>Alle Handys sind im selben WLAN. Ihr scannt gegenseitig einen QR-Code, fertig. Das läuft komplett offline, kein Server ist beteiligt. Kein WLAN da? Ein Handy macht einen Hotspot auf. <a href="#wlan">So geht's</a></p>
+    </div>
+    <div class="box">
+      <h3>Ihr seid an verschiedenen Orten</h3>
+      <span class="tag net">mit Internet</span><span class="tag">Link per WhatsApp, SMS, Mail</span>
+      <p>Der Gastgeber schickt einen Einladungs-Link, der Gast schickt einen Antwort-Code zurück. Danach sind die Handys direkt verbunden. <a href="#internet">So geht's</a></p>
+    </div>
+    <div class="box">
+      <h3>Du spielst allein</h3>
+      <span class="tag off">ohne Internet</span><span class="tag">Computer-Mitspieler</span>
+      <p>In Send Hearts und Domino spielst du gegen den Computer, die Rätselspiele sowieso. <a href="#computer">Mehr dazu</a></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2 id="installieren"><span class="em">📲</span>Installieren und offline spielen</h2>
+  <p>Herzensspiele ist eine Web-App. Sie wird einmal aus dem Internet geladen und liegt danach komplett auf deinem Handy.</p>
+  <ol>
+    <li>Öffne die Startseite einmal mit Internet.</li>
+    <li><b>iPhone (Safari):</b> Teilen-Symbol tippen, dann <b class="ui">Zum Home-Bildschirm</b>.<br><b>Android (Chrome):</b> Menü ⋮ tippen, dann <b class="ui">App installieren</b> oder <b class="ui">Zum Startbildschirm hinzufügen</b>.</li>
+    <li>Ab jetzt startest du die Spiele über das Herz-Symbol. Alle Spiele laufen dann auch im Flugmodus.</li>
+  </ol>
+  <p>Ohne Internet geht: alle Spiele allein, gegen den Computer und mit Handys im selben WLAN. Internet brauchst du nur für Einladungen per Link, für die Challenge, für die Online-Bestenlisten und für Updates.</p>
+  <h3>Updates</h3>
+  <p>Wenn du Internet hast, schaut die App im Hintergrund nach einer neuen Version. Gibt es eine, erscheint unten <b class="ui">Neue Version verfügbar</b>. Mit <b class="ui">Jetzt aktualisieren</b> lädt sie neu, mit <b class="ui">Später</b> spielst du erst weiter. Ein laufendes Mehrspieler-Spiel wird beim Aktualisieren beendet, also lieber nach der Runde. Auf der Startseite kannst du mit <b class="ui">Nach Updates suchen</b> auch selbst nachsehen.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="wlan"><span class="em">📶</span>Im selben WLAN per QR-Code</h2>
+  <p>Das ist der schnellste Weg, wenn ihr zusammen seid. Ein Handy ist <b>Gastgeber</b>, die anderen sind <b>Gäste</b>. So geht es in Send Hearts und Domino gleich:</p>
+  <div class="who">
+    <div class="box">
+      <div class="label">Gastgeber-Handy</div>
+      <ol>
+        <li>Spiel öffnen, Namen eintragen, <b class="ui">Spiel erstellen</b>.</li>
+        <li>In der Spielerliste <b class="ui">+ Handy hier</b> tippen. Ein QR-Code erscheint.</li>
+        <li>Das Gast-Handy scannt diesen Code.</li>
+        <li>Sobald dort ein Code erscheint: <b class="ui">Weiter: Antwort scannen</b> tippen und den Code des Gasts scannen.</li>
+        <li>Nach ein paar Sekunden steht der Gast in der Liste.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <div class="label">Gast-Handy</div>
+      <ol>
+        <li>Dasselbe Spiel öffnen, Namen eintragen, <b class="ui">Spiel beitreten</b>.</li>
+        <li><b class="ui">Kamera öffnen</b> und den QR-Code des Gastgebers scannen. Beim ersten Mal fragt das Handy, ob die App die Kamera benutzen darf.</li>
+        <li>Jetzt zeigt dein Handy einen eigenen QR-Code. Halte ihn dem Gastgeber hin.</li>
+        <li>Fertig, du siehst <b class="ui">Du bist dabei!</b> und wartest, bis der Gastgeber startet.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="box tip">
+    <p><b>Tipp:</b> Der QR-Code des Gastgebers enthält einen Link. Du kannst ihn deshalb auch mit der normalen Kamera-App scannen. Dann öffnet sich das Spiel im Browser und zeigt gleich deinen Antwort-Code.</p>
+  </div>
+  <details>
+    <summary>Kamera geht nicht? Code als Text</summary>
+    <p>Unter dem QR-Code gibt es <b class="ui">Kamera geht nicht? Code als Text</b>. Dort steht der Code als Text zum Kopieren, und es gibt ein Feld zum Einfügen. Kopiere den Code, schick ihn zum Beispiel per Nachricht oder AirDrop zum anderen Handy, füge ihn dort ein und tippe <b class="ui">Code übernehmen</b>. Das geht in beide Richtungen.</p>
+  </details>
+  <details>
+    <summary>Kein WLAN vor Ort? Hotspot benutzen</summary>
+    <p>Ein Handy schaltet den <b>persönlichen Hotspot</b> ein, die anderen verbinden sich damit. Jetzt seid ihr im selben Netz und könnt ganz normal per QR-Code spielen. Mobile Daten werden dabei praktisch nicht verbraucht, weil die Handys direkt miteinander sprechen.</p>
+  </details>
+  <details>
+    <summary>Warum geht das ohne Internet?</summary>
+    <p>Die Handys bauen eine direkte, verschlüsselte Verbindung auf (WebRTC). Dafür müssen sie sich nur einmal ihre Adresse im WLAN und einen Schlüssel mitteilen. Genau das steckt in den beiden QR-Codes. Ein Server wird nicht gebraucht.</p>
+  </details>
+
+  <!-- ===================================================================== -->
+  <h2 id="internet"><span class="em">🌍</span>Über das Internet per Link einladen</h2>
+  <p>Wenn ihr nicht zusammen seid, lädst du per Link ein. Beide Handys brauchen dafür Internet (WLAN oder mobile Daten). Es sind drei Schritte: Einladung hin, Antwort-Code zurück, einfügen.</p>
+  <div class="who">
+    <div class="box">
+      <div class="label">Du lädst ein</div>
+      <ol>
+        <li><b class="ui">Spiel erstellen</b>, dann <b class="ui">+ Per Link einladen</b>.</li>
+        <li><b class="ui">Einladung teilen</b> tippen und den Link per WhatsApp, Signal, SMS oder Mail verschicken. Kann dein Gerät nicht teilen, wird der Link kopiert, dann fügst du ihn selbst in die Nachricht ein.</li>
+        <li><b>Lass das Fenster offen</b> und warte auf den Antwort-Code.</li>
+        <li>Kommt der Antwort-Code, kopier ihn, tippe <b class="ui">Aus Zwischenablage</b> oder füge ihn ins Feld ein und tippe <b class="ui">Code übernehmen</b>.</li>
+        <li>Nach ein paar Sekunden ist dein Gast dabei.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <div class="label">Du wirst eingeladen</div>
+      <ol>
+        <li>Tippe auf den Link in der Nachricht. Das Spiel öffnet sich im Browser.</li>
+        <li>Es erscheint dein <b>Antwort-Code</b>. Tippe <b class="ui">Antwort-Code teilen</b> und schick ihn an die Person zurück, die dich eingeladen hat. Oder <b class="ui">Code kopieren</b> und selbst einfügen.</li>
+        <li><b>Lass das Fenster offen.</b> Sobald der Code eingefügt ist, seid ihr verbunden.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="box warn">
+    <p><b>Wichtig:</b> Jeder Link gilt nur einmal und nur, solange das Fenster beim Gastgeber offen ist. Für jeden weiteren Gast tippst du wieder <b class="ui">+ Per Link einladen</b> und schickst einen neuen Link. Ein alter Link aus dem Chat funktioniert später nicht mehr.</p>
+  </div>
+  <details>
+    <summary>Warum klappt es manchmal nicht über das Internet?</summary>
+    <p>Auch über das Internet sind die Handys direkt verbunden, ohne Spiele-Server dazwischen. Damit sie sich finden, fragt jedes Handy kurz bei einem öffentlichen Adress-Dienst (STUN-Server von Google und Cloudflare), unter welcher Adresse es im Internet erreichbar ist. Manche Mobilfunknetze und Firmen-WLANs erlauben keine direkten Verbindungen. Dann hilft es fast immer, wenn wenigstens einer von euch in ein normales WLAN zu Hause geht.</p>
+    <p>Der Gast wartet bis zu drei Minuten auf den Gastgeber. Danach erscheint ein Hinweis, und ihr startet die Einladung einfach neu.</p>
+  </details>
+
+  <!-- ===================================================================== -->
+  <h2 id="mehr"><span class="em">👨‍👩‍👧</span>Drei oder vier Spieler</h2>
+  <ul>
+    <li>Es spielen bis zu 4 Spieler. Der Gastgeber holt jeden Gast einzeln dazu, also für jedes Handy einmal <b class="ui">+ Handy hier</b> oder <b class="ui">+ Per Link einladen</b>.</li>
+    <li>Ihr könnt mischen: zwei sitzen zusammen im WLAN, eine Person kommt per Link dazu, und freie Plätze füllt <b class="ui">+ Computer</b>.</li>
+    <li>Das Gastgeber-Handy leitet alle Züge weiter. Es sollte also bis zum Ende im Spiel bleiben und nicht in den Ruhezustand gehen.</li>
+    <li>In Send Hearts wählt der Gastgeber die Karte (Boote, Friedrichstadt oder Weihnachtsbaum), in Domino die Spielart. Die Gäste bekommen die Wahl automatisch.</li>
+    <li>Nach einer Runde startet der Gastgeber die nächste, alle bleiben verbunden.</li>
+  </ul>
+
+  <!-- ===================================================================== -->
+  <h2 id="computer"><span class="em">🤖</span>Mit dem Computer spielen</h2>
+  <p>In Send Hearts und Domino tippst du <b class="ui">Mit dem Computer spielen</b>. Dann spielst du sofort allein auf deinem Handy, ganz ohne Verbindung. Pfeilwerk, Leitwerk und Gleisweichen sind Rätsel für eine Person und laufen immer offline.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="challenge"><span class="em">🏆</span>Challenge accepted (Friedrichstadt)</h2>
+  <p>Die Challenge findest du in Send Hearts, wenn die Karte <b>Friedrichstadt</b> gewählt ist, oder direkt über den Knopf auf der Startseite. Der Computer hat 21 Boote versteckt, und du findest sie mit so wenig Versuchen wie möglich.</p>
+  <ol>
+    <li>Gib einen Namen oder Spitznamen und deine E-Mail-Adresse ein und bestätige die beiden Häkchen (Teilnahmebedingungen und Datenschutzhinweis).</li>
+    <li>Jede E-Mail-Adresse spielt pro Runde genau einmal. Jeder Versuch wird sofort auf dem Server gezählt.</li>
+    <li>Du kannst die App zwischendurch schließen. Auf <b>demselben Handy</b> geht es mit <b class="ui">Weiter als …</b> an derselben Stelle weiter.</li>
+    <li>In der Bestenliste stehen nur Name und Anzahl der Versuche, nie die E-Mail-Adresse.</li>
+  </ol>
+  <p>Für die Challenge brauchst du Internet. Ohne Internet oder bevor die Challenge freigeschaltet ist, gibt es einen <b>Probelauf</b>, der nicht zählt und nichts sendet. Alle Regeln stehen in den <a href="../challenge/bedingungen.html">Teilnahmebedingungen</a>.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="bestenliste"><span class="em">⏱️</span>Bestenlisten in den Rätselspielen</h2>
+  <p>Pfeilwerk, Leitwerk und Gleisweichen merken sich pro Level deine 10 besten Ergebnisse <b>auf deinem Handy</b>. Das sieht niemand sonst.</p>
+  <p>Zusätzlich gibt es eine <b>Online-Bestenliste</b>. Dein Ergebnis wird dort nur eingetragen, wenn du es nach einem geschafften Level ausdrücklich hochlädst und bestätigst. Gesendet werden dann nur dein Spitzname, das Level und das Ergebnis (Zeit, Züge oder Leben). Keine E-Mail, kein Konto.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="probleme"><span class="em">🛠️</span>Wenn es nicht klappt</h2>
+  <details>
+    <summary>„Die Handys finden sich nicht“ (WLAN)</summary>
+    <ul>
+      <li>Sind wirklich alle im selben WLAN? Manche Router haben ein 2,4- und ein 5-GHz-Netz mit verschiedenen Namen. Das ist meist kein Problem, ein Gäste-WLAN aber schon: Es blockiert oft Verbindungen zwischen Geräten. Dann hilft ein Handy-Hotspot.</li>
+      <li>VPN auf einem Handy ausschalten.</li>
+      <li>Auf beiden Handys mit <b class="ui">Zurück zur Spielerliste</b> abbrechen und neu verbinden.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>„Keine direkte Verbindung möglich“ (Internet)</summary>
+    <ul>
+      <li>Hat der Gastgeber den Antwort-Code wirklich eingefügt? Er muss vollständig kopiert sein.</li>
+      <li>Steht ein Handy im Mobilfunknetz, soll einer von euch ins WLAN gehen.</li>
+      <li>Firmen-, Schul- und Hotel-WLANs lassen direkte Verbindungen oft nicht zu.</li>
+      <li>Einladung neu starten: Ein Link gilt nur einmal.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Der Link öffnet sich im falschen Browser</summary>
+    <p>Das macht nichts. Das Spiel läuft in jedem aktuellen Browser (Safari, Chrome, Firefox, Edge). Wichtig ist nur, dass das Fenster bis zur Verbindung offen bleibt. Manche Messenger öffnen Links in einem eigenen Mini-Browser. Wenn es dort hakt, wähle <b class="ui">Im Browser öffnen</b>.</p>
+  </details>
+  <details>
+    <summary>Kamera wird nicht erlaubt</summary>
+    <p>Beim ersten Scannen fragt das Handy nach der Kamera. Wurde das abgelehnt, erlaube die Kamera in den Einstellungen des Browsers für diese Seite. Oder nimm <b class="ui">Kamera geht nicht? Code als Text</b>.</p>
+  </details>
+  <details>
+    <summary>„Die Verbindung zum Gastgeber ist abgebrochen“</summary>
+    <p>Das Gastgeber-Handy hat das Spiel verlassen, ist in den Ruhezustand gegangen oder hat das Netz verloren. Tippe <b class="ui">Neu verbinden</b> und lasst euch vom Gastgeber neu einladen. Ein laufendes Spiel kann man nicht wieder aufnehmen.</p>
+  </details>
+
+  <!-- ===================================================================== -->
+  <h2 id="datenschutz"><span class="em">🔒</span>Datenschutz</h2>
+  <p>Kurz gesagt: Herzensspiele hat keine Konten, keine Werbung, keine Cookies und kein Tracking. Fast alles bleibt auf deinem Handy. Was in welchem Fall wohin geht, steht hier genau.</p>
+
+  <h3>1. Die App laden und aktualisieren</h3>
+  <p>Die App liegt bei <span data-host>GitHub Pages (GitHub Inc., USA)</span>. Wenn du sie öffnest oder nach Updates gesucht wird, bekommt der Anbieter technisch deine IP-Adresse, die Uhrzeit und welche Datei geladen wird. Das passiert bei jedem Aufruf einer Webseite. Alle Schriftarten liegen in der App selbst. Es werden keine Schriften oder anderen Inhalte von Google Fonts oder anderen fremden Servern nachgeladen.</p>
+
+  <h3>2. Allein und gegen den Computer</h3>
+  <p>Es wird nichts gesendet. Alles passiert auf deinem Handy.</p>
+
+  <h3>3. Im selben WLAN per QR-Code</h3>
+  <ul>
+    <li>Die QR-Codes enthalten die Adresse deines Handys im WLAN (lokale IP-Adresse) und einen einmaligen Schlüssel für die Verbindung. Sie werden nur zwischen den Handys gezeigt und nirgends gespeichert.</li>
+    <li>Danach sprechen die Handys direkt und verschlüsselt miteinander. Übertragen werden dein Spielername und die Spielzüge. Kein Server, kein Internet.</li>
+    <li>Die Kamera wird nur zum Scannen eingeschaltet. Das Bild wird auf dem Handy ausgewertet, nicht gespeichert und nicht gesendet.</li>
+  </ul>
+
+  <h3>4. Über das Internet per Link</h3>
+  <ul>
+    <li>Der Einladungs-Link und der Antwort-Code enthalten die Adressen deines Handys: die lokale im WLAN und die öffentliche im Internet (IP-Adresse), dazu einen einmaligen Schlüssel. Wer den Link bekommt, kann diese Adressen sehen.</li>
+    <li>Du verschickst Link und Code selbst, über den Messenger oder die Mail-App deiner Wahl. Dafür gelten deren Datenschutzregeln. Herzensspiele bekommt davon nichts mit.</li>
+    <li>Um die öffentliche Adresse herauszufinden, fragt das Handy kurz bei den STUN-Servern von Google und Cloudflare nach. Diese sehen dabei deine IP-Adresse, aber keine Spieldaten und keinen Namen.</li>
+    <li>Danach sind die Handys direkt und verschlüsselt verbunden. Übertragen werden Spielername und Spielzüge, und die Handys sehen gegenseitig ihre IP-Adressen. Es gibt keinen Spiele-Server dazwischen.</li>
+  </ul>
+
+  <h3>5. Challenge accepted</h3>
+  <ul>
+    <li>Gesendet und gespeichert werden: dein Name oder Spitzname, deine E-Mail-Adresse, der Zeitpunkt deiner Zustimmung, deine Versuche (welche Felder, wie viele) und wann du fertig warst. Der Server-Anbieter verarbeitet technisch deine IP-Adresse.</li>
+    <li>Gespeichert wird bei Supabase (Supabase Inc.) auf Servern in der EU (Frankfurt).</li>
+    <li>Öffentlich in der Bestenliste stehen nur Name und Anzahl der Versuche.</li>
+    <li>Name und E-Mail werden gelöscht, sobald der Gewinn übergeben ist, spätestens drei Monate nach dem Ende der Runde.</li>
+    <li>Verantwortlich für die Challenge ist <span data-org>der Veranstalter</span>. Alle Einzelheiten stehen im <a href="../challenge/bedingungen.html#datenschutz">Datenschutzhinweis der Challenge</a>.</li>
+  </ul>
+
+  <h3>6. Online-Bestenlisten</h3>
+  <p>Nur wenn du ein Ergebnis ausdrücklich hochlädst: Spitzname, Level und Ergebnis gehen an Supabase (EU, Frankfurt) und sind dann öffentlich in der Bestenliste zu sehen. Keine E-Mail, kein Konto. Möchtest du einen Eintrag löschen lassen, schreib uns.</p>
+
+  <h3>7. Was auf deinem Handy gespeichert wird</h3>
+  <p>Im Speicher des Browsers (Local Storage) merkt sich die App:</p>
+  <ul>
+    <li>deinen Spielernamen, Ton an oder aus, die gewählte Karte und Spielart,</li>
+    <li>deine zuletzt versteckten Boote und Kugeln (damit sie in der nächsten Runde schon bereitliegen),</li>
+    <li>dein Level, deine Bestzeiten pro Level und ob du im Vollbild spielst,</li>
+    <li>bei der Challenge deine Teilnahme-Nummer und einen Schlüssel, damit du weiterspielen kannst.</li>
+  </ul>
+  <p>Dazu kommen die Dateien der App selbst (für den Offline-Betrieb). Diese Daten verlassen dein Handy nicht. Du löschst alles, indem du die App vom Startbildschirm entfernst oder in den Browser-Einstellungen die Website-Daten für diese Seite löschst.</p>
+
+  <h3>8. Deine Rechte</h3>
+  <p>Du kannst Auskunft über deine Daten verlangen, sie berichtigen oder löschen lassen, die Verarbeitung einschränken lassen, widersprechen und deine Daten in einem gängigen Format bekommen. Eine Mail an <a data-mail href="mailto:dev@ok-digital.net">dev@ok-digital.net</a> genügt. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, in Schleswig-Holstein beim Unabhängigen Landeszentrum für Datenschutz (ULD).</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="impressum"><span class="em">📄</span>Impressum und Kontakt</h2>
+  <p>Herzensspiele wird entwickelt von <b>ok-digital</b>.</p>
+  <div class="box">
+    <p>📄 <a href="https://ok-digital.net/impressum" rel="noopener noreferrer" target="_blank">Impressum auf ok-digital.net</a></p>
+    <p>✉️ <a data-mail href="mailto:dev@ok-digital.net">dev@ok-digital.net</a></p>
+    <p>🏆 Challenge: <a href="../challenge/bedingungen.html">Teilnahmebedingungen und Datenschutz</a></p>
+  </div>
+
+  <div class="foot">
+    <span><a href="../index.html">← Zurück zur Spielesammlung</a></span>
+    <span class="ver"><span data-hs-version>Version</span></span>
+  </div>
+</main>
+<script src="../challenge-config.js"></script>
+<script src="../hs-update.js"></script>
+<script>
+(function () {
+  var c = window.HS_CHALLENGE || {};
+  if (c.hosting) document.querySelectorAll("[data-host]").forEach(function (n) { n.textContent = c.hosting; });
+  if (c.organizer) document.querySelectorAll("[data-org]").forEach(function (n) { n.textContent = c.organizer; });
+  if (c.contact) document.querySelectorAll("[data-mail]").forEach(function (n) { n.textContent = c.contact; n.href = "mailto:" + c.contact; });
+})();
+</script>
+</body>
+</html>

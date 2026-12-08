@@ -1,10 +1,11 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.10";
-const NOTES = "Friedrichstadt jetzt groß auf der Startseite, und die Teilnahmebedingungen der Challenge sind fertig (ohne Entwurfs-Hinweis).";
+const VERSION = "3.13";
+const NOTES = "Neue Hilfe-Seite: Handys verbinden, per Link einladen, alle Szenarien, Datenschutz und Impressum. Schriften liegen in der App selbst.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
-  "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html"];
+  "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "hilfe/", "hilfe/index.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html",
+  "fonts/barlow-latin-41c195.woff2", "fonts/barlow-latin-4f52d6.woff2", "fonts/barlow-latin-5cfda6.woff2", "fonts/barlow-latin-873972.woff2", "fonts/barlow-latin-ext-820d3f.woff2", "fonts/barlow-latin-ext-82b5af.woff2", "fonts/barlow-latin-ext-b3908b.woff2", "fonts/barlow-latin-ext-f87323.woff2", "fonts/bricolage-grotesque-latin-a97232.woff2", "fonts/bricolage-grotesque-latin-ext-a4fe79.woff2", "fonts/fonts.css", "fonts/inter-latin-567244.woff2", "fonts/inter-latin-ext-395290.woff2", "fonts/rubik-latin-ext-b7b482.woff2", "fonts/rubik-latin-f673d8.woff2"];
 
 // Neue Version wird im Hintergrund geladen und wartet, bis der Spieler „Jetzt aktualisieren“ tippt.
 self.addEventListener("install", e => {
@@ -18,14 +19,9 @@ self.addEventListener("message", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// Erst aus dem eigenen Speicher, damit alles offline geht. Schriften von Google werden beim ersten Mal mitgespeichert.
+// Erst aus dem eigenen Speicher, damit alles offline geht. Fremde Adressen (z. B. Supabase) gehen direkt ins Netz.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  const sameOrigin = url.origin === location.origin, font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (!sameOrigin && !font) return;
-  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-    if (font && (res.ok || res.type === "opaque")) c.put(e.request, res.clone());
-    return res;
-  }))));
+  if (new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request))));
 });

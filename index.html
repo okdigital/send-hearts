@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -57,6 +57,7 @@ h1 span{color:var(--heart)}
 .g-gleis .art{background:#1B2C25}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
 .ver{font:600 12px/1.6 var(--mono);color:var(--muted)}
+.note a.hl{color:var(--gold)}
 .linkbtn{appearance:none;background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer}
 .feat{position:relative;display:grid;gap:12px;padding:18px;border-radius:22px;overflow:hidden;color:#f6eaf0;
   background:linear-gradient(150deg,#163a55 0%,#0f2330 70%);border:1px solid var(--hearts-acc);box-shadow:0 10px 30px #0006,0 0 0 4px #ff7aa214}
@@ -155,6 +156,7 @@ h1 span{color:var(--heart)}
   <div class="note">
     <span>Tipp: Öffne die Seite einmal mit Internet und füge sie zum Startbildschirm hinzu. Danach laufen alle Spiele offline.</span>
     <span>Für ein Mehrspieler-Spiel erstellt ein Handy das Spiel, die anderen tippen „Spiel beitreten“ und scannen den QR-Code.</span>
+    <span>Wie verbinde ich Handys, wie lade ich per Link ein, und welche Daten gehen wohin? <a class="hl" href="hilfe/index.html">Hilfe und Datenschutz</a> · <a class="hl" href="hilfe/index.html#impressum">Impressum</a></span>
     <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>

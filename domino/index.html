@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -380,7 +380,8 @@ function header() {
   m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };
   r.append(m);
   if (S.view !== "menu") { const x = el("button", "icon-btn", "✕"); x.type = "button"; x.title = "Zum Domino-Menü"; x.onclick = () => quitToMenu(); r.append(x); }
-  else { const x = el("a", "icon-btn", "⌂"); x.href = HOME; x.title = "Zur Spielesammlung"; x.style.display = "grid"; x.style.placeItems = "center"; x.style.textDecoration = "none"; r.append(x); }
+  else { const q = el("a", "icon-btn", "?"); q.href = "../hilfe/index.html"; q.title = "Hilfe und Datenschutz"; q.setAttribute("aria-label", "Hilfe und Datenschutz"); q.style.display = "grid"; q.style.placeItems = "center"; q.style.textDecoration = "none"; r.append(q);
+    const x = el("a", "icon-btn", "⌂"); x.href = HOME; x.title = "Zur Spielesammlung"; x.style.display = "grid"; x.style.placeItems = "center"; x.style.textDecoration = "none"; r.append(x); }
   h.append(b, r); return h;
 }
 let boardRO = null;
@@ -955,6 +956,7 @@ function connectTimeout() {
     : "Keine direkte Verbindung möglich. Manche Mobilfunknetze lassen das nicht zu. Versucht es, wenn einer von euch im WLAN ist, oder trefft euch im selben WLAN."; render(); } }, waitGuest ? 180000 : 25000);
 }
 function shareUrl(code) { const base = location.protocol.startsWith("http") ? location.origin + location.pathname : ""; return base ? base + "#join=" + encodeURIComponent(code) : code; }
+function helpLink(anchor, text) { const p = el("p", "muted small-note"); const a = el("a", null, text); a.href = "../hilfe/index.html#" + anchor; a.target = "_blank"; a.rel = "noopener"; a.style.color = "inherit"; p.append(a); return p; }
 function qrCanvas(text) {
   const q = qrcode(0, "M"); q.addData(text); q.make();
   const n = q.getModuleCount(), m = 4, sc = 8, c = document.createElement("canvas");
@@ -1003,6 +1005,7 @@ function viewPairNet() {
   }
   if (P.err) { const b = el("div", "banner"); b.append(el("span", null, P.err)); s.append(b); }
   s.append(el("p", "muted small-note", "Über das Internet klappt es nicht in jedem Netz. Manche Mobilfunknetze lassen keine direkte Verbindung zu. Dann hilft es, wenn einer von euch im WLAN ist."));
+  s.append(helpLink("internet", "Ausführliche Hilfe: Einladen per Link"));
   $app.append(s);
 }
 function viewPair() {
@@ -1047,6 +1050,7 @@ function viewPair() {
   const ok = el("button", "btn small", "Code übernehmen"); ok.type = "button";
   ok.onclick = () => { const v = ta.value; if (!v.trim()) return; if (S.host) hostGotAnswer(v); else guestGotOffer(v); };
   inner.append(ok); det.append(inner); s.append(det);
+  s.append(helpLink("wlan", "Ausführliche Hilfe: Verbinden per QR-Code"));
   $app.append(s);
 }
 function selectText(node) { try { const r = document.createRange(); r.selectNodeContents(node); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch {} }
