@@ -72,6 +72,10 @@ h1 span{color:var(--heart)}
 .feat a.btn.alt{background:#ffffff1f;border:1px solid #ffffff3a}
 .feat a.btn:hover{transform:translateY(-2px)}
 .feat a.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.feat .close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff3a;background:#0f2330cc;color:#f6eaf0;font:400 22px/1 var(--font);cursor:pointer;display:grid;place-items:center;padding:0}
+.feat[hidden]{display:none}
+.feat .close:hover{background:#ffffff2a}
+.feat .close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.feat a.btn{transition:none}}
 @media (prefers-reduced-motion:reduce){.game{transition:none}}
 </style>
@@ -85,7 +89,8 @@ h1 span{color:var(--heart)}
     <h1>Herzens<span>♥</span>spiele</h1>
   </div>
   <p class="lead">Fünf Spiele für dich und deine Liebsten. Die Mehrspieler-Spiele laufen im selben WLAN ganz ohne Internet, oder mit einer Einladung per Link auch über das Internet.</p>
-  <section class="feat" aria-labelledby="featTitle">
+  <section class="feat" id="feat" aria-labelledby="featTitle">
+    <button type="button" class="close" id="featClose" aria-label="Friedrichstadt-Hinweis ausblenden" title="Ausblenden">×</button>
     <svg class="fart" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="#2a6f9a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><path d="M330 -10v110h240"/><path d="M330 100v170"/><path d="M420 100v80h150"/></g>
       <path d="M-10 250h580" stroke="#1a4766" stroke-width="26"/>
@@ -101,6 +106,7 @@ h1 span{color:var(--heart)}
       <a class="btn alt" href="hearts/index.html#challenge">🏆 Challenge accepted</a>
     </div>
   </section>
+  <script>try { if (localStorage.getItem("hs-feat-fried") === "zu") document.getElementById("feat").hidden = true; } catch (e) {}</script>
   <nav class="games" aria-label="Spiele">
     <a class="game g-hearts" href="hearts/index.html">
       <span class="art" aria-hidden="true">
@@ -157,10 +163,18 @@ h1 span{color:var(--heart)}
     <span>Tipp: Öffne die Seite einmal mit Internet und füge sie zum Startbildschirm hinzu. Danach laufen alle Spiele offline.</span>
     <span>Für ein Mehrspieler-Spiel erstellt ein Handy das Spiel, die anderen tippen „Spiel beitreten“ und scannen den QR-Code.</span>
     <span>Wie verbinde ich Handys, wie lade ich per Link ein, und welche Daten gehen wohin? <a class="hl" href="hilfe/index.html">Hilfe und Datenschutz</a> · <a class="hl" href="hilfe/index.html#impressum">Impressum</a></span>
+    <span id="featBack" hidden><button type="button" id="featShow" class="linkbtn">Friedrichstadt-Hinweis wieder zeigen</button></span>
     <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>
 <script src="challenge-config.js"></script>
+<script>
+(function () { const f = document.getElementById("feat"), back = document.getElementById("featBack");
+  const set = zu => { f.hidden = zu; back.hidden = !zu; try { zu ? localStorage.setItem("hs-feat-fried", "zu") : localStorage.removeItem("hs-feat-fried"); } catch (e) {} };
+  back.hidden = !f.hidden;
+  document.getElementById("featClose").onclick = () => { set(true); document.querySelector(".games a").focus(); };
+  document.getElementById("featShow").onclick = () => { set(false); f.scrollIntoView({ block: "nearest" }); }; })();
+</script>
 <script src="hs-update.js"></script>
 <script>
 (function () { const c = window.HS_CHALLENGE || {}, p = document.getElementById("featPrize");
