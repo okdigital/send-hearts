@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--CUT-->
 <title>Herzensspiele</title>
+<script src="challenge-config.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: a single column of three game cards under a warm title; each card carries its own game's colours. */
@@ -106,7 +107,29 @@ h1 span{color:var(--heart)}
       <a class="btn alt" href="hearts/index.html#challenge">🏆 Challenge accepted</a>
     </div>
   </section>
-  <script>try { if (sessionStorage.getItem("hs-feat-fried") === "zu") document.getElementById("feat").hidden = true; } catch (e) {}</script>
+  <script>(function () { const f = document.getElementById("feat"), c = window.HS_CHALLENGE || {}, p = document.getElementById("featPrize");
+    /* Das Banner folgt der laufenden Challenge-Runde vom Server (offline: zuletzt bekannter Stand).
+       Ohne Serverdaten gilt endsAt aus challenge-config.js. Nach dem Ende wird es ausgeblendet. */
+    const fmt = t => new Date(t).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) + " Uhr";
+    function apply() {
+      let i = null; try { i = JSON.parse(localStorage.getItem("hs-ch-info") || "null"); } catch (e) {}
+      const end = Date.parse(i ? i.ends_at || "" : c.endsAt || "");
+      const over = i ? !(i.active && end > Date.now()) : !!(end && Date.now() >= end);
+      let zu = false; try { zu = sessionStorage.getItem("hs-feat-fried") === "zu"; } catch (e) {}
+      f.hidden = over || zu;
+      const prize = (i && i.prize) || c.prize, until = i ? (end ? fmt(end) : "") : c.endsText;
+      p.hidden = !(c.supabaseUrl && prize && !over);
+      p.textContent = p.hidden ? "" : "Challenge: Wer alle Boote mit den wenigsten Versuchen findet, gewinnt " + prize + (until ? ". Bis " + until + "." : ".");
+    }
+    apply();
+    if (c.supabaseUrl && c.supabaseKey) {
+      const h = { "Content-Type": "application/json", apikey: c.supabaseKey };
+      if (/^eyJ/.test(c.supabaseKey)) h.Authorization = "Bearer " + c.supabaseKey;
+      fetch(c.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/challenge_info", { method: "POST", headers: h, body: "{}", cache: "no-store" })
+        .then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
+          try { localStorage.setItem("hs-ch-info", JSON.stringify({ active: !!j.active, ends_at: j.ends_at || null, prize: j.prize || null })); } catch (e) {}
+          apply(); }).catch(() => {});
+    } })();</script>
   <nav class="games" aria-label="Spiele">
     <a class="game g-hearts" href="hearts/index.html">
       <span class="art" aria-hidden="true">
@@ -166,17 +189,12 @@ h1 span{color:var(--heart)}
     <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>
-<script src="challenge-config.js"></script>
 <script>
-(function () { const f = document.getElementById("feat");
+(function () { const f = document.getElementById("feat"); if (!f) return;
   /* × blendet den Hinweis nur bis zum nächsten Öffnen der App aus. */
   document.getElementById("featClose").onclick = () => { f.hidden = true; try { sessionStorage.setItem("hs-feat-fried", "zu"); } catch (e) {} document.querySelector(".games a").focus(); }; })();
 </script>
 <script src="hs-update.js"></script>
-<script>
-(function () { const c = window.HS_CHALLENGE || {}, p = document.getElementById("featPrize");
-  if (c.supabaseUrl && c.prize) { p.textContent = "Challenge: Wer alle Boote mit den wenigsten Versuchen findet, gewinnt " + c.prize + (c.endsText ? ". Bis " + c.endsText + "." : "."); p.hidden = false; } })();
-</script>
 <script>
 document.getElementById("checkUpdate").onclick = () => { const out = document.getElementById("updMsg"); window.hsCheckUpdate ? hsCheckUpdate(t => out.textContent = t) : (out.textContent = "Updates gibt es nur in der installierten Web-App."); };
 </script>

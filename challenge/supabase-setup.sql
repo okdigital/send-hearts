@@ -3,6 +3,8 @@
 -- Die Tabellen liegen im Schema challenge_private. Das Schema ist über die API NICHT erreichbar.
 -- Die App ruft nur die Funktionen challenge_* im Schema public auf. So sieht niemand die Flotte
 -- oder die E-Mail-Adressen der anderen.
+-- Danach challenge/admin.sql ausführen (Admin-Zugang und Gewinn pro Runde). Wer diese Datei später
+-- noch einmal ausführt, muss admin.sql danach ebenfalls erneut ausführen.
 
 create extension if not exists pgcrypto;
 

@@ -16,6 +16,7 @@ gespeichert werden, brauchst du einen kostenlosen Supabase-Zugang. Das dauert et
    `select challenge_private.new_round('Challenge accepted: Friedrichstadt', '2027-03-01 23:59+01', 1);`
    (`+01` = deutsche Winterzeit, `+02` = Sommerzeit).
 4. **Run**. Unten sollte eine Zahl erscheinen (die Nummer der Runde).
+5. Danach gleich den Admin-Zugang einrichten (Punkt 7), dann legst du künftige Runden in der App an.
 
 Die Flotte des Computers wird dabei in der Datenbank zufällig erzeugt. Sie steht nirgends
 im Code und nicht auf GitHub, und auch du siehst sie nur, wenn du gezielt nachschaust.
@@ -52,7 +53,7 @@ Im SQL Editor:
 ```sql
 select name, email, shots, finished_at, finished_at - created_at as dauer
 from challenge_private.challenge_entry
-where round_id = 1 and finished_at is not null
+where round_id = 1 and finished_at is not null  -- Nummer der Runde steht in der Verwaltung (#1, #2 …)
 order by shots, finished_at
 limit 20;
 ```
@@ -65,12 +66,42 @@ Plausibel prüfen, bevor du jemanden benachrichtigst:
 
 Die Versuche zählt immer der Server. Die App kann keine eigene Zahl melden.
 
-## 7. Neue Runde
+## 7. Neue Runde: in der App (Admin-Zugang)
+Neue Challenges legst du direkt in der App an, ohne SQL. Dafür einmalig einrichten:
+
+1. In Supabase **SQL Editor → New query** öffnen, den ganzen Inhalt von `challenge/admin.sql`
+   hineinkopieren und **Run** drücken.
+2. **Neue** Abfrage öffnen und dein Admin-Passwort setzen (mindestens 16 Zeichen, am besten ein langer Satz):
+   ```sql
+   select challenge_private.set_admin_token('hier-dein-langes-geheimes-passwort');
+   ```
+   **Run**, danach diese Abfrage im SQL Editor löschen. Das Passwort gut aufheben (z. B. im Passwort-Manager).
+   Es steht nirgends in der App und nicht auf GitHub. Die Datenbank speichert nur einen Prüfwert.
+
+Danach öffnest du die Verwaltung unter **`…/challenge/admin.html`**
+(z. B. `https://DEINNAME.github.io/herzensspiele/challenge/admin.html`). Sie ist nirgends verlinkt. Dort kannst du:
+- **Neue Challenge anlegen:** Titel, Ende, Gewinn und Anzahl Flotten. Sie startet sofort, eine laufende wird beendet.
+- **Laufende Runde ändern:** Titel, Ende (z. B. verlängern) und Gewinn.
+- **Runde sofort beenden.**
+- Alle Runden mit Anzahl der Anmeldungen sehen.
+
+Gewinn und Ende kommen jetzt vom Server. Startseiten-Banner, Challenge-Seite und Teilnahmebedingungen zeigen
+automatisch die Werte der laufenden Runde. `prize`, `endsText` und `endsAt` in `challenge-config.js` gelten nur noch,
+solange der Server nicht erreichbar ist oder bei der Runde kein Gewinn eingetragen ist. Nach dem Ende verschwindet
+das Banner von selbst.
+
+Schutz gegen Raten: Jeder falsche Versuch dauert 1 Sekunde. Nach 10 falschen Versuchen in 15 Minuten ist der
+Admin-Zugang 15 Minuten lang gesperrt, auch für dich. Wer sofort wieder hinein will, setzt das Passwort
+wie in Schritt 2 neu, das hebt die Sperre auf. Passwort vergessen? Ebenfalls einfach neu setzen.
+
+Wichtig: Prüf bei einer neuen Runde, ob die Teilnahmebedingungen noch passen (Veranstalter, Mindestalter, Stand).
+
+Mit SQL geht es weiterhin:
 ```sql
 select challenge_private.new_round('Challenge Januar', '2027-01-31 23:59+01', 1);
 ```
 Die alte Runde wird beendet, ihre Ergebnisse bleiben bis zum Löschen gespeichert.
-Mit einer größeren Zahl am Ende (z. B. `20`) bekommt jede Person zufällig eine von 20 Flotten.
+Mit einer größeren Zahl an Flotten (z. B. `20`) bekommt jede Person zufällig eine von 20 Flotten.
 Dann bringt es nichts, Bootspositionen weiterzusagen, dafür hat nicht mehr jeder genau dieselbe Aufgabe.
 
 ## 8. Daten löschen (spätestens 3 Monate nach dem Ende)

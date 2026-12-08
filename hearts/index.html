@@ -1310,6 +1310,8 @@ async function chRpc(fn, args) {
   if (!r.ok) { const e = new Error((j && j.message) || "HTTP " + r.status); e.code = j && j.message; e.status = r.status; e.pg = j && j.code; throw e; }
   return j;
 }
+// Preis der laufenden Runde vom Server (in der Verwaltung gesetzt), sonst aus challenge-config.js
+const chPrize = () => (chLive() && C.info && C.info.prize) || CH.prize || "";
 function chReset(mode) {
   Object.assign(C, { mode, shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "" });
 }
@@ -1324,6 +1326,7 @@ async function chLoadInfo() {
   try {
     const [info, top] = await Promise.all([chRpc("challenge_info"), chRpc("challenge_board", { p_limit: 10 })]);
     C.info = info; C.top = top;
+    try { localStorage.setItem("hs-ch-info", JSON.stringify({ active: !!info.active, ends_at: info.ends_at || null, prize: info.prize || null })); } catch {} // für das Banner auf der Startseite
     const saved = store.get("challenge", null);
     if (saved && info.round && saved.round !== info.round) store.set("challenge", null);
   } catch (e) { C.loadErr = chMsg(e); }
@@ -1402,7 +1405,7 @@ function viewChallenge() {
   const s = el("div", "stack");
   s.append(el("h1", null, "🏆 Challenge accepted"));
   s.append(el("p", null, "Der Computer hat 21 Boote in den Grachten, auf der Treene und im alten Hafen von Friedrichstadt versteckt. Finde alle Boote mit so wenig Versuchen wie möglich."
-    + (CH.prize ? ` Wer die wenigsten braucht, gewinnt: ${CH.prize}.` : " Wer die wenigsten braucht, gewinnt.")));
+    + (chPrize() ? ` Wer die wenigsten braucht, gewinnt: ${chPrize()}.` : " Wer die wenigsten braucht, gewinnt.")));
   const live = chLive();
   if (!live) {
     const n = el("div", "banner"); n.append(el("span", null, PREVIEW ? "In der Vorschau gibt es nur den Probelauf." : "Die Challenge ist noch nicht freigeschaltet. Du kannst schon einen Probelauf machen."));
@@ -1410,7 +1413,7 @@ function viewChallenge() {
   } else {
     const i = C.info;
     s.append(el("p", "muted", C.loadErr ? C.loadErr : !i ? "Lade die Challenge …" : !i.active ? "Gerade läuft keine Challenge." :
-      `${i.title || "Challenge"}. Läuft bis ${CH.endsText || new Date(i.ends_at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" })}. ${i.players === 1 ? "1 Person ist" : (i.players || 0) + " Personen sind"} schon durch.`));
+      `${i.title || "Challenge"}. Läuft bis ${i.ends_at ? new Date(i.ends_at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) + " Uhr" : CH.endsText}. ${i.players === 1 ? "1 Person ist" : (i.players || 0) + " Personen sind"} schon durch.`));
     if (C.top) s.append(chTop(C.top));
     const saved = store.get("challenge", null);
     if (saved && (!i || saved.round === i.round)) {

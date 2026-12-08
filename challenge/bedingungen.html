@@ -73,11 +73,27 @@ nav a{background:var(--panel);padding:8px 12px;border-radius:10px;text-decoratio
   var c = window.HS_CHALLENGE || {};
   var v = { organizer: c.organizer, contact: c.contact, prize: c.prize, endsText: c.endsText, minAge: c.minAge || 16,
             hosting: c.hosting || "GitHub Pages (GitHub Inc., USA)", date: c.termsDate || "" };
-  document.querySelectorAll("[data-f]").forEach(function (n) {
-    var k = n.getAttribute("data-f"), t = v[k];
-    if (t == null || t === "") { n.textContent = "[" + ({ organizer: "Name und Anschrift", contact: "E-Mail-Adresse", prize: "Gewinn", endsText: "Enddatum und Uhrzeit", date: "Datum" }[k] || "bitte eintragen") + "]"; n.className = "ph"; }
-    else n.textContent = t;
-  });
+  function fill() {
+    document.querySelectorAll("[data-f]").forEach(function (n) {
+      var k = n.getAttribute("data-f"), t = v[k];
+      if (t == null || t === "") { n.textContent = "[" + ({ organizer: "Name und Anschrift", contact: "E-Mail-Adresse", prize: "Gewinn", endsText: "Enddatum und Uhrzeit", date: "Datum" }[k] || "bitte eintragen") + "]"; n.className = "ph"; }
+      else { n.textContent = t; n.className = ""; }
+    });
+  }
+  // Gewinn und Ende der laufenden Runde (in der Verwaltung gesetzt) gehen vor challenge-config.js
+  function useInfo(i) {
+    if (!i || !i.active) return;
+    if (i.prize) v.prize = i.prize;
+    if (i.ends_at) v.endsText = new Date(i.ends_at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) + " Uhr";
+  }
+  try { useInfo(JSON.parse(localStorage.getItem("hs-ch-info") || "null")); } catch (e) {}
+  fill();
+  if (c.supabaseUrl && c.supabaseKey) {
+    var h = { "Content-Type": "application/json", apikey: c.supabaseKey };
+    if (/^eyJ/.test(c.supabaseKey)) h.Authorization = "Bearer " + c.supabaseKey;
+    fetch(c.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/challenge_info", { method: "POST", headers: h, body: "{}", cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (i) { if (i) { useInfo(i); fill(); } }).catch(function () {});
+  }
 })();
 </script>
 </body>
