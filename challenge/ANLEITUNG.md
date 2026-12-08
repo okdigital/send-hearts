@@ -79,7 +79,7 @@ Neue Challenges legst du direkt in der App an, ohne SQL. Dafür einmalig einrich
    Es steht nirgends in der App und nicht auf GitHub. Die Datenbank speichert nur einen Prüfwert.
 
 Danach öffnest du die Verwaltung unter **`…/challenge/admin.html`**
-(z. B. `https://DEINNAME.github.io/herzensspiele/challenge/admin.html`). Sie ist nirgends verlinkt. Dort kannst du:
+(z. B. `https://herzensspiele.ok-digital.net/challenge/admin.html`). Sie ist nirgends verlinkt. Dort kannst du:
 - **Neue Challenge anlegen:** Titel, Ende, Gewinn und Anzahl Flotten. Sie startet sofort, eine laufende wird beendet.
 - **Laufende Runde ändern:** Titel, Ende (z. B. verlängern) und Gewinn.
 - **Runde sofort beenden.**
