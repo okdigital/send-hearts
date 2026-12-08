@@ -1481,6 +1481,8 @@ window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC)
 
 S.theme = store.get("theme", "boats");
 const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
+/* Von der Startseite: #fried öffnet gleich die Karte Friedrichstadt. */
+if (location.hash === "#fried") { S.theme = "fried"; store.set("theme", "fried"); history.replaceState(null, "", location.pathname + location.search); }
 if (joinCode) startGuest(safeDecode(joinCode)); else if (location.hash === "#challenge") chEnter(); else render();
 
 

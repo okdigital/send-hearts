@@ -58,6 +58,20 @@ h1 span{color:var(--heart)}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
 .ver{font:600 12px/1.6 var(--mono);color:var(--muted)}
 .linkbtn{appearance:none;background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer}
+.feat{position:relative;display:grid;gap:12px;padding:18px;border-radius:22px;overflow:hidden;color:#f6eaf0;
+  background:linear-gradient(150deg,#163a55 0%,#0f2330 70%);border:1px solid var(--hearts-acc);box-shadow:0 10px 30px #0006,0 0 0 4px #ff7aa214}
+.feat .fart{position:absolute;inset:0;opacity:.55;pointer-events:none}
+.feat > *:not(.fart){position:relative}
+.feat .badge{justify-self:start;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--heart);color:#fff;padding:6px 9px;border-radius:8px}
+.feat h2{margin:0;font-size:30px;line-height:1.05;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+.feat p{margin:0;font-size:14.5px;max-width:42ch;opacity:.92}
+.feat .prize{font-size:13.5px;color:var(--gold)}
+.feat .acts{display:flex;gap:8px;flex-wrap:wrap}
+.feat a.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 15px;border-radius:12px;font-weight:700;text-decoration:none;color:#fff;background:var(--heart);transition:transform .15s ease}
+.feat a.btn.alt{background:#ffffff1f;border:1px solid #ffffff3a}
+.feat a.btn:hover{transform:translateY(-2px)}
+.feat a.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.feat a.btn{transition:none}}
 @media (prefers-reduced-motion:reduce){.game{transition:none}}
 </style>
 <!--CUT-->
@@ -70,6 +84,22 @@ h1 span{color:var(--heart)}
     <h1>Herzens<span>♥</span>spiele</h1>
   </div>
   <p class="lead">Fünf Spiele für dich und deine Liebsten. Die Mehrspieler-Spiele laufen im selben WLAN ganz ohne Internet, oder mit einer Einladung per Link auch über das Internet.</p>
+  <section class="feat" aria-labelledby="featTitle">
+    <svg class="fart" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#2a6f9a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><path d="M330 -10v110h240"/><path d="M330 100v170"/><path d="M420 100v80h150"/></g>
+      <path d="M-10 250h580" stroke="#1a4766" stroke-width="26"/>
+      <g fill="#c9b68d" opacity=".55"><path d="M360 30h22v-12l11-12 11 12v12h-44z"/><path d="M440 40h20v-14l10-10 10 10v14h-40z"/><path d="M500 40h22v-12l11-12 11 12v12h-44z"/><path d="M450 130h20v-14l10-10 10 10v14h-40z"/><path d="M360 150h22v-12l11-12 11 12v12h-44z"/><path d="M500 150h22v-12l11-12 11 12v12h-44z"/></g>
+      <g fill="#ff7aa2"><text x="327" y="72" font-size="26" text-anchor="middle">♥</text><text x="420" y="152" font-size="20" text-anchor="middle" opacity=".8">♥</text><text x="510" y="110" font-size="16" text-anchor="middle" opacity=".6">♥</text></g>
+    </svg>
+    <span class="badge">Besonderes Level</span>
+    <h2 id="featTitle">Friedrichstadt</h2>
+    <p>Versteck 21 Boote in den Grachten, auf der Treene und im alten Hafen der Holländerstadt, von der Jupiter bis zum Tretboot. Und dann: Herzen schicken!</p>
+    <p class="prize" id="featPrize" hidden></p>
+    <div class="acts">
+      <a class="btn" href="hearts/index.html#fried">🏘️ In Friedrichstadt spielen</a>
+      <a class="btn alt" href="hearts/index.html#challenge">🏆 Challenge accepted</a>
+    </div>
+  </section>
   <nav class="games" aria-label="Spiele">
     <a class="game g-hearts" href="hearts/index.html">
       <span class="art" aria-hidden="true">
@@ -128,7 +158,12 @@ h1 span{color:var(--heart)}
     <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>
+<script src="challenge-config.js"></script>
 <script src="hs-update.js"></script>
+<script>
+(function () { const c = window.HS_CHALLENGE || {}, p = document.getElementById("featPrize");
+  if (c.supabaseUrl && c.prize) { p.textContent = "Challenge: Wer alle Boote mit den wenigsten Versuchen findet, gewinnt " + c.prize + (c.endsText ? ". Bis " + c.endsText + "." : "."); p.hidden = false; } })();
+</script>
 <script>
 document.getElementById("checkUpdate").onclick = () => { const out = document.getElementById("updMsg"); window.hsCheckUpdate ? hsCheckUpdate(t => out.textContent = t) : (out.textContent = "Updates gibt es nur in der installierten Web-App."); };
 </script>
