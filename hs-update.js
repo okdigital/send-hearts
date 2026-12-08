@@ -2,10 +2,15 @@
 // Neue Version veröffentlichen: VERSION hier UND in sw.js gleich hochzählen, NOTES in sw.js anpassen.
 (function () {
   "use strict";
-  var VERSION = "3.19";
+  var VERSION = "3.20";
   var me = document.currentScript && document.currentScript.src;
   var base = me ? me.replace(/hs-update\.js(\?.*)?$/, "") : "./";
   window.HS_VERSION = VERSION;
+  // Adresszeile ohne „index.html“, damit kopierte und geteilte Links sauber aussehen.
+  try {
+    if (/^https?:$/.test(location.protocol) && /\/index\.html$/.test(location.pathname))
+      history.replaceState(history.state, "", location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
+  } catch (e) {}
 
   function fill() {
     document.querySelectorAll("[data-hs-version]").forEach(function (n) { n.textContent = "Version " + VERSION; });
