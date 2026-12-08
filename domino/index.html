@@ -395,6 +395,7 @@ function header() {
   const h = el("header");
   const b = el("div", "brand"); const a = el("a", null, S.view === "game" ? "Domino · " + MODE_NAME[S.mode] : "Domino"); a.href = HOME; b.append(a, el("small", null, "Herzensspiele"));
   const r = el("div", "row"); r.style.flexWrap = "nowrap"; r.style.gap = "8px";
+  { const sh = el("button", "icon-btn"); sh.type = "button"; sh.title = "App teilen"; sh.setAttribute("aria-label", "App teilen"); sh.setAttribute("data-hs-share", ""); sh.innerHTML = window.HS_SHARE_ICON || "⇪"; sh.style.display = "grid"; sh.style.placeItems = "center"; r.append(sh); }
   if (S.view === "game" && canFull()) { const f = el("button", "icon-btn", isFull() ? "🗗" : "⛶"); f.type = "button"; f.title = isFull() ? "Vollbild beenden" : "Vollbild"; f.onclick = () => toggleFull(); r.append(f); }
   const m = el("button", "icon-btn", muted ? "🔇" : "🔊"); m.type = "button"; m.title = muted ? "Ton an" : "Ton aus";
   m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };

@@ -409,7 +409,8 @@ const foundOn = id => [...(S.boards[id] || new Map()).values()].filter(v => v ==
 function header() {
   const h = el("header");
   const b = el("div", "brand"); const ha = el("a", null, "Send Hearts"); ha.href = "../index.html"; ha.style.color = "inherit"; ha.style.textDecoration = "none"; b.append(ha); b.append(el("small", null, isTree() ? "Herzen in den Baum schicken" : "Herzen übers Wasser schicken"));
-  const r = el("div", "row");
+  const r = el("div", "row"); r.style.flexWrap = "nowrap"; r.style.gap = "8px";
+  { const sh = el("button", "icon-btn"); sh.type = "button"; sh.title = "App teilen"; sh.setAttribute("aria-label", "App teilen"); sh.setAttribute("data-hs-share", ""); sh.innerHTML = window.HS_SHARE_ICON || "⇪"; sh.style.display = "grid"; sh.style.placeItems = "center"; r.append(sh); }
   const m = el("button", "icon-btn", muted ? "🔇" : "🔊"); m.type = "button"; m.title = muted ? "Ton an" : "Ton aus";
   m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };
   r.append(m);

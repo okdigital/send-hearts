@@ -99,6 +99,10 @@ h1 span{color:var(--heart)}
 .feat .close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.feat a.btn{transition:none}}
 @media (prefers-reduced-motion:reduce){.game{transition:none}}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.sharebtn{appearance:none;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);font:700 14px/1 var(--font);cursor:pointer}
+.sharebtn:hover{background:#ffffff1a}
+.sharebtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 <!--CUT-->
 </head>
@@ -106,7 +110,10 @@ h1 span{color:var(--heart)}
 <!--CUT-->
 <main class="app">
   <div>
-    <div class="kicker">Spielesammlung</div>
+    <div class="toprow">
+      <div class="kicker">Spielesammlung</div>
+      <button type="button" class="sharebtn" data-hs-share title="App teilen" aria-label="App teilen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Teilen</span></button>
+    </div>
     <h1>Herzens<span>♥</span>spiele</h1>
   </div>
   <p class="lead">Spiele für dich und deine Liebsten. Die Mehrspieler-Spiele laufen im selben WLAN ganz ohne Internet, oder mit einer Einladung per Link auch über das Internet.</p>
