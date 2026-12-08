@@ -1,9 +1,9 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.18";
-const NOTES = "Neue Adresse herzensspiele.ok-digital.net und ein schönes Vorschaubild, wenn du den Link teilst.";
+const VERSION = "3.19";
+const NOTES = "Neues Logo und ein neues Vorschaubild, wenn du den Link zu den Herzensspielen teilst.";
 const CACHE = "herzensspiele-" + VERSION;
-const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "og-image.jpg",
+const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "challenge/admin.html", "hilfe/", "hilfe/index.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html",
   "fonts/barlow-latin-41c195.woff2", "fonts/barlow-latin-4f52d6.woff2", "fonts/barlow-latin-5cfda6.woff2", "fonts/barlow-latin-873972.woff2", "fonts/barlow-latin-ext-820d3f.woff2", "fonts/barlow-latin-ext-82b5af.woff2", "fonts/barlow-latin-ext-b3908b.woff2", "fonts/barlow-latin-ext-f87323.woff2", "fonts/bricolage-grotesque-latin-a97232.woff2", "fonts/bricolage-grotesque-latin-ext-a4fe79.woff2", "fonts/fonts.css", "fonts/inter-latin-567244.woff2", "fonts/inter-latin-ext-395290.woff2", "fonts/rubik-latin-ext-b7b482.woff2", "fonts/rubik-latin-f673d8.woff2"];
 

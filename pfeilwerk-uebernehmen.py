@@ -29,7 +29,7 @@ og = """<!-- Link-Vorschau (WhatsApp, Signal, Facebook, X …) -->
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Herzensspiele: großes Herz mit Dominostein über den Giebelhäusern an der Gracht von Friedrichstadt">
+<meta property="og:image:alt" content="Logo Herzensspiele mit den fünf Spielen Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pfeilwerk · Herzensspiele">
 <meta name="twitter:description" content="Knobel die richtige Reihenfolge aus, bis alle Würmer aus dem Raster gekrochen sind. Ein ruhiges Puzzle, auch offline.">
