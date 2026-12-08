@@ -106,7 +106,7 @@ h1 span{color:var(--heart)}
       <a class="btn alt" href="hearts/index.html#challenge">🏆 Challenge accepted</a>
     </div>
   </section>
-  <script>try { if (localStorage.getItem("hs-feat-fried") === "zu") document.getElementById("feat").hidden = true; } catch (e) {}</script>
+  <script>try { if (sessionStorage.getItem("hs-feat-fried") === "zu") document.getElementById("feat").hidden = true; } catch (e) {}</script>
   <nav class="games" aria-label="Spiele">
     <a class="game g-hearts" href="hearts/index.html">
       <span class="art" aria-hidden="true">
@@ -163,17 +163,14 @@ h1 span{color:var(--heart)}
     <span>Tipp: Öffne die Seite einmal mit Internet und füge sie zum Startbildschirm hinzu. Danach laufen alle Spiele offline.</span>
     <span>Für ein Mehrspieler-Spiel erstellt ein Handy das Spiel, die anderen tippen „Spiel beitreten“ und scannen den QR-Code.</span>
     <span>Wie verbinde ich Handys, wie lade ich per Link ein, und welche Daten gehen wohin? <a class="hl" href="hilfe/index.html">Hilfe und Datenschutz</a> · <a class="hl" href="hilfe/index.html#impressum">Impressum</a></span>
-    <span id="featBack" hidden><button type="button" id="featShow" class="linkbtn">Friedrichstadt-Hinweis wieder zeigen</button></span>
     <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>
 <script src="challenge-config.js"></script>
 <script>
-(function () { const f = document.getElementById("feat"), back = document.getElementById("featBack");
-  const set = zu => { f.hidden = zu; back.hidden = !zu; try { zu ? localStorage.setItem("hs-feat-fried", "zu") : localStorage.removeItem("hs-feat-fried"); } catch (e) {} };
-  back.hidden = !f.hidden;
-  document.getElementById("featClose").onclick = () => { set(true); document.querySelector(".games a").focus(); };
-  document.getElementById("featShow").onclick = () => { set(false); f.scrollIntoView({ block: "nearest" }); }; })();
+(function () { const f = document.getElementById("feat");
+  /* × blendet den Hinweis nur bis zum nächsten Öffnen der App aus. */
+  document.getElementById("featClose").onclick = () => { f.hidden = true; try { sessionStorage.setItem("hs-feat-fried", "zu"); } catch (e) {} document.querySelector(".games a").focus(); }; })();
 </script>
 <script src="hs-update.js"></script>
 <script>

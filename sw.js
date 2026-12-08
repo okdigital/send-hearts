@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.14";
-const NOTES = "Der Friedrichstadt-Hinweis auf der Startseite lässt sich jetzt mit dem × wegklicken (und unten wieder einblenden).";
+const VERSION = "3.15";
+const NOTES = "Der Friedrichstadt-Hinweis lässt sich mit dem × wegklicken und ist beim nächsten Öffnen der App wieder da.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "hilfe/", "hilfe/index.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html",
