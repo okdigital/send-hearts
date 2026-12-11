@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.22";
-const NOTES = "Neu: Marketplace mit Memory, Puzzles und Kartenspielen aus dem [micr|ok] Spiele-Ersteller, auch offline merken.";
+const VERSION = "3.23";
+const NOTES = "Marketplace kennt jetzt die neuen Kartenspiele: Wirbel, Schwimmen, Elfer raus, Rommé, Durak, Doppelkopf und Hearts.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "challenge/admin.html", "hilfe/", "hilfe/index.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html", "marktplatz/", "marktplatz/index.html",

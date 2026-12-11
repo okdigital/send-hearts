@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Spiele aus dem [micr|ok] Spiele-Ersteller: Katalog und Spiele kommen von spiele.ok-digital.net.
+     Die Spiele laufen in einem abgeschotteten Rahmen (sandbox ohne allow-same-origin): kein Zugriff auf Speicher oder Seite der App. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://spiele.ok-digital.net; media-src 'self' data: blob:; connect-src 'self' data: https://spiele.ok-digital.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#1a1020">
+<title>Marketplace · Herzensspiele</title>
+<!-- Link-Vorschau (WhatsApp, Signal, Facebook, X …) -->
+<meta name="description" content="Memory, Schiebepuzzles und Kartenspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
+<link rel="canonical" href="https://herzensspiele.ok-digital.net/marktplatz/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Herzensspiele">
+<meta property="og:title" content="Marketplace · Herzensspiele">
+<meta property="og:description" content="Memory, Schiebepuzzles und Kartenspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
+<meta property="og:url" content="https://herzensspiele.ok-digital.net/marktplatz/">
+<meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:secure_url" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Herzensspiele mit den Spielen Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marketplace · Herzensspiele">
+<meta name="twitter:description" content="Memory, Schiebepuzzles und Kartenspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
+<meta name="twitter:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<!-- /Link-Vorschau -->
+<style>
+:root{
+  --bg:#1a1020; --bg-2:#26172e; --ink:#f6eaf0; --muted:#b9a3b5; --line:#3b2643;
+  --heart:#ff4f7b; --gold:#e8c36a; --ok:#7fd1a8;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#3a1838 0%,var(--bg) 65%) fixed;color:var(--ink);font:15px/1.45 var(--font)}
+.app{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-block:22px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px}
+.home{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:18px;flex:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{margin:4px 0 0;font-size:36px;line-height:1.05;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--heart)}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+a{color:var(--gold)}
+.bar{display:grid;gap:10px}
+.tabs{display:flex;gap:6px}
+.tabs button,.chips button{appearance:none;border:1px solid var(--line);background:var(--bg-2);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px/1 var(--font);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--heart);border-color:var(--heart);color:#2a0812}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{padding:6px 11px;font-size:13px}
+.chips button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#e8c36a1a}
+.search{width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#0d0810;color:var(--ink)}
+.status{font-size:13.5px;color:var(--muted);min-height:1.2em}
+.status.warn{color:#ffb3c6}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--bg-2);border:1px solid var(--line)}
+.card .pic{aspect-ratio:1200/630;background:linear-gradient(135deg,#3a2342,#152620);position:relative}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card .pic .type{position:absolute;left:10px;top:10px;font:700 11px/1 var(--mono);padding:6px 8px;border-radius:8px;background:#1a1020d9;color:var(--gold)}
+.card .pic .saved{position:absolute;right:10px;top:10px;font:700 11px/1 var(--mono);padding:6px 8px;border-radius:8px;background:var(--ok);color:#0f2a1d}
+.card .body{padding:12px 14px 14px;display:grid;gap:6px;flex:1}
+.card h2{margin:0;font-size:19px;line-height:1.2}
+.card p{margin:0;font-size:14px;opacity:.88;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags b{font:600 11px/1 var(--mono);padding:5px 7px;border-radius:7px;background:#ffffff1a}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.btn{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;font:700 14.5px/1 var(--font);cursor:pointer;border:1px solid #5a3b63;background:none;color:var(--ink);text-decoration:none}
+.btn.p{background:var(--heart);border-color:var(--heart);color:#2a0812}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+.note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
+.ver{font:600 12px/1.6 var(--mono)}
+/* Spielansicht */
+.player{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#0d0810}
+.player[hidden]{display:none}
+.player .pbar{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));padding-top:max(8px,env(safe-area-inset-top,0px));background:var(--bg-2);border-bottom:1px solid var(--line)}
+.player .pbar strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.player .pbar .btn{padding:8px 11px;font-size:13.5px}
+.player iframe{flex:1;width:100%;border:0;background:#151F33}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <a class="home" href="../index.html" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>
+    <div>
+      <div class="kicker">Herzensspiele · Marketplace</div>
+      <h1>Marketplace <span>♥</span></h1>
+    </div>
+  </div>
+  <p class="lead">Memory, Schiebepuzzles und Kartenspiele (Solitär, Mau-Mau, Poker mit Spielgeld, Skat) mit eigenen Bildern, gebaut mit dem <a href="https://spiele.ok-digital.net/?ref=herzensspiele" target="_blank" rel="noopener">[micr|ok] Spiele-Ersteller</a>. Kostenlos spielen. Mit „Offline merken“ läuft ein Spiel auch ohne Netz.</p>
+
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Ansicht">
+      <button type="button" data-tab="alle" aria-pressed="true">Alle Spiele</button>
+      <button type="button" data-tab="gemerkt" aria-pressed="false">Gemerkt <span id="n-saved"></span></button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Suchen, z. B. Friedrichstadt" aria-label="Spiele suchen" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Kategorien"></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <section class="grid" id="grid" aria-label="Spiele"></section>
+
+  <div class="note">
+    <span>Die Spiele kommen von Erstellern mit [micr|ok] Pro. Siehst du etwas, das hier nicht hingehört? Tippe im Spiel auf „Melden“.</span>
+    <span>Eigenes Spiel bauen und hier anbieten: <a href="https://spiele.ok-digital.net/?ref=herzensspiele" target="_blank" rel="noopener">spiele.ok-digital.net</a> · <a href="../hilfe/index.html#marktplatz">Hilfe und Datenschutz</a></span>
+    <span class="ver"><span data-hs-version>Version</span></span>
+  </div>
+</main>
+
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="p-title">
+  <div class="pbar">
+    <button class="btn" type="button" id="p-close" aria-label="Zurück zum Marketplace">‹ Zurück</button>
+    <strong id="p-title"></strong>
+    <button class="btn" type="button" id="p-save">Offline merken</button>
+    <a class="btn" id="p-report" href="#" target="_blank" rel="noopener">Melden</a>
+  </div>
+  <iframe id="p-frame" title="Spiel" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="web-share; clipboard-write; autoplay; fullscreen; camera"></iframe>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var API = "https://spiele.ok-digital.net/api/marktplatz";
+  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel" };
+  var GAMES = { klondike: "Solitär", maumau: "Mau-Mau", poker: "Poker (Spielgeld)", skat: "Skat", wirbel: "Wirbel", schwimmen: "Schwimmen (31)", elfer: "Elfer raus", romme: "Rommé", durak: "Durak", doko: "Doppelkopf", hearts: "Hearts" };
+  var kind = function (g) { return (g.game && GAMES[g.game]) || TYPES[g.type] || "Spiel"; };
+  var LS_CAT = "hs-markt-katalog";
+
+  var $ = function (s) { return document.querySelector(s); };
+  var grid = $("#grid"), status = $("#status"), chips = $("#chips"), q = $("#q");
+  var state = { tab: "alle", cat: "", text: "", catalogue: null, online: false, saved: {} };
+
+  // ── Gemerkte Spiele: IndexedDB (eine Tabelle, Schlüssel = Spiel-Kennung) ──
+  var dbp = null;
+  function db() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej(new Error("kein IndexedDB"));
+      var r = indexedDB.open("hs-marktplatz", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("spiele", { keyPath: "id" }); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    return dbp;
+  }
+  function tx(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction("spiele", mode), st = t.objectStore("spiele"), out = fn(st);
+        t.oncomplete = function () { res(out && "result" in out ? out.result : undefined); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+  var dbAll = function () { return tx("readonly", function (s) { return s.getAll(); }); };
+  var dbPut = function (g) { return tx("readwrite", function (s) { return s.put(g); }); };
+  var dbDel = function (id) { return tx("readwrite", function (s) { return s.delete(id); }); };
+
+  function loadSaved() {
+    return dbAll().then(function (list) {
+      state.saved = {};
+      (list || []).forEach(function (g) { state.saved[g.id] = g; });
+    }).catch(function () { state.saved = {}; });
+  }
+
+  // ── Katalog: vom Server, sonst der zuletzt gespeicherte ──
+  function fetchJson(url) {
+    return fetch(url, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) {
+      if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+      return r.json();
+    });
+  }
+  function loadCatalogue() {
+    return fetchJson(API).then(function (c) {
+      if (!c || !Array.isArray(c.games)) throw new Error("Katalog ungültig");
+      state.catalogue = c; state.online = true;
+      try { localStorage.setItem(LS_CAT, JSON.stringify({ at: Date.now(), games: c.games, categories: c.categories })); } catch (e) {}
+      return syncSaved();
+    }).catch(function () {
+      state.online = false;
+      try { state.catalogue = JSON.parse(localStorage.getItem(LS_CAT) || "null"); } catch (e) { state.catalogue = null; }
+    });
+  }
+  // Gemerkte Spiele abgleichen: nicht mehr angeboten → weg, neue Fassung → neu laden.
+  function syncSaved() {
+    var byId = {};
+    state.catalogue.games.forEach(function (g) { byId[g.id] = g; });
+    var jobs = Object.keys(state.saved).map(function (id) {
+      var cur = byId[id];
+      if (!cur) { delete state.saved[id]; return dbDel(id).catch(function () {}); }
+      if (cur.version !== state.saved[id].version) return download(id).catch(function () {});
+      return null;
+    });
+    return Promise.all(jobs);
+  }
+  function download(id) {
+    return fetchJson(API + "/spiel/" + encodeURIComponent(id)).then(function (p) {
+      if (!p || typeof p.html !== "string" || p.id !== id) throw new Error("Paket ungültig");
+      p.savedAt = Date.now();
+      return dbPut(p).then(function () { state.saved[id] = p; return p; });
+    }).catch(function (e) {
+      if (e && e.status === 404 && state.saved[id]) { delete state.saved[id]; dbDel(id).catch(function () {}); }
+      throw e;
+    });
+  }
+
+  // ── Anzeige ──
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function catLabel(id) {
+    var cs = (state.catalogue && state.catalogue.categories) || [];
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i].label;
+    return id;
+  }
+  function list() {
+    var games;
+    if (state.tab === "gemerkt") {
+      games = Object.keys(state.saved).map(function (k) { return state.saved[k]; }).sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+    } else {
+      games = (state.catalogue && state.catalogue.games) || [];
+      if (!state.catalogue) games = Object.keys(state.saved).map(function (k) { return state.saved[k]; });
+    }
+    var t = state.text.toLowerCase();
+    return games.filter(function (g) {
+      if (state.cat && (g.cats || []).indexOf(state.cat) < 0) return false;
+      if (t && ((g.title || "") + " " + (g.text || "") + " " + kind(g)).toLowerCase().indexOf(t) < 0) return false;
+      return true;
+    });
+  }
+  function renderChips() {
+    chips.textContent = "";
+    var cs = (state.catalogue && state.catalogue.categories) || [];
+    if (!cs.length) return;
+    [{ id: "", label: "Alle" }].concat(cs).forEach(function (c) {
+      var b = el("button", "", c.label); b.type = "button";
+      b.setAttribute("aria-pressed", String(state.cat === c.id));
+      b.addEventListener("click", function () { state.cat = c.id; renderChips(); render(); });
+      chips.append(b);
+    });
+  }
+  function render() {
+    var n = Object.keys(state.saved).length;
+    $("#n-saved").textContent = n ? "(" + n + ")" : "";
+    document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tab === state.tab)); });
+    grid.textContent = "";
+    var games = list();
+    if (!games.length) {
+      var msg = state.tab === "gemerkt"
+        ? "Noch nichts gemerkt. Tippe bei einem Spiel auf „Offline merken“, dann läuft es auch ohne Netz."
+        : (!state.catalogue ? "Der Marketplace braucht beim ersten Mal Internet." : (state.cat || state.text ? "Nichts gefunden. Probier eine andere Kategorie oder Suche." : "Noch keine Spiele im Marketplace. Bald geht es los!"));
+      grid.append(el("div", "empty", msg));
+      return;
+    }
+    games.forEach(function (g) {
+      var saved = !!state.saved[g.id];
+      var card = el("article", "card");
+      var pic = el("div", "pic");
+      var src = saved && state.saved[g.id].thumb ? state.saved[g.id].thumb : g.image;
+      if (src) { var img = new Image(); img.alt = ""; img.loading = "lazy"; img.src = src; img.onerror = function () { img.remove(); }; pic.append(img); }
+      pic.append(el("span", "type", kind(g)));
+      if (saved) pic.append(el("span", "saved", "Offline ✓"));
+      var body = el("div", "body");
+      body.append(el("h2", "", g.title || "Ohne Titel"));
+      if (g.text) body.append(el("p", "", g.text));
+      if (g.cats && g.cats.length) { var tags = el("div", "tags"); g.cats.forEach(function (c) { tags.append(el("b", "", catLabel(c))); }); body.append(tags); }
+      var acts = el("div", "acts");
+      var play = el("button", "btn p", "Spielen"); play.type = "button";
+      if (!saved && !state.online) { play.disabled = true; play.title = "Braucht Internet, oder vorher offline merken"; }
+      play.addEventListener("click", function () { open(g.id, g.title); });
+      var keep = el("button", "btn", saved ? "Gemerkt ✓ · entfernen" : "Offline merken"); keep.type = "button";
+      if (!saved && !state.online) keep.disabled = true;
+      keep.addEventListener("click", function () {
+        keep.disabled = true;
+        if (saved) { dbDel(g.id).then(function () { delete state.saved[g.id]; say("„" + g.title + "“ ist nicht mehr gemerkt."); render(); }); return; }
+        say("Lade „" + g.title + "“ …");
+        download(g.id).then(function () { say("„" + g.title + "“ ist gemerkt und läuft jetzt auch offline."); render(); })
+          .catch(function () { keep.disabled = false; say("Das hat nicht geklappt. Ist das Handy online?", true); });
+      });
+      acts.append(play, keep);
+      body.append(acts);
+      card.append(pic, body);
+      grid.append(card);
+    });
+  }
+  function say(t, warn) { status.textContent = t || ""; status.classList.toggle("warn", !!warn); }
+
+  // ── Spielen: immer als eigenständige Datei im abgeschotteten Rahmen ──
+  var player = $("#player"), frame = $("#p-frame"), current = null, lastFocus = null;
+  function open(id, title) {
+    var have = state.saved[id];
+    var go = function (p) {
+      current = p; lastFocus = document.activeElement;
+      $("#p-title").textContent = p.title || title || "";
+      $("#p-report").href = p.report || "https://spiele.ok-digital.net/melden/" + encodeURIComponent(id);
+      updSave();
+      frame.srcdoc = p.html;
+      player.hidden = false; document.body.style.overflow = "hidden";
+      history.pushState({ spiel: id }, "");
+      $("#p-close").focus();
+    };
+    if (have) return go(have);
+    say("Lade „" + (title || "Spiel") + "“ …");
+    fetchJson(API + "/spiel/" + encodeURIComponent(id)).then(function (p) {
+      if (!p || typeof p.html !== "string") throw new Error("Paket ungültig");
+      say(""); go(p);
+    }).catch(function (e) {
+      say(e && e.status === 404 ? "Dieses Spiel ist nicht mehr im Marketplace." : "Das Spiel konnte nicht geladen werden. Ist das Handy online?", true);
+      if (e && e.status === 404) loadCatalogue().then(render);
+    });
+  }
+  function updSave() {
+    var b = $("#p-save"), s = current && state.saved[current.id];
+    b.textContent = s ? "Offline ✓" : "Offline merken"; b.disabled = !!s;
+  }
+  $("#p-save").addEventListener("click", function () {
+    if (!current) return;
+    var p = current; p.savedAt = Date.now();
+    dbPut(p).then(function () { state.saved[p.id] = p; updSave(); render(); }).catch(function () { say("Speichern hat nicht geklappt.", true); });
+  });
+  function close(fromHistory) {
+    if (player.hidden) return;
+    player.hidden = true; frame.srcdoc = ""; frame.removeAttribute("srcdoc"); current = null; document.body.style.overflow = "";
+    if (!fromHistory && history.state && history.state.spiel) history.back();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $("#p-close").addEventListener("click", function () { close(false); });
+  window.addEventListener("popstate", function () { close(true); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !player.hidden) close(false); });
+
+  // ── Bedienung ──
+  document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { state.tab = b.dataset.tab; render(); }); });
+  q.addEventListener("input", function () { state.text = q.value.trim(); render(); });
+  window.addEventListener("online", function () { loadCatalogue().then(function () { renderChips(); render(); say(""); }); });
+
+  say("Lade Spiele …");
+  loadSaved().then(function () { render(); return loadCatalogue(); }).then(function () {
+    renderChips(); render();
+    if (!state.online) say(state.catalogue ? "Gerade kein Netz: Gemerkte Spiele laufen trotzdem." : "Gerade kein Netz. Gemerkte Spiele findest du unter „Gemerkt“.", true);
+    else say("");
+    var want = (location.hash || "").replace(/^#spiel=/, "");
+    if (want && want !== location.hash) open(decodeURIComponent(want));
+  });
+})();
+</script>
+<script src="../hs-update.js"></script>
+</body>
+</html>

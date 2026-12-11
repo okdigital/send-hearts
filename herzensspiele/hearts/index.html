@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#0a1822">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!--CUT-->
+<title>Send Hearts</title>
+<!-- Link-Vorschau (WhatsApp, Signal, Facebook, X …) -->
+<meta name="description" content="Versteck deine Boote und schick Herzen, bis alle angekommen sind. Mit dem besonderen Level Friedrichstadt: 21 Boote in den Grachten, auf der Treene und im alten Hafen.">
+<link rel="canonical" href="https://herzensspiele.ok-digital.net/hearts/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Herzensspiele">
+<meta property="og:title" content="Send Hearts · Herzensspiele">
+<meta property="og:description" content="Versteck deine Boote und schick Herzen, bis alle angekommen sind. Mit dem besonderen Level Friedrichstadt: 21 Boote in den Grachten, auf der Treene und im alten Hafen.">
+<meta property="og:url" content="https://herzensspiele.ok-digital.net/hearts/">
+<meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:secure_url" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Herzensspiele mit den Spielen Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Send Hearts · Herzensspiele">
+<meta name="twitter:description" content="Versteck deine Boote und schick Herzen, bis alle angekommen sind. Mit dem besonderen Level Friedrichstadt: 21 Boote in den Grachten, auf der Treene und im alten Hafen.">
+<meta name="twitter:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<!-- /Link-Vorschau -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column, phone first. A night-time sea chart: deep water, chalk grid, signal flares for hits. */
+:root{
+  --sea:#0a1822; --sea-2:#0f2330; --water:#12304a; --water-hi:#17405f;
+  --chalk:#cfe3ea; --muted:#7f9eab; --line:#23465d;
+  --hull:#c9b68d; --hull-dark:#8f7c58; --flare:#ff4f7b; --flare-glow:rgba(255,79,123,.45); --won:#ffb3c6;
+  --ok:#5fd4a6; --panel:#0d1f2b;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--chalk);font:15px/1.45 var(--font);
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px;
+  padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:15px}
+.brand small{display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:none;margin-top:3px}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--chalk);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+h1{font-size:30px;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:20px;margin:0;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font:700 16px/1.2 var(--font);cursor:pointer;
+  background:var(--water-hi);color:var(--chalk);text-align:left;display:flex;flex-direction:column;gap:3px}
+.btn span{font-weight:500;font-size:13px;color:var(--muted)}
+.btn.primary{background:var(--hull);color:#1b1608}
+.btn.primary span{color:#4a3f28}
+.btn.small{padding:10px 14px;font-size:14px;border-radius:11px;text-align:center;flex:1 1 auto}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.icon-btn:focus-visible,.cell:focus-visible{outline:2px solid var(--hull);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero-board{width:100%;max-width:100%;aspect-ratio:1.6;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+/* Boards */
+.board-wrap{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:3px;width:100%}
+.board-wrap .cols{grid-column:2;display:grid;grid-template-columns:repeat(14,1fr);gap:0}
+.board-wrap .rows{grid-row:2;display:grid;grid-template-rows:repeat(14,1fr);gap:0}
+.lbl{font:600 11px/1 var(--mono);color:var(--muted);display:flex;align-items:center;justify-content:center;min-width:14px}
+.board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(14,1fr);gap:2px;aspect-ratio:1;max-width:100%;
+  background:var(--line);border:2px solid var(--line);border-radius:8px;overflow:hidden;touch-action:manipulation}
+.cell{appearance:none;border:0;padding:0;margin:0;background:var(--water);position:relative;cursor:pointer;min-width:0;min-height:0;overflow:hidden}
+.cell.ship{background:var(--hull)}
+.cell.ship.preview{background:rgba(201,182,141,.55)}
+.cell.bad{background:rgba(255,106,61,.4)}
+.cell.miss::after{content:"";position:absolute;inset:34%;border-radius:50%;border:2px solid var(--chalk);opacity:.65}
+.cell.water{background:var(--sea-2)}
+.cell.hit,.cell.sunk{display:flex;align-items:center;justify-content:center;container-type:inline-size}
+.cell.hit{background:var(--water-hi)}
+.cell.hit::after,.cell.sunk::after{content:"♥";color:var(--flare);font-size:70cqw;line-height:1}
+.cell.sunk{background:var(--won)}
+.cell.sunk::after{color:#c21d4f}
+.cell.ship.hit{background:var(--hull)}
+.cell.ship.sunk{background:var(--won)}
+.cell.last{animation:pulse .7s ease-out}
+@keyframes pulse{from{box-shadow:0 0 0 0 var(--flare-glow)}to{box-shadow:0 0 0 12px transparent}}
+.board.target .cell:not(.miss):not(.hit):not(.sunk):not(.water):hover{background:var(--water-hi)}
+.board.locked{opacity:.75}
+/* Stadtkarte: das Bild liegt unter dem Raster, nur Wasserfelder sind antippbar */
+.board.map{gap:0;background-size:100% 100%;border-radius:10px;overflow:hidden}
+.board.map .land{pointer-events:none}
+.board.map .cell{background:rgba(120,190,240,.1);box-shadow:inset 0 0 0 .5px rgba(190,225,255,.22)}
+.board.map .cell.treene{background:rgba(120,190,240,.06)}
+.board.map .cell.ship{background:var(--hull);border-radius:5px;box-shadow:inset 0 0 0 1px var(--hull-dark)}
+.board.map .cell.miss{background:rgba(10,24,34,.35)}
+.board.map .cell.water{background:rgba(10,24,34,.55)}
+.board.map .cell.hit{background:rgba(23,64,95,.85)}
+.board.map .cell.sunk,.board.map .cell.ship.sunk{background:var(--won)}
+.board.target.map .cell:not(.miss):not(.hit):not(.sunk):not(.water):hover{background:rgba(120,190,240,.3)}
+.mini{max-width:230px}
+.mini .lbl{font-size:9px;min-width:10px}
+.mini .board{gap:1px}
+.status{font-weight:700;font-size:17px;min-height:26px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.go{background:var(--ok);box-shadow:0 0 0 4px rgba(95,212,166,.2)}
+.dot.wait{background:var(--flare)}
+.fleet{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;gap:2px;align-items:center;padding:5px 7px;border-radius:8px;background:var(--sea-2);border:1px solid var(--line)}
+.chip i{display:block;width:9px;height:9px;border-radius:2px;background:var(--hull)}
+.chip b{font:600 11px/1 var(--font);margin-right:4px;white-space:nowrap}
+.chip small{font:600 10px/1 var(--mono);margin-left:4px;color:var(--muted)}
+.chip.down{opacity:.35}
+.chip.down{opacity:1;border-color:var(--flare)}
+.chip.down i{background:var(--won)}
+.chip.sel{border-color:var(--hull);background:var(--water)}
+.chip.placed i{background:var(--muted)}
+button.chip{cursor:pointer;color:inherit}
+.battle{display:grid;gap:12px}
+.mine{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.mine .fleet-info{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.label{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* Pairing */
+.qr{background:#fff;border-radius:14px;padding:10px;width:min(78vw,300px);aspect-ratio:1;align-self:center}
+.qr canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.steps{display:flex;gap:6px}
+.steps b{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps b.on{background:var(--hull)}
+.code{font:12px/1.4 var(--mono);word-break:break-all;background:var(--sea-2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--muted);max-height:90px;overflow:auto}
+textarea{width:100%;min-height:80px;background:var(--sea-2);color:var(--chalk);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 var(--mono)}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+details[open] summary{margin-bottom:8px}
+.scanner{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.scanner video{width:min(88vw,420px);aspect-ratio:1;object-fit:cover;border-radius:18px;border:3px solid var(--hull);background:#000}
+.banner{background:#3a1222;border:1px solid var(--flare);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rules{font-size:14px;color:var(--muted);display:grid;gap:6px;padding-left:18px;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--won);color:#3b0a1a;font-weight:700;
+  padding:10px 16px;border-radius:12px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.big{font-size:42px;font-weight:900;letter-spacing:-.02em}
+/* Weihnachtsbaum */
+body.xmas{transition:background .6s}
+body.xmas[data-scene="0"]{background:radial-gradient(120% 80% at 50% 0%,#1c3a63 0%,#0b1630 55%,#070d1f 100%) fixed}
+body.xmas[data-scene="1"]{background:radial-gradient(120% 80% at 50% 10%,#5a1d22 0%,#2f0f14 60%,#1a080b 100%) fixed}
+body.xmas[data-scene="2"]{background:linear-gradient(170deg,#0c2b2f 0%,#123d3a 30%,#1d2b4f 65%,#0b1222 100%) fixed}
+body.xmas[data-scene="3"]{background:radial-gradient(120% 90% at 50% 100%,#6b4318 0%,#2c1d14 55%,#130d0b 100%) fixed}
+body.xmas::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 80px,#fff,transparent),radial-gradient(2.5px 2.5px at 150px 20px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 140px,#fff,transparent),radial-gradient(2px 2px at 180px 120px,#fff,transparent);
+  background-size:200px 160px;animation:snow 14s linear infinite}
+@keyframes snow{from{background-position:0 0}to{background-position:40px 160px}}
+body.xmas .app{position:relative;z-index:1}
+.scene-name{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tree-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;align-self:center}
+.tree-wrap.mini{max-width:200px}
+.tree-top{color:#ffd45c;font-size:34px;line-height:1;text-shadow:0 0 14px #ffd45c99;margin-bottom:-4px}
+.tree-wrap.mini .tree-top{font-size:18px}
+.tree{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr);gap:2px;width:100%;aspect-ratio:12/12;touch-action:manipulation}
+.tree-wrap.mini .tree{gap:1px}
+.tree .void{background:none}
+.tree .cell{background:#1f6b3f;border-radius:5px;display:flex;align-items:center;justify-content:center;container-type:inline-size;overflow:visible}
+.tree .cell:nth-child(odd){background:#1b603a}
+.tree-wrap.mini .tree .cell{border-radius:2px}
+.tree .cell.ball::after{content:"";width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 12%,var(--bc) 40%,color-mix(in srgb,var(--bc) 60%,#000) 100%);box-shadow:0 1px 2px #0006}
+.tree .cell.ball.preview::after{opacity:.5}
+.tree .cell.heart::after{content:"♥";color:#ff3b5c;font-size:72cqw;line-height:1;text-shadow:0 1px 2px #0007;background:none;width:auto;height:auto;box-shadow:none}
+.tree .cell.star{background:#2a7a4a}
+.tree .cell.star::after{content:"★";color:#ffd45c;font-size:86cqw;line-height:1;text-shadow:0 0 6px #ffd45c,0 0 14px #ffb300;background:none;width:auto;height:auto;box-shadow:none;animation:twinkle 1.6s ease-in-out infinite}
+.tree .cell.ball.star::after{content:"★"}
+.tree .cell.ball.heart::after{content:"♥"}
+@keyframes twinkle{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.15);filter:brightness(1.4)}}
+.tree.target .cell:not(.heart):not(.star):hover{background:#2b8a52}
+.tree.locked{opacity:.8}
+.trunk{width:16%;height:22px;background:#5b3a22;border-radius:0 0 4px 4px}
+.tree-wrap.mini .trunk{height:10px}
+.theme-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme-pick button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:12px;padding:10px 6px;font:600 13px/1.2 var(--font);cursor:pointer;hyphens:manual}
+.theme-pick button[aria-pressed="true"]{border-color:var(--hull);background:var(--water)}
+.counter{font:700 15px/1 var(--mono);font-variant-numeric:tabular-nums}
+.name-in{width:100%;background:var(--panel);color:var(--chalk);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:600 16px/1.2 var(--font)}
+.players{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:50px}
+.prow .pname{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdot{width:12px;height:12px;border-radius:50%;flex:none;display:block}
+.ptabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.ptab{appearance:none;flex:1 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:12px;padding:8px 10px;font:600 14px/1.1 var(--font);cursor:pointer;max-width:100%}
+.ptab small{font:600 11px/1 var(--mono);color:var(--muted)}
+.ptab[aria-pressed="true"]{border-color:var(--hull);background:var(--water)}
+.ptab.turn{box-shadow:0 0 0 2px var(--ok)}
+.log{font-size:13px;min-height:18px}
+@media (prefers-reduced-motion:reduce){.cell.last{animation:none}body.xmas::after,.tree .cell.star::after{animation:none}}
+.btn.challenge{background:linear-gradient(135deg,#3a2a0e,#5a3a14);border:1px solid #d9a441}
+.btn.challenge span{color:#e9cf9a}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--chalk);cursor:pointer}
+.check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--hull)}
+.check a{color:#8fc9ff}
+.ch-err{color:#ff9db5;font-weight:600;margin:0}
+.ch-head{display:flex;align-items:center;gap:16px}
+.ch-count{display:flex;align-items:baseline;gap:6px}
+.ch-count b{font:900 40px/1 var(--font);color:var(--flare);font-variant-numeric:tabular-nums}
+.ch-count span{color:var(--muted);font-weight:700}
+.ch-top ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px}
+.ch-top li span{display:inline-block;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.ch-top li b{float:right;font-family:var(--mono)}
+p.small{font-size:13px;margin:0}
+p.small a{color:#8fc9ff}
+</style>
+<!--CUT-->
+</head>
+<body data-hs-game="multi">
+<!--CUT-->
+<div class="app" id="app"></div>
+<div class="scanner" id="scanner" hidden>
+  <p style="font-weight:700">Halte die Kamera auf den Code</p>
+  <video id="scanVideo" playsinline muted></video>
+  <p class="muted" id="scanMsg"></p>
+  <button class="btn small" id="scanCancel" type="button">Abbrechen</button>
+</div>
+<script src="../hs-update.js"></script>
+<script src="../challenge-config.js"></script>
+<script src="../vendor/qrcode.js"></script>
+<script src="../vendor/jsQR.js"></script>
+<script>
+"use strict";
+/* ---------- Grundlagen ---------- */
+const PREVIEW = false; // true nur in der Vorschau, dort gibt es kein WebRTC und keine Kamera
+/* Drei Karten: "boats" = freies Wasser 10×10 (wie früher), "fried" = Stadtkarte Friedrichstadt 14×14, "tree" = Weihnachtsbaum.
+   N, BOATS, FLEET, COLS und WATER hängen von der Karte ab und werden bei jedem Wechsel von applyTheme() gesetzt. */
+let N = 10, NH = 10, BOATS = [], FLEET = [], COLS = "", WATER = []; // N = Breite, NH = Höhe
+const CLASSIC_BOATS = [
+  { name: "Traumschiff", l: 5, on: "W" },
+  { name: "Segelboot", l: 4, on: "W" },
+  { name: "Ruderboot", l: 3, on: "W" },
+  { name: "Ruderboot", l: 3, on: "W" },
+  { name: "Tretboot", l: 2, on: "W" },
+];
+/* Die Boote von Friedrichstadt. Die Jupiter fährt nur auf der Treene, alle anderen dürfen überall aufs Wasser. */
+const FRIED_BOATS = [
+  { name: "Jupiter", l: 4, on: "T" },
+  { name: "Friedrichstadt", l: 3, on: "*" },
+  { name: "Klein Amsterdam", l: 3, on: "*" },
+  { name: "Klein Venedig", l: 2, on: "*" },
+  { name: "Seerose", l: 2, on: "*" },
+  { name: "Stapelholm", l: 2, on: "*" },
+  ...Array.from({ length: 10 }, () => ({ name: "Tretboot", l: 1, on: "*" })),
+  ...Array.from({ length: 5 }, () => ({ name: "Elektroboot", l: 1, on: "*" })),
+];
+/* Boote mit gleichem Namen werden in der Auswahl zu einer Gruppe zusammengefasst (z. B. 10 Tretboote). */
+function boatGroups() {
+  const gs = [];
+  BOATS.forEach((b, i) => { let g = gs.find(x => x.name === b.name && x.l === b.l); if (!g) gs.push(g = { name: b.name, l: b.l, idx: [] }); g.idx.push(i); });
+  return gs;
+}
+/* Stadtkarte (selbst gezeichnet, vereinfacht): T = Treene, G = Gracht, sonst Land. Zeile 13 ist die Eider (nur Deko). */
+/* Plan der Altstadt nach OpenStreetMap (© OpenStreetMap-Mitwirkende), vereinfacht auf ein Raster von 18 × 26 Feldern.
+   Die Stadt ist in echt etwas gedreht, hier stehen die Straßen gerade. Norden (Treene) ist oben, unten der alte Hafen,
+   die Schleuse und die Eider. T = Treene (nur dort fährt die Jupiter), G = Grachten und Hafen, sonst Land.
+   Die unterste Zeile ist die Eider (nur Deko). */
+const FN = 18, FH = 26;
+const FRIED_WATER = (() => {
+  const m = Array.from({ length: FH }, () => Array(FN).fill(""));
+  const set = (x0, x1, y0, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y][x] = v; };
+  set(0, 17, 0, 1, "T");      // Treene im Norden
+  set(0, 2, 2, 9, "T");       // Treene breit westlich der Altstadt
+  set(0, 1, 10, 18, "G");     // Westersielzug nach Süden, unter der Tönninger Straße durch
+  set(3, 14, 8, 8, "G");      // Mittelburggraben quer durch die Altstadt
+  set(3, 3, 10, 15, "G");     // Fürstenburggraben zwischen Eiland und Altstadt …
+  set(4, 13, 15, 15, "G");    // … und weiter am Fürstenburgwall entlang
+  set(14, 14, 2, 10, "G");    // Ostersielzug
+  set(14, 16, 11, 11, "G");   // am Siel teilt sich der Ostersielzug …
+  set(14, 14, 12, 15, "G"); set(16, 16, 12, 15, "G"); // … um die Insel herum …
+  set(14, 16, 16, 16, "G");   // … und läuft unten wieder zusammen
+  set(15, 15, 17, 24, "G");   // weiter nach Süden zum Siel an der Eider
+  set(0, 7, 19, 21, "G");     // alter Hafen
+  set(2, 3, 22, 24, "G");     // Fahrrinne zur Schleuse
+  return m;
+})();
+const normTheme = t => t === "tree" || t === "fried" ? t : "boats";
+const isFried = () => S.theme === "fried";
+function applyTheme() {
+  if (isFried()) { N = FN; NH = FH; BOATS = FRIED_BOATS; WATER = FRIED_WATER; }
+  else { N = NH = 10; BOATS = CLASSIC_BOATS; WATER = Array.from({ length: 10 }, () => Array(10).fill("W")); }
+  FLEET = BOATS.map(b => b.l); COLS = "ABCDEFGHIJKLMNOPQR".slice(0, N);
+}
+const waterAt = (x, y) => inside(x, y) ? WATER[y][x] : "";
+const shipOk = (s, i) => !!s && shipCells(s).every(([x, y]) => BOATS[i].on === "*" ? !!waterAt(x, y) : waterAt(x, y) === BOATS[i].on);
+/* Weihnachtsbaum: 12 breit, 12 hoch, Reihen werden nach unten breiter (84 Felder) */
+const TW = 12, BALLS = 24;
+const TREE = new Set();
+for (let y = 0; y < TW; y++) { const w = 2 * Math.floor(y / 2) + 2, x0 = (TW - w) / 2; for (let x = x0; x < x0 + w; x++) TREE.add(x + "," + y); }
+const BALL_COLORS = ["#e2263c", "#f2b630", "#c9d3dc", "#3f7fe0", "#b04ad6", "#ff7a2f"];
+const ballColor = (x, y) => BALL_COLORS[(x * 7 + y * 13) % BALL_COLORS.length];
+const SCENES = ["Winternacht", "Warme Stube", "Polarlicht", "Kerzenschein"];
+const isTree = () => S.theme === "tree";
+const validCell = (x, y) => isTree() ? TREE.has(x + "," + y) : !!waterAt(x, y);
+function randomBalls() { const all = [...TREE]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all.slice(0, BALLS); }
+function ballsToShips(list) { return list.map(k => { const [x, y] = k.split(",").map(Number); return { l: 1, h: true, x, y }; }); }
+const $app = document.getElementById("app");
+const key = (x, y) => x + "," + y;
+const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < NH;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const store = { get(k, d) { try { const v = localStorage.getItem("sh-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem("sh-" + k, JSON.stringify(v)); } catch {} } };
+
+function shipCells(s) { const c = []; for (let i = 0; i < s.l; i++) c.push(s.h ? [s.x + i, s.y] : [s.x, s.y + i]); return c; }
+function fits(ships, cand, ignore, idx) {
+  const cells = shipCells(cand);
+  if (!cells.every(([x, y]) => inside(x, y))) return false;
+  if (idx != null && !shipOk(cand, idx)) return false;
+  for (let i = 0; i < ships.length; i++) {
+    if (i === ignore || !ships[i]) continue;
+    for (const [a, b] of shipCells(ships[i])) for (const [x, y] of cells)
+      if (Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1) return false;
+  }
+  return true;
+}
+function randomFleet() {
+  for (let tries = 0; tries < 200; tries++) {
+    const ships = []; let ok = true;
+    for (const [i, l] of FLEET.entries()) {
+      let placed = false;
+      for (let t = 0; t < 400 && !placed; t++) {
+        const s = { l, h: Math.random() < .5, x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * NH) };
+        if (fits(ships, s, null, i)) { ships.push(s); placed = true; }
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (ok) return ships;
+  }
+}
+function armFleet(ships) { return ships.map(s => ({ ...s, hits: new Set() })); }
+function resolveShot(fleet, x, y) {
+  for (const [i, s] of fleet.entries()) {
+    const cells = shipCells(s);
+    if (cells.some(([a, b]) => a === x && b === y)) {
+      s.hits.add(key(x, y));
+      if (s.hits.size === s.l) {
+        const over = fleet.every(f => f.hits.size === f.l);
+        return { x, y, r: "sunk", ship: cells, l: s.l, i, over };
+      }
+      return { x, y, r: "hit" };
+    }
+  }
+  return { x, y, r: "miss" };
+}
+function around(cells) {
+  const out = [];
+  for (const [x, y] of cells) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    const a = x + dx, b = y + dy; if (validCell(a, b)) out.push([a, b]);
+  }
+  return out;
+}
+
+/* ---------- Klang & Vibration ---------- */
+let actx = null, muted = store.get("muted", false);
+function tone(kind) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, g = actx.createGain(); g.connect(actx.destination);
+    if (kind === "miss") {
+      const o = actx.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(140, t + .25);
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); o.start(t); o.stop(t + .32);
+    } else if (kind === "hit" || kind === "sunk") {
+      const notes = kind === "sunk" ? [523, 659, 784, 1047] : [659, 880];
+      notes.forEach((f, i) => { const o = actx.createOscillator(), og = actx.createGain(); o.type = "triangle"; o.frequency.value = f;
+        const st = t + i * .09; og.gain.setValueAtTime(0, st); og.gain.linearRampToValueAtTime(.16, st + .02); og.gain.exponentialRampToValueAtTime(.001, st + .45);
+        o.connect(og); og.connect(actx.destination); o.start(st); o.stop(st + .5); });
+    } else {
+      const len = kind === "sunk" ? .9 : .45, buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5);
+      const src = actx.createBufferSource(), f = actx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = kind === "sunk" ? 700 : 1400;
+      src.buffer = buf; src.connect(f); f.connect(g); g.gain.setValueAtTime(.55, t); src.start(t);
+    }
+  } catch {}
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+
+/* ---------- Zustand ---------- */
+const MAX_PLAYERS = 4;
+const PCOLORS = ["#c9b68d", "#ff7aa2", "#7fd1ff", "#b6e07a"];
+const S = {
+  view: "menu", theme: null, scene: 0, round: 0,
+  name: store.get("name", ""),
+  host: false, me: 0, players: [], readyIds: [],
+  ships: [], sel: 0, horiz: true, balls: [],
+  fleet: null, ready: false,
+  boards: {}, sunk: {}, turn: null, target: null, busy: false,
+  over: null, winner: null, last: null, lastMine: null, log: "",
+  lostHost: false, pair: { step: 0, code: "", err: "" },
+};
+{ let th = "boats"; Object.defineProperty(S, "theme", { get: () => th, set: v => { th = normTheme(v); applyTheme(); }, enumerable: true }); }
+const myName = () => (S.name || "").trim().slice(0, 16) || "Ich";
+const player = id => S.players.find(p => p.id === id);
+const pname = id => id === S.me ? "Du" : (player(id)?.name || "Jemand");
+const pcolor = id => PCOLORS[Math.max(0, S.players.findIndex(p => p.id === id)) % PCOLORS.length];
+const alive = () => S.players.filter(p => !p.out && !p.gone);
+const totalCells = () => isTree() ? BALLS : FLEET.reduce((a, b) => a + b, 0);
+const foundOn = id => [...(S.boards[id] || new Map()).values()].filter(v => v === "hit" || v === "sunk" || v === "star").length;
+
+/* ---------- Rendering ---------- */
+function header() {
+  const h = el("header");
+  const b = el("div", "brand"); const ha = el("a", null, "Send Hearts"); ha.href = "../index.html"; ha.style.color = "inherit"; ha.style.textDecoration = "none"; b.append(ha); b.append(el("small", null, isTree() ? "Herzen in den Baum schicken" : "Herzen übers Wasser schicken"));
+  const r = el("div", "row"); r.style.flexWrap = "nowrap"; r.style.gap = "8px";
+  { const sh = el("button", "icon-btn"); sh.type = "button"; sh.title = "App teilen"; sh.setAttribute("aria-label", "App teilen"); sh.setAttribute("data-hs-share", ""); sh.innerHTML = window.HS_SHARE_ICON || "⇪"; sh.style.display = "grid"; sh.style.placeItems = "center"; r.append(sh); }
+  const m = el("button", "icon-btn", muted ? "🔇" : "🔊"); m.type = "button"; m.title = muted ? "Ton an" : "Ton aus";
+  m.onclick = () => { muted = !muted; store.set("muted", muted); render(); };
+  r.append(m);
+  if (S.view !== "menu") { const x = el("button", "icon-btn", "✕"); x.type = "button"; x.title = "Zum Hauptmenü"; x.onclick = () => quitToMenu(); r.append(x); }
+  else { const q = el("a", "icon-btn", "?"); q.href = "../hilfe/index.html"; q.title = "Hilfe und Datenschutz"; q.setAttribute("aria-label", "Hilfe und Datenschutz"); q.style.display = "grid"; q.style.placeItems = "center"; q.style.textDecoration = "none"; r.append(q);
+    const x = el("a", "icon-btn", "⌂"); x.href = "../index.html"; x.title = "Zur Spielesammlung"; x.style.display = "grid"; x.style.placeItems = "center"; x.style.textDecoration = "none"; r.append(x); }
+  h.append(b, r); return h;
+}
+/* Stadtkarte von Friedrichstadt als Hintergrund: Wasser genau unter den spielbaren Feldern, dazu Häuser, Markt und Namen. */
+let MAP_URL = null;
+function mapUrl() {
+  if (MAP_URL) return MAP_URL;
+  const W = FRIED_WATER, n = FN, h = FH;
+  const r = (x, y, w, hh, f, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}" ${extra}/>`;
+  const green = "#1e3328", road = "#3a4c5e", bigroad = "#4f5f6e";
+  let g = r(0, 0, n, h, "#1a2630");
+  g += r(15, 2, 3, 9, "#1f2d37") + r(17, 11, 1, 6, green) + r(15, 2, 3, 1.2, green);   // Großer Garten und Schleswiger Straße
+  g += r(2, 10, 1, 6, green);                                                         // Eiland
+  g += r(4, 2, 10, 1, "#21382c");                                                     // Am Treenefeld
+  g += r(8, 18, 7, 7, "#21382c") + r(16, 17, 2, 8, green) + r(4, 22, 4, 3, green);     // Halbmond und Wiesen im Süden
+  g += r(0, 25, n, 1, "#1a4766");                                                     // Eider
+  for (let y = 0; y < h; y++) for (let x = 0; x < n; x++) if (W[y][x]) g += r(x - .02, y - .02, 1.04, 1.04, W[y][x] === "T" ? "#1d527a" : "#1f5a85");
+  g += r(2, 24.8, 2, .4, "#1f5a85") + r(15, 24.8, 1, .4, "#1f5a85");
+  g += r(1.95, 24.98, 2.1, .14, "#8a7a5c") + r(1.95, 25.14, 2.1, .08, "#8a7a5c");     // Schleuse zur Eider
+  g += r(14.95, 24.98, 1.1, .14, "#8a7a5c");                                           // Siel
+  // Stege im alten Hafen
+  for (const x of [2.5, 4.5, 6.5]) g += r(x - .06, 19, .12, 1.3, "#8a7a5c", 'opacity=".7"');
+  // Insel im Ostersielzug (Inselweg)
+  g += r(15.08, 12.08, .84, 3.84, green, 'rx=".35"');
+  for (const y of [12.6, 13.6, 14.6, 15.4]) g += `<circle cx="15.5" cy="${y}" r=".2" fill="#2f5a3c"/>`;
+  // Straßen
+  g += r(3.36, 2, .28, 6, road) + r(4, 3.36, 10, .28, road) + r(4, 5.36, 10, .28, road);   // Am Westersielzug, Flachsblumen-/Kaneelstr., Lilienstraßen
+  g += r(4, 11.36, 10, .28, road) + r(4, 13.36, 10, .28, road) + r(8.36, 9, .28, 6, road);  // Westermarkt-, Westerhafenstr., Prinzenstraße
+  g += r(2, 16.3, 12, .4, road);                                                            // Am Deich
+  g += r(0, 17.3, 18, .5, bigroad);                                                         // Tönninger Straße (B 202)
+  g += r(10.36, 18, .28, 7, road) + r(.36, 22, .28, 3, road);                               // Halbmond, Zum Hafen
+  g += r(15, 7.36, 3, .28, bigroad) + r(15, 10.36, 3, .28, road);                           // Schleswiger Straße, Am Ostersielzug
+  const free = (x, y) => (x >= 8 && x <= 9 && y >= 3 && y <= 7) || (x >= 7 && x <= 9 && y >= 9 && y <= 10);
+  for (let y = 3; y < 15; y++) for (let x = 4; x < 14; x++) {
+    if (W[y][x] || free(x, y) || y === 3 || y === 5 || y === 11 || y === 13 || x === 8 && y > 8) continue;
+    const tone = (x * 5 + y * 3) % 4;   // Backsteinhäuser, von oben gesehen
+    g += r(x + .08, y + .1, .84, .8, ["#5a3a34", "#4e3631", "#604139", "#473330"][tone], 'rx=".06"');
+    g += `<path d="M${x + .14} ${y + .5}h.72" stroke="#7a554b" stroke-width=".07"/>`;
+  }
+  for (let y = 4; y < 10; y++) for (let x = 15; x < 18; x++) if (y !== 7) g += r(x + .12, y + .12, .76, .76, "#34434f", 'rx=".08"');
+  for (const [x, y] of [[11, 19], [12, 19], [11, 21], [12, 21], [8, 20], [8, 22]]) g += r(x + .12, y + .12, .76, .76, "#34434f", 'rx=".08"');
+  // Stadtfeld nördlich, Markt südlich des Mittelburggrabens
+  g += r(8.08, 3.08, 1.84, 4.84, "#24402f", 'rx=".2"');
+  for (const [x, y] of [[8.5, 3.6], [9.5, 4.6], [8.5, 5.6], [9.5, 6.6]]) g += `<circle cx="${x}" cy="${y}" r=".2" fill="#2f5a3c"/>`;
+  g += r(7.08, 9.08, 2.84, 1.84, "#3a4a56", 'rx=".18"');
+  // Kirchen
+  for (const [x, y] of [[6.5, 6.5], [10.5, 14.5], [4.5, 14.5]]) g += r(x - .38, y - .38, .76, .76, "#6b5a48", 'rx=".1"') + `<path d="M${x} ${y - .3}v.6M${x - .2} ${y - .1}h.4" stroke="#e8d7a8" stroke-width=".09"/>`;
+  // Brücken
+  g += r(-.05, 8.4, 3.1, .2, "#5b86c9", 'opacity=".85"');                                     // über die Treene nach Seebüll
+  for (const x of [8.4, 11.4]) g += r(x, 7.95, .2, 1.1, "#8a7a5c", 'opacity=".6"');           // über den Mittelburggraben
+  g += r(13.95, 7.4, 1.1, .2, "#8a7a5c", 'opacity=".7"');
+  g += r(-.05, 17.25, 2.1, .6, "#6a7a88", 'opacity=".8"') + r(14.95, 17.25, 1.1, .6, "#6a7a88", 'opacity=".8"'); // Tönninger Straße über die Gewässer
+  const t = (x, y, s, txt, rot = 0, fill = "#9cc4e4") => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" font-style="italic" text-anchor="middle" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ""}>${txt}</text>`;
+  g += t(9, .9, .75, "Treene") + t(1.5, 5.6, .6, "Treene", -90) + t(9, 25.7, .55, "Eider");
+  g += t(.6, 13.3, .42, "Westersielzug", -90, "#b9dcf5") + t(3.62, 12.8, .36, "Fürstenburggraben", -90, "#b9dcf5");
+  g += t(6, 8.66, .44, "Mittelburggraben", 0, "#b9dcf5") + t(14.64, 6, .42, "Ostersielzug", -90, "#b9dcf5");
+  g += t(9, 2.68, .38, "Am Treenefeld", 0, "#9fc79f") + t(9.3, 5.25, .32, "Stadtfeld", -90, "#9fc79f");
+  g += t(8.5, 10.16, .5, "Markt", 0, "#cbb98f") + t(8.62, 12.8, .26, "Prinzenstr.", -90, "#8fa3b3");
+  g += t(2.6, 13, .34, "Eiland", -90, "#9fc79f") + t(15.62, 14, .3, "Insel", -90, "#9fc79f");
+  g += t(16.5, 2.85, .32, "Großer Garten", 0, "#9fc79f") + t(16.5, 7.25, .26, "Schleswiger Str.", 0, "#8fa3b3");
+  g += t(8, 16.62, .3, "Am Deich", 0, "#c9d3dc") + t(9, 17.68, .34, "Tönninger Straße", 0, "#dde4ea");
+  g += t(4, 20.75, .5, "Alter Hafen", 0, "#b9dcf5") + t(12, 20.5, .38, "Halbmond", 0, "#9fc79f") + t(1, 23.5, .26, "Zum Hafen", -90, "#8fa3b3");
+  g += t(3, 25.68, .3, "Schleuse", 0, "#cbb98f") + t(15.5, 25.68, .3, "Siel", 0, "#cbb98f");
+  g += t(12.5, 25.94, .22, "Karte: © OpenStreetMap-Mitwirkende", 0, "#7a8a98");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${h}" font-family="system-ui,sans-serif">${g}</svg>`;
+  return MAP_URL = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+function boardEl(opts) {
+  const wrap = el("div", "board-wrap" + (opts.mini ? " mini" : ""));
+  const cols = el("div", "cols"), rows = el("div", "rows");
+  for (let i = 0; i < N; i++) cols.append(el("div", "lbl", COLS[i]));
+  for (let i = 0; i < NH; i++) rows.append(el("div", "lbl", String(i + 1)));
+  const fried = isFried(), gap = fried ? "0" : (opts.mini ? "1px" : "2px");
+  const b = el("div", "board" + (fried ? " map" : "") + (opts.cls ? " " + opts.cls : ""));
+  for (const e of [b, cols]) e.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  for (const e of [b, rows]) e.style.gridTemplateRows = `repeat(${NH},1fr)`;
+  b.style.aspectRatio = `${N} / ${NH}`;
+  for (const e of [b, cols, rows]) e.style.gap = gap;
+  if (fried) b.style.backgroundImage = mapUrl();
+  for (let y = 0; y < NH; y++) for (let x = 0; x < N; x++) {
+    if (!WATER[y][x]) { b.append(el("div", "land")); continue; }
+    const w = WATER[y][x];
+    const c = el("button", "cell" + (w === "T" ? " treene" : w === "G" ? " gracht" : "")); c.type = "button";
+    c.setAttribute("aria-label", COLS[x] + (y + 1) + (w === "T" ? ", Treene" : w === "G" ? ", Gracht" : ""));
+    const extra = opts.cell(x, y); if (extra) c.className += " " + extra;
+    if (opts.onTap) c.onclick = () => opts.onTap(x, y); else c.tabIndex = -1;
+    b.append(c);
+  }
+  wrap.append(el("div"), cols, rows, b); return wrap;
+}
+function treeEl(opts) {
+  const wrap = el("div", "tree-wrap" + (opts.mini ? " mini" : ""));
+  wrap.append(el("div", "tree-top", "★"));
+  const b = el("div", "tree" + (opts.cls ? " " + opts.cls : ""));
+  for (let y = 0; y < TW; y++) for (let x = 0; x < TW; x++) {
+    if (!TREE.has(x + "," + y)) { b.append(el("div", "void")); continue; }
+    const c = el("button", "cell"); c.type = "button"; c.setAttribute("aria-label", "Zweig " + (x + 1) + "-" + (y + 1));
+    const extra = opts.cell(x, y); if (extra) c.className += " " + extra;
+    if (extra && extra.includes("ball")) c.style.setProperty("--bc", ballColor(x, y));
+    if (opts.onTap) c.onclick = () => opts.onTap(x, y); else c.tabIndex = -1;
+    b.append(c);
+  }
+  wrap.append(b, el("div", "trunk")); return wrap;
+}
+/* In Friedrichstadt steht das Herz für „I love it“: ein Treffer heißt „Herz angekommen!“, ein volles Boot ist „ganz begeistert“. */
+const FW = (fried, other) => isFried() ? fried : other;
+function fleetChips(sunkIdx, label) {
+  const f = el("div", "fleet");
+  boatGroups().forEach(g => {
+    const n = g.idx.filter(i => sunkIdx.includes(i)).length, down = n === g.idx.length;
+    const c = el("div", "chip" + (down ? " down" : "")); const w = FW("begeistert", "verliebt"); c.title = g.name + (g.idx.length > 1 ? ` (${n} von ${g.idx.length} ${w})` : down ? ` (${w})` : "");
+    c.append(el("b", null, g.name)); for (let k = 0; k < g.l; k++) c.append(el("i"));
+    if (g.idx.length > 1) c.append(el("small", null, `${n}/${g.idx.length}`));
+    f.append(c);
+  });
+  return f;
+}
+
+function render() {
+  document.body.classList.toggle("xmas", isTree());
+  document.body.dataset.scene = String(S.scene % SCENES.length);
+  $app.replaceChildren(header());
+  ({ menu: viewMenu, lobby: viewLobby, pair: viewPair, place: viewPlace, battle: viewBattle, challenge: viewChallenge, cgame: viewCGame }[S.view])();
+}
+
+function viewMenu() {
+  const s = el("div", "stack");
+  s.append(el("h1", null, isTree() ? "Schmück deinen Baum. Lass ihre Sterne leuchten." : "Versteck deine Boote. Gewinn ihre Herzen."));
+  s.append(el("p", "muted", "Für 2 bis 4 Handys. Im selben WLAN verbindet ihr euch per QR-Code, ganz ohne Internet. Wer woanders ist, bekommt eine Einladung per Link."));
+  const pick = el("div", "theme-pick");
+  [["boats", "⛵ Boote"], ["fried", "🏘️ Friedrichstadt"], ["tree", "🎄 Weihnachts\u00ADbaum"]].forEach(([v, t]) => {
+    const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(S.theme === v));
+    b.onclick = () => { S.theme = v; store.set("theme", v); render(); }; pick.append(b);
+  });
+  let preview;
+  if (isTree()) { const demo = new Set(randomBalls()); preview = treeEl({ mini: true, cls: "locked", cell: (x, y) => demo.has(key(x, y)) ? "ball" : "" }); }
+  else {
+    const demo = randomFleet();
+    preview = boardEl({ cell: (x, y) => demo.some(sh => shipCells(sh).some(([a, b]) => a === x && b === y)) ? "ship" : "", cls: "locked" });
+    preview.style.maxWidth = isFried() ? "300px" : "260px"; preview.style.alignSelf = "center";
+  }
+  const nameIn = el("input"); nameIn.id = "playerName"; nameIn.className = "name-in"; nameIn.maxLength = 16; nameIn.placeholder = "Dein Name"; nameIn.value = S.name;
+  nameIn.setAttribute("aria-label", "Dein Name"); nameIn.oninput = () => { S.name = nameIn.value; store.set("name", S.name); };
+  const b1 = el("button", "btn primary"); b1.type = "button"; b1.append("Spiel erstellen", el("span", null, PREVIEW ? "Mit einem oder mehreren Computer-Mitspielern" : "Du bist Gastgeber und holst Handys oder Computer dazu"));
+  b1.onclick = () => { hostInit(); render(); };
+  const b2 = el("button", "btn"); b2.type = "button"; b2.append("Spiel beitreten", el("span", null, "Scanne den QR-Code auf dem anderen Handy"));
+  b2.onclick = () => startGuest();
+  const b3 = el("button", "btn"); b3.type = "button"; b3.append("Mit dem Computer spielen", el("span", null, "Zum Üben, allein auf diesem Handy"));
+  b3.onclick = () => { hostInit(); addAI(); hostStartRound(); };
+  const b4 = el("button", "btn challenge"); b4.type = "button"; b4.append("🏆 Challenge accepted", el("span", null, "Friedrichstadt: Wer findet alle Boote mit den wenigsten Versuchen?"));
+  b4.onclick = () => chEnter();
+  const rules = el("details", "panel"); rules.append(el("summary", null, "Spielregeln"));
+  const ul = el("ul", "rules");
+  (isTree() ? ["Jeder hängt heimlich 24 Kugeln in seinen Weihnachtsbaum.",
+   "Ihr seid reihum dran und schickt ein Herz in den Baum eines Mitspielers. Wem, entscheidest du selbst.",
+   "Hängt dort keine Kugel, bleibt ein rotes Herz im Zweig. Triffst du eine Kugel, strahlt ein goldener Stern auf und du darfst gleich noch ein Herz schicken.",
+   "Sind alle 24 Kugeln eines Baums gefunden, ist dieser Spieler raus. Wer als Letzter noch versteckte Kugeln hat, gewinnt.",
+   "Jede Runde gibt es einen neuen Hintergrund."] : [isFried() ? "Jeder versteckt 21 Boote in Friedrichstadt: die Jupiter (4 Felder), die nur auf der Treene fährt, dazu Friedrichstadt (3), Klein Amsterdam (3), Klein Venedig (2), Seerose (2), Stapelholm (2), 10 Tretboote und 5 Elektroboote (je 1 Feld). Diese dürfen überall aufs Wasser: Treene, Grachten und alter Hafen. Kartengrundlage: © OpenStreetMap-Mitwirkende."
+     : "Jeder versteckt 5 Boote: ein Traumschiff (5), ein Segelboot (4), zwei Ruderboote (3) und ein Tretboot (2).",
+   "Boote liegen waagerecht oder senkrecht und brauchen etwas Platz: Sie dürfen sich nicht berühren, auch nicht über Eck.",
+   "Ihr seid reihum dran und schickt ein Herz aufs Wasser eines Mitspielers. Wem, entscheidest du selbst. Kommt es bei einem Boot an, darfst du gleich noch eins schicken.",
+   FW("Kommt ein Herz an, heißt es „Herz angekommen!“. Liegt auf jedem Feld eines Boots ein Herz, ist es ganz begeistert. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser.", "Liegt auf jedem Feld eines Boots ein Herz, hat es sich in dich verliebt. Das Wasser drumherum wird automatisch markiert. Herzen gehen nur aufs Wasser."),
+   FW("Sind alle Boote eines Spielers begeistert, ist er raus. Wer als Letzter noch unentdeckte Boote hat, gewinnt.", "Sind alle Boote eines Spielers verliebt, ist er raus. Wer als Letzter noch freie Boote hat, gewinnt.")]).forEach(t => ul.append(el("li", null, t)));
+  rules.append(ul);
+  if (PREVIEW) { const n = el("div", "banner"); n.append(el("span", null, "In dieser Vorschau spielst du mit Computer-Mitspielern. Mit mehreren Handys klappt es in der installierten Web-App.")); s.append(nameIn, pick, preview, n, b3, ...(isFried() ? [b4] : []), b1, rules); }
+  else s.append(nameIn, pick, preview, b1, b2, b3, ...(isFried() ? [b4] : []), rules);
+  $app.append(s);
+}
+
+/* ---------- Platzieren ---------- */
+function viewTreePlace() {
+  const s = el("div", "stack");
+  s.append(el("h2", null, "Baum schmücken"));
+  const set = new Set(S.balls), n = set.size, locked = S.ready;
+  s.append(el("p", "muted", n < BALLS ? "Tippe auf die Zweige, um Kugeln aufzuhängen. Nochmal tippen nimmt sie wieder ab." : "Alle Kugeln hängen. Wenn dir dein Baum gefällt, tippe auf „Bereit“."));
+  const info = el("div", "row"); info.style.justifyContent = "space-between"; info.style.alignItems = "center";
+  info.append(el("span", "counter", `${n} / ${BALLS} Kugeln`), el("span", "scene-name", SCENES[S.scene % SCENES.length]));
+  s.append(info);
+  s.append(treeEl({ cls: locked ? "locked" : "", cell: (x, y) => set.has(key(x, y)) ? "ball" : "",
+    onTap: locked ? null : (x, y) => {
+      const k = key(x, y);
+      if (set.has(k)) S.balls = S.balls.filter(b => b !== k);
+      else if (n >= BALLS) { toast("Alle 24 Kugeln hängen schon. Nimm erst eine ab."); return; }
+      else S.balls = [...S.balls, k];
+      render();
+    } }));
+  const r = el("div", "row");
+  const rnd = el("button", "btn small", "Zufällig"); rnd.type = "button"; rnd.onclick = () => { S.balls = randomBalls(); render(); };
+  const clr = el("button", "btn small", "Abnehmen"); clr.type = "button"; clr.onclick = () => { S.balls = []; render(); };
+  const bg = el("button", "btn small", "Hintergrund wechseln"); bg.type = "button"; bg.onclick = () => { S.scene++; if (S.host) broadcast({ t: "scene", v: S.scene }); else sendDC(hostDC, { t: "scene", v: S.scene }); render(); };
+  rnd.disabled = clr.disabled = locked;
+  r.append(rnd, clr, bg); s.append(r);
+  const go = el("button", "btn primary"); go.type = "button";
+  const waiting = S.players.filter(p => !p.gone && p.id !== S.me && !S.readyIds.includes(p.id)).map(p => p.name);
+  const wt = waiting.length ? "Noch nicht bereit: " + waiting.join(", ") : (S.ready ? "Gleich geht's los" : "Alle anderen sind bereit");
+  if (S.ready) { go.append("Warte auf Mitspieler …", el("span", null, wt)); go.disabled = true; }
+  else go.append("Bereit", el("span", null, wt));
+  go.disabled = go.disabled || n < BALLS;
+  go.onclick = () => imReady();
+  s.append(go);
+  if (S.lostHost) s.prepend(lostBanner());
+  $app.append(s);
+}
+function viewPlace() {
+  if (isTree()) return viewTreePlace();
+  const s = el("div", "stack");
+  s.append(el("h2", null, "Boote verstecken"));
+  const placedCount = S.ships.filter(Boolean).length;
+  s.append(el("p", "muted", placedCount < FLEET.length
+    ? (isFried() && S.sel != null && BOATS[S.sel] ? (BOATS[S.sel].on === "T" ? "Die Jupiter fährt nur auf der Treene. Tippe auf die Treene." : `${BOATS[S.sel].name}: tippe aufs Wasser, in eine Gracht, auf die Treene oder in den Hafen.`) + " Ein gesetztes Boot nimmst du durch Antippen wieder auf."
+       : "Wähle ein Boot und tippe aufs Wasser. Tippe ein gesetztes Boot an, um es wieder aufzunehmen.")
+    : "Alles gesetzt. Wenn du zufrieden bist, tippe auf „Bereit“."));
+  // Schiffsauswahl
+  const tray = el("div", "fleet");
+  boatGroups().forEach(g => {
+    const left = g.idx.filter(i => !S.ships[i]), selHere = g.idx.includes(S.sel) && !S.ships[S.sel];
+    const c = el("button", "chip" + (left.length ? "" : " placed") + (selHere ? " sel" : ""));
+    c.type = "button"; c.title = g.name + (g.idx.length > 1 ? ` (${left.length} von ${g.idx.length} noch zu setzen)` : left.length ? "" : " (gesetzt)");
+    c.append(el("b", null, g.name)); for (let k = 0; k < g.l; k++) c.append(el("i"));
+    if (g.idx.length > 1) c.append(el("small", null, `${left.length}×`));
+    // Antippen wählt das nächste freie Boot der Gruppe. Sind alle gesetzt, wird das letzte wieder aufgenommen.
+    c.onclick = () => { if (left.length) S.sel = left[0]; else { const j = g.idx[g.idx.length - 1]; S.ships[j] = null; S.sel = j; } render(); };
+    tray.append(c);
+  });
+  s.append(tray);
+  const occ = new Map(); S.ships.forEach((sh, i) => sh && shipCells(sh).forEach(([x, y]) => occ.set(key(x, y), i)));
+  const locked = S.ready;
+  s.append(boardEl({
+    cls: locked ? "locked" : "",
+    cell: (x, y) => occ.has(key(x, y)) ? "ship" : "",
+    onTap: locked ? null : (x, y) => {
+      const k = key(x, y);
+      if (occ.has(k)) { const i = occ.get(k); S.ships[i] = null; S.sel = i; render(); return; }
+      if (S.sel == null || S.ships[S.sel]) return;
+      const cand = { l: FLEET[S.sel], h: S.horiz, x, y };
+      // passt es nicht, versuche das Schiff so zu verschieben, dass es am Rand endet
+      const tries = [cand];
+      if (S.horiz) tries.push({ ...cand, x: N - cand.l }); else tries.push({ ...cand, y: NH - cand.l });
+      tries.push({ ...cand, h: !S.horiz });
+      // auch etwas nach links/oben verschieben, damit das Boot in die Gracht passt
+      for (let d = 1; d < cand.l; d++) tries.push(S.horiz ? { ...cand, x: x - d } : { ...cand, y: y - d }, !S.horiz ? { ...cand, h: true, x: x - d } : { ...cand, h: false, y: y - d });
+      const ok = tries.find(t => (t.h ? t.x <= x && x < t.x + t.l && t.y === y : t.y <= y && y < t.y + t.l && t.x === x) && fits(S.ships, t, null, S.sel));
+      if (!ok) {
+        const want = BOATS[S.sel].on, here = waterAt(x, y);
+        toast(!here ? "Boote liegen nur auf dem Wasser." : want === "T" && here !== "T" ? "Die Jupiter fährt nur auf der Treene." : "Da ist kein Platz. Boote dürfen sich nicht berühren.");
+        return;
+      }
+      S.ships[S.sel] = ok;
+      const next = FLEET.findIndex((_, i) => !S.ships[i]); S.sel = next < 0 ? null : next;
+      render();
+    }
+  }));
+  const r = el("div", "row");
+  const rot = el("button", "btn small", S.horiz ? "Ausrichtung: waagerecht ↔" : "Ausrichtung: senkrecht ↕"); rot.type = "button";
+  rot.onclick = () => { S.horiz = !S.horiz; render(); };
+  const rnd = el("button", "btn small", "Zufällig"); rnd.type = "button";
+  rnd.onclick = () => { S.ships = randomFleet(); S.sel = null; render(); };
+  const clr = el("button", "btn small", "Leeren"); clr.type = "button";
+  clr.onclick = () => { S.ships = []; S.sel = 0; render(); };
+  rot.disabled = rnd.disabled = clr.disabled = locked;
+  r.append(rot, rnd, clr); s.append(r);
+  const go = el("button", "btn primary"); go.type = "button";
+  const waiting = S.players.filter(p => !p.gone && p.id !== S.me && !S.readyIds.includes(p.id)).map(p => p.name);
+  const wt = waiting.length ? "Noch nicht bereit: " + waiting.join(", ") : (S.ready ? "Gleich geht's los" : "Alle anderen sind bereit");
+  if (S.ready) { go.append("Warte auf Mitspieler …", el("span", null, wt)); go.disabled = true; }
+  else go.append("Bereit", el("span", null, wt));
+  go.disabled = go.disabled || placedCount < FLEET.length;
+  go.onclick = () => imReady();
+  s.append(go);
+  if (S.lostHost) s.prepend(lostBanner());
+  $app.append(s);
+}
+
+/* ---------- Offline-Verbindung (WebRTC, Signal per QR-Code) ---------- */
+const FP = { x: "actpass", a: "active", p: "passive" };
+/* Über das Internet: öffentliche STUN-Server verraten jedem Handy seine Adresse von außen. Kein eigener Server nötig,
+   aber ohne Weiterleitungs-Server (TURN) klappt es nicht in jedem Mobilfunknetz. Im WLAN-Modus bleibt alles offline. */
+const STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
+const iceCfg = net => ({ iceServers: net ? STUN : [] });
+function b64u(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return [...atob(s)].map(c => c.charCodeAt(0)); }
+function encodeDesc(desc, net) {
+  const L = desc.sdp.split(/\r?\n/); const get = p => (L.find(l => l.startsWith(p)) || "").slice(p.length).trim();
+  const fp = get("a=fingerprint:sha-256").split(":").map(h => parseInt(h, 16));
+  const setup = Object.keys(FP).find(k => FP[k] === get("a=setup:")) || "x";
+  const host = [], pub = [];
+  for (const l of L) {
+    if (!l.startsWith("a=candidate:")) continue;
+    const p = l.slice(12).split(" ");
+    if (p[1] !== "1" || p[2].toLowerCase() !== "udp") continue;
+    const c = p[4] + "_" + p[5];
+    if (p[7] === "srflx") { if (!pub.includes("!" + c)) pub.push("!" + c); }   // Adresse von außen (über STUN)
+    else if (!host.includes(c)) host.push(c);
+  }
+  const cands = [...host.slice(0, pub.length ? 4 : 6), ...pub.slice(0, 3)];
+  if (!cands.length) throw new Error("nocand");
+  return ["KW1", desc.type === "offer" ? "o" : "a", get("a=mid:"), setup, get("a=ice-ufrag:"), get("a=ice-pwd:"), b64u(fp), cands.join("*"), ...(net ? ["n"] : [])].join("|");
+}
+function decodeDesc(code) {
+  code = safeDecode(code.trim()); const m = code.match(/KW1\|[^\s"'#&]+/); if (!m) throw new Error("badcode");
+  const p = m[0].split("|"); if (p.length < 8) throw new Error("badcode");
+  const [, t, mid, setup, ufrag, pwd, fpb, cs] = p;
+  const fp = unb64u(fpb).map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(":");
+  const net = p[8] === "n" || cs.includes("!");
+  const cand = cs.split("*").map((c, i) => { const pub = c.startsWith("!"); if (pub) c = c.slice(1); const j = c.lastIndexOf("_");
+    return `a=candidate:${i + 1} 1 udp ${(pub ? 1686052607 : 2122260223) - i * 256} ${c.slice(0, j)} ${c.slice(j + 1)} typ host generation 0`; });
+  const sdp = ["v=0", "o=- 4611731400430051336 2 IN IP4 127.0.0.1", "s=-", "t=0 0", `a=group:BUNDLE ${mid}`, "a=msid-semantic: WMS",
+    "m=application 9 UDP/DTLS/SCTP webrtc-datachannel", "c=IN IP4 0.0.0.0", ...cand,
+    `a=ice-ufrag:${ufrag}`, `a=ice-pwd:${pwd}`, "a=ice-options:trickle", `a=fingerprint:sha-256 ${fp}`, `a=setup:${FP[setup]}`,
+    `a=mid:${mid}`, "a=sctp-port:5000", "a=max-message-size:262144", ""].join("\r\n");
+  return { type: t === "o" ? "offer" : "answer", sdp, net };
+}
+function safeDecode(s) { try { return decodeURIComponent(s); } catch { return s; } }
+function webrtcOk() { try { return typeof RTCPeerConnection === "function"; } catch { return false; } }
+function gathered(p) {
+  return new Promise(res => {
+    if (p.iceGatheringState === "complete") return res();
+    const t = setTimeout(res, 4000);
+    p.addEventListener("icegatheringstatechange", () => { if (p.iceGatheringState === "complete") { clearTimeout(t); res(); } });
+  });
+}
+
+/* ---------- Lobby ---------- */
+function viewLobby() {
+  const s = el("div", "stack");
+  if (S.lostHost) s.append(lostBanner());
+  s.append(el("h2", null, S.host ? "Wer spielt mit?" : "Du bist dabei!"));
+  s.append(el("p", "muted", S.host
+    ? `Bis zu ${MAX_PLAYERS} Spieler. Hol weitere Handys per QR-Code dazu oder füll mit Computer-Mitspielern auf.`
+    : `Warte, bis ${player(0)?.name || "der Gastgeber"} das Spiel startet.`));
+  if (S.host) {
+    const pick = el("div", "theme-pick");
+    [["boats", "⛵ Boote"], ["fried", "🏘️ Friedrichstadt"], ["tree", "🎄 Weihnachts\u00ADbaum"]].forEach(([v, t]) => {
+      const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(S.theme === v));
+      b.onclick = () => { S.theme = v; store.set("theme", v); hostLobby(); render(); }; pick.append(b);
+    });
+    s.append(pick);
+  } else s.append(el("p", "scene-name", isTree() ? "Variante: Weihnachtsbaum" : "Variante: Boote"));
+  const list = el("div", "players");
+  S.players.filter(p => !p.gone).forEach(p => {
+    const row = el("div", "prow");
+    const dot = el("i", "pdot"); dot.style.background = pcolor(p.id);
+    const nm = el("span", "pname", p.id === S.me ? p.name + " (du)" : p.name);
+    const kind = el("span", "muted", p.kind === "ai" ? "Computer" : p.id === 0 ? "Gastgeber" : "Handy");
+    row.append(dot, nm, kind);
+    if (S.host && p.kind === "ai") {
+      const x = el("button", "icon-btn", "✕"); x.type = "button"; x.title = p.name + " entfernen";
+      x.onclick = () => { S.players = S.players.filter(q => q.id !== p.id); hostLobby(); render(); }; row.append(x);
+    }
+    list.append(row);
+  });
+  s.append(list);
+  if (S.host) {
+    const full = S.players.filter(p => !p.gone).length >= MAX_PLAYERS;
+    const r = el("div", "row");
+    if (!PREVIEW) { const ph = el("button", "btn small", "+ Handy hier"); ph.type = "button"; ph.disabled = full; ph.title = "Im selben WLAN, per QR-Code"; ph.onclick = () => hostAddPhone(false); r.append(ph);
+      const pn = el("button", "btn small", "+ Per Link einladen"); pn.type = "button"; pn.disabled = full; pn.title = "Über das Internet, z. B. per WhatsApp"; pn.onclick = () => hostAddPhone(true); r.append(pn); }
+    const ai = el("button", "btn small", "+ Computer"); ai.type = "button"; ai.disabled = full; ai.onclick = () => { addAI(); render(); }; r.append(ai);
+    s.append(r);
+    const go = el("button", "btn primary"); go.type = "button";
+    go.append("Los geht's", el("span", null, S.players.length < 2 ? "Es braucht mindestens zwei Spieler" : `${S.players.length} Spieler`));
+    go.disabled = S.players.length < 2; go.onclick = () => hostStartRound();
+    s.append(go);
+  }
+  $app.append(s);
+}
+
+/* ---------- Gastgeber: Ablauf ---------- */
+const peers = new Map(); // id -> {pc, dc}
+let nextId = 1, pending = null, pendingShot = null;
+const AIF = new Map();   // id -> Flotte der Computer-Mitspieler
+function hostInit() {
+  closeAll(); S.host = true; S.me = 0; S.round = 0; S.lostHost = false; nextId = 1; AIF.clear();
+  S.players = [{ id: 0, name: myName(), kind: "host" }]; S.view = "lobby";
+}
+function addAI() {
+  const n = S.players.filter(p => p.kind === "ai").length + 1;
+  S.players.push({ id: nextId++, name: "Computer" + (n > 1 ? " " + n : ""), kind: "ai" }); hostLobby();
+}
+function pubPlayers() { return S.players.map(({ id, name, kind, out, gone }) => ({ id, name, kind, out: !!out, gone: !!gone })); }
+function hostLobby() { broadcast({ t: "lobby", players: pubPlayers(), theme: S.theme, scene: S.scene }); }
+function broadcast(m) { for (const [, p] of peers) sendDC(p.dc, m); }
+function sendTo(id, m) { const p = peers.get(id); if (p) sendDC(p.dc, m); }
+function sendDC(ch, m) { try { ch && ch.readyState === "open" && ch.send(JSON.stringify(m)); } catch {} }
+function hostStartRound() {
+  S.players = S.players.filter(p => !p.gone);
+  S.players.forEach(p => { p.out = false; });
+  if (S.players.length < 2) { S.view = "lobby"; render(); toast("Es braucht mindestens zwei Spieler."); return; }
+  S.readyIds = []; S.scene = S.round;
+  for (const p of S.players) if (p.kind === "ai") { AIF.set(p.id, armFleet(isTree() ? ballsToShips(randomBalls()) : randomFleet())); S.readyIds.push(p.id); }
+  hostLobby();
+  broadcast({ t: "place", round: S.round, scene: S.scene, theme: S.theme, ready: S.readyIds });
+  newRound();
+}
+function hostReady(id) {
+  if (id != null && !S.readyIds.includes(id)) S.readyIds.push(id);
+  broadcast({ t: "ready", ids: S.readyIds });
+  const all = S.players.filter(p => !p.gone).every(p => S.readyIds.includes(p.id));
+  if (all && S.view === "place" && S.ready) {
+    const order = S.players.filter(p => !p.gone);
+    const turn = order[S.round % order.length].id;
+    broadcast({ t: "battle", turn }); startBattle(turn);
+  } else render();
+}
+function hostShot(from, target, x, y) {
+  if (S.over || S.turn !== from || pendingShot || from === target) return;
+  const tp = player(target); if (!tp || tp.out || tp.gone) return;
+  if (!validCell(x, y) || (S.boards[target] && S.boards[target].has(key(x, y)))) return;
+  if (target === 0) return hostResult(from, target, resolveShot(S.fleet, x, y));
+  if (tp.kind === "ai") return hostResult(from, target, resolveShot(AIF.get(target), x, y));
+  pendingShot = { from, target, x, y };
+  sendTo(target, { t: "shot", from, x, y });
+}
+function hostResult(from, target, r) {
+  const m = { t: "res", from, target, x: r.x, y: r.y, r: r.r, ship: r.ship || null, i: r.i, out: !!r.over };
+  broadcast(m); applyRes(m);
+  const left = alive();
+  if (left.length <= 1) { const w = left[0] ? left[0].id : from; broadcast({ t: "end", winner: w }); applyEnd(w); return; }
+  const next = r.r === "miss" ? nextAfter(from) : from;
+  broadcast({ t: "turn", id: next }); applyTurn(next);
+}
+function nextAfter(id) {
+  const ps = S.players, i = ps.findIndex(p => p.id === id);
+  for (let k = 1; k <= ps.length; k++) { const p = ps[(i + k) % ps.length]; if (!p.out && !p.gone) return p.id; }
+  return id;
+}
+function hostOnMsg(id, m) {
+  if (m.t === "hello") {
+    if (!pending || pending.id !== id) return;
+    peers.set(id, pending); pending = null; clearTimeout(ctTimer);
+    const name = String(m.name || "").trim().slice(0, 16) || "Spieler " + (S.players.length + 1);
+    S.players.push({ id, name, kind: "phone" });
+    sendTo(id, { t: "welcome", you: id });
+    hostLobby(); S.view = "lobby"; buzz(60); toast(name + " ist dabei ♥"); render();
+  }
+  else if (m.t === "ready") hostReady(id);
+  else if (m.t === "shot") hostShot(id, m.target | 0, m.x | 0, m.y | 0);
+  else if (m.t === "res") {
+    if (!pendingShot || pendingShot.target !== id) return;
+    const ps = pendingShot; pendingShot = null;
+    const ship = Array.isArray(m.ship) ? m.ship.slice(0, 5).map(c => [c[0] | 0, c[1] | 0]) : null;
+    const r = m.r === "hit" || m.r === "sunk" ? m.r : "miss";
+    hostResult(ps.from, id, { x: ps.x, y: ps.y, r, ship: r === "sunk" ? ship : null, i: m.i | 0, over: !!m.over });
+  }
+  else if (m.t === "scene") { S.scene = Math.max(0, m.v | 0); broadcast({ t: "scene", v: S.scene }); render(); }
+  else if (m.t === "bye") hostPeerGone(id);
+}
+function hostPeerGone(id) {
+  if (pending && pending.id === id && !peers.has(id)) return;
+  const p = player(id); const peer = peers.get(id);
+  if (peer) { peers.delete(id); try { peer.dc.close(); peer.pc.close(); } catch {} }
+  if (!p || p.gone) return;
+  p.gone = true; p.out = true;
+  toast(p.name + " hat das Spiel verlassen");
+  if (S.view !== "battle") { S.players = S.players.filter(q => q.id !== id); S.readyIds = S.readyIds.filter(r => r !== id); hostLobby(); if (S.view === "place") hostReady(null); else render(); return; }
+  hostLobby();
+  if (S.over) { render(); return; }
+  if (pendingShot && pendingShot.target === id) pendingShot = null;
+  const left = alive();
+  if (left.length <= 1) { const w = left[0] ? left[0].id : 0; broadcast({ t: "end", winner: w }); applyEnd(w); return; }
+  const next = S.turn === id ? nextAfter(id) : S.turn;
+  broadcast({ t: "turn", id: next }); applyTurn(next);
+}
+async function hostAddPhone(net) {
+  if (!webrtcOk()) { toast("Dieser Browser kann keine direkte Verbindung aufbauen."); return; }
+  dropPending();
+  S.view = "pair"; S.pair = { step: 1, code: "", err: "", net: !!net }; render();
+  const id = nextId++;
+  try {
+    const pc = new RTCPeerConnection(iceCfg(net));
+    const dc = pc.createDataChannel("sh", { ordered: true });
+    pending = { id, pc, dc };
+    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } hostOnMsg(id, m); };
+    dc.onclose = () => hostPeerGone(id);
+    pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState)) hostPeerGone(id); };
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+    if (!pending || pending.id !== id) return;
+    S.pair.code = encodeDesc(pc.localDescription, net);
+  } catch (e) { S.pair.err = e.message === "nocand" ? (net ? "Keine Verbindung gefunden. Ist das Handy online?" : "Kein WLAN gefunden. Ist das Handy mit einem WLAN oder Hotspot verbunden?") : "Konnte keinen Code erstellen."; }
+  render();
+}
+async function hostGotAnswer(code) {
+  try { const d = decodeDesc(code); if (d.type !== "answer") throw new Error("type"); if (!pending) throw new Error("gone"); await pending.pc.setRemoteDescription(d); S.pair.step = 3; S.pair.err = ""; }
+  catch (e) { S.pair.err = e.message === "type" ? "Das war der falsche Code. Scanne den Code, den das andere Handy jetzt zeigt." : "Der Code konnte nicht gelesen werden."; }
+  render(); connectTimeout();
+}
+function dropPending() { if (pending) { try { pending.dc.close(); pending.pc.close(); } catch {} pending = null; } }
+
+/* ---------- Mitspieler-Handy ---------- */
+let hostPC = null, hostDC = null;
+function startGuest(code) {
+  if (!webrtcOk()) { toast("Dieser Browser kann keine direkte Verbindung aufbauen."); return; }
+  closeAll(); S.host = false; S.me = -1; S.players = []; S.lostHost = false; S.view = "pair"; S.pair = { step: 1, code: "", err: "" }; render();
+  if (code) guestGotOffer(code); else openScanner(guestGotOffer);
+}
+async function guestGotOffer(code) {
+  try {
+    const d = decodeDesc(code); if (d.type !== "offer") throw new Error("type");
+    closeAll();
+    S.pair.net = d.net;
+    const pc = hostPC = new RTCPeerConnection(iceCfg(d.net));
+    pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState)) guestLost(); };
+    pc.ondatachannel = e => {
+      const ch = hostDC = e.channel;
+      ch.onopen = () => { sendDC(ch, { t: "hello", name: myName() }); S.view = "lobby"; buzz(60); toast("Verbunden!"); render(); };
+      ch.onclose = () => guestLost();
+      ch.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } guestOnMsg(m); };
+    };
+    await pc.setRemoteDescription(d); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+    S.pair.code = encodeDesc(pc.localDescription, d.net); S.pair.step = 2; S.pair.err = "";
+  } catch (e) {
+    S.pair.err = e.message === "type" ? "Das ist ein Antwort-Code. Scanne den Code auf dem Handy, das das Spiel erstellt hat."
+      : e.message === "nocand" ? "Kein WLAN gefunden. Ist das Handy mit einem WLAN oder Hotspot verbunden?" : "Der Code konnte nicht gelesen werden.";
+  }
+  render(); if (S.pair.step === 2) connectTimeout();
+}
+function guestLost() {
+  if (S.host || S.lostHost || S.view === "menu" || S.view === "pair") return;
+  S.lostHost = true; render();
+}
+function guestOnMsg(m) {
+  if (m.t === "welcome") { S.me = m.you | 0; render(); }
+  else if (m.t === "lobby") {
+    S.players = Array.isArray(m.players) ? m.players.slice(0, MAX_PLAYERS).map(p => ({ id: p.id | 0, name: String(p.name || "").slice(0, 16), kind: ["host", "ai", "phone"].includes(p.kind) ? p.kind : "phone", out: !!p.out, gone: !!p.gone })) : S.players;
+    if (S.view === "lobby") { S.theme = m.theme; S.scene = Math.max(0, m.scene | 0); }
+    render();
+  }
+  else if (m.t === "place") { S.theme = m.theme; S.round = m.round | 0; S.scene = Math.max(0, m.scene | 0); S.readyIds = Array.isArray(m.ready) ? m.ready.map(v => v | 0) : []; newRound(); }
+  else if (m.t === "ready") { S.readyIds = Array.isArray(m.ids) ? m.ids.map(v => v | 0) : []; if (S.view === "place") render(); }
+  else if (m.t === "battle") startBattle(m.turn | 0);
+  else if (m.t === "shot") {
+    if (S.view !== "battle" || !S.fleet) return;
+    const x = m.x | 0, y = m.y | 0; if (!validCell(x, y)) return;
+    const r = resolveShot(S.fleet, x, y);
+    sendDC(hostDC, { t: "res", r: r.r, ship: r.ship || null, i: r.i, over: !!r.over });
+  }
+  else if (m.t === "res") applyRes(m);
+  else if (m.t === "turn") applyTurn(m.id | 0);
+  else if (m.t === "end") applyEnd(m.winner | 0);
+  else if (m.t === "scene") { S.scene = Math.max(0, m.v | 0); render(); }
+}
+
+/* ---------- Spielzüge (alle Geräte) ---------- */
+function imReady() {
+  if (isTree()) { S.fleet = armFleet(ballsToShips(S.balls)); store.set("lastTree", S.balls); }
+  else { S.fleet = armFleet(S.ships); store.set("lastFleet-" + S.theme, S.ships); }
+  S.ready = true;
+  if (S.host) hostReady(0); else { sendDC(hostDC, { t: "ready" }); render(); }
+}
+function newRound() {
+  S.view = "place"; S.ready = false; S.over = null; S.winner = null;
+  const last = store.get("lastFleet-" + S.theme, null);
+  S.ships = Array.isArray(last) && last.length === FLEET.length && last.every((sh, i) => sh && sh.l === FLEET[i] && shipOk(sh, i)) ? last : []; S.sel = S.ships.length ? null : 0;
+  const lastT = store.get("lastTree", null);
+  S.balls = Array.isArray(lastT) && lastT.length === BALLS && lastT.every(k => TREE.has(k)) ? lastT : [];
+  render();
+}
+function startBattle(turn) {
+  S.view = "battle"; S.boards = {}; S.sunk = {};
+  S.players.forEach(p => { S.boards[p.id] = new Map(); S.sunk[p.id] = []; p.out = !!p.gone; });
+  S.over = null; S.winner = null; S.last = S.lastMine = null; S.busy = false; S.log = ""; pendingShot = null;
+  S.turn = turn; S.target = null; pickTarget();
+  render(); if (S.host) aiMaybe();
+}
+function pickTarget() {
+  const t = player(S.target);
+  if (t && t.id !== S.me && !t.out && !t.gone) return;
+  const others = S.players.filter(p => p.id !== S.me && !p.out && !p.gone);
+  S.target = others.length ? others[0].id : (S.players.find(p => p.id !== S.me) || {}).id;
+}
+function fireAt(x, y) {
+  const t = player(S.target);
+  if (S.turn !== S.me || S.busy || S.over || !t || t.out || t.gone || !validCell(x, y) || S.boards[S.target].has(key(x, y))) return;
+  S.busy = true;
+  if (S.host) hostShot(S.me, S.target, x, y); else sendDC(hostDC, { t: "shot", target: S.target, x, y });
+}
+function applyRes(m) {
+  const b = S.boards[m.target]; if (!b) return;
+  const k = key(m.x, m.y), mine = m.target === S.me, byMe = m.from === S.me;
+  if (isTree()) b.set(k, m.r === "miss" ? "heart" : "star");
+  else if (m.r === "miss") b.set(k, "miss");
+  else if (m.r === "hit") b.set(k, "hit");
+  else if (Array.isArray(m.ship)) {
+    around(m.ship).forEach(([a, c]) => { if (!b.has(key(a, c))) b.set(key(a, c), "water"); });
+    m.ship.forEach(([a, c]) => b.set(key(a, c), "sunk"));
+    const done = S.sunk[m.target];
+    let i = Number.isInteger(m.i) && FLEET[m.i] === m.ship.length && !done.includes(m.i) ? m.i : -1;
+    if (i < 0 && !isTree()) i = FLEET.findIndex((l, k) => l === m.ship.length && !done.includes(k));
+    done.push(i); m.name = BOATS[i] ? BOATS[i].name : "Ein Boot";
+  }
+  if (byMe) { S.busy = false; S.last = k; }
+  if (mine) S.lastMine = k;
+  const hit = m.r !== "miss";
+  if (byMe || mine) { tone(!hit ? "miss" : (m.r === "sunk" && !isTree()) || m.out ? "sunk" : "hit"); if (hit) buzz(mine ? 80 : 40); }
+  const word = isTree() ? (hit ? "★ Kugel gefunden" : "♥ daneben") : (m.r === "sunk" ? "♥ " + (m.name || "Ein Boot") + FW(" ist ganz begeistert!", " verliebt") : hit ? FW("♥ Herz angekommen!", "♥ Treffer") : "♥ daneben");
+  S.log = `${pname(m.from)} → ${m.target === S.me ? "dich" : pname(m.target)}: ${word}`;
+  if (!isTree() && m.r === "sunk") toast(isFried() ? (byMe ? `Ganz begeistert! ${m.name} ♥` : mine ? `Dein Boot „${m.name}“ ist ganz begeistert von ${pname(m.from)}` : S.log)
+    : byMe ? `${m.name} hat sich in dich verliebt ♥` : mine ? `Dein Boot „${m.name}“ hat sich in ${pname(m.from)} verliebt` : S.log);
+  if (isFried() && m.r === "hit" && byMe) toast("Herz angekommen! ♥");
+  if (m.out) {
+    const p = player(m.target); if (p) p.out = true;
+    toast(mine ? (isTree() ? "Alle deine Kugeln sind gefunden. Du schaust jetzt zu." : FW("Alle deine Boote sind ganz begeistert. Du schaust jetzt zu.", "Alle deine Boote sind verliebt. Du schaust jetzt zu."))
+      : `${pname(m.target)} ist raus`);
+  }
+  if (S.target === m.target && m.out) pickTarget();
+  render();
+}
+function applyTurn(id) {
+  S.turn = id; if (id !== S.me) S.busy = false;
+  if (id === S.me) { pickTarget(); if (S.players.length > 2) toast("Du bist dran ♥"); }
+  render(); if (S.host) aiMaybe();
+}
+function applyEnd(w) {
+  S.winner = w; S.over = w === S.me ? "win" : "lose"; S.busy = false;
+  if (S.host) S.round++;
+  render();
+}
+function hostNextRound() { if (S.host) { S.round = Math.max(S.round, 1); hostStartRound(); } }
+
+/* ---------- Computer-Mitspieler (laufen beim Gastgeber) ---------- */
+let aiTimer = 0;
+function aiMaybe() {
+  clearTimeout(aiTimer);
+  const p = player(S.turn);
+  if (!S.host || S.over || !p || p.kind !== "ai" || S.view !== "battle") return;
+  aiTimer = setTimeout(() => {
+    if (S.over || S.turn !== p.id) return;
+    const [target, x, y] = aiPick(p.id);
+    hostShot(p.id, target, x, y);
+  }, 800);
+}
+function aiPick(me) {
+  const targets = S.players.filter(p => p.id !== me && !p.out && !p.gone);
+  const freeOn = (b, x, y) => validCell(x, y) && !b.has(key(x, y));
+  if (!isTree()) {
+    for (const t of targets) {
+      const b = S.boards[t.id], hits = [];
+      b.forEach((v, k) => { if (v === "hit") hits.push(k.split(",").map(Number)); });
+      if (!hits.length) continue;
+      let c = [];
+      if (hits.length >= 2 && (hits.every(h => h[1] === hits[0][1]) || hits.every(h => h[0] === hits[0][0]))) {
+        const hz = hits.every(h => h[1] === hits[0][1]), xs = hits.map(h => h[0]), ys = hits.map(h => h[1]);
+        c = hz ? [[Math.min(...xs) - 1, hits[0][1]], [Math.max(...xs) + 1, hits[0][1]]] : [[hits[0][0], Math.min(...ys) - 1], [hits[0][0], Math.max(...ys) + 1]];
+      }
+      if (!c.some(([x, y]) => freeOn(b, x, y))) c = hits.flatMap(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]);
+      c = c.filter(([x, y]) => freeOn(b, x, y));
+      if (c.length) { const [x, y] = c[Math.floor(Math.random() * c.length)]; return [t.id, x, y]; }
+    }
+  }
+  const t = targets[Math.floor(Math.random() * targets.length)], b = S.boards[t.id], opts = [];
+  if (isTree()) TREE.forEach(k => { if (!b.has(k)) opts.push(k.split(",").map(Number)); });
+  else {
+    for (let y = 0; y < NH; y++) for (let x = 0; x < N; x++) if (freeOn(b, x, y) && (x + y) % 2 === 0) opts.push([x, y]);
+    if (!opts.length) for (let y = 0; y < NH; y++) for (let x = 0; x < N; x++) if (freeOn(b, x, y)) opts.push([x, y]);
+  }
+  const [x, y] = opts[Math.floor(Math.random() * opts.length)];
+  return [t.id, x, y];
+}
+
+/* ---------- Spielansicht ---------- */
+function viewBattle() {
+  const s = el("div", "battle");
+  if (S.lostHost) s.append(lostBanner());
+  const tree = isTree(), me = player(S.me);
+  if (S.over) {
+    const box = el("div", "panel stack");
+    const iWin = S.over === "win";
+    box.append(el("div", "big", iWin ? (tree ? "Du gewinnst!" : "Du gewinnst!") : pname(S.winner) + " gewinnt!"));
+    box.append(el("p", "muted", iWin
+      ? (tree ? "Alle anderen Bäume strahlen, nur bei dir hängen noch versteckte Kugeln." : FW("Alle anderen Boote sind ganz begeistert, nur deine sind noch unentdeckt.", "Alle anderen Boote haben sich verliebt, nur deine sind noch frei."))
+      : (tree ? "Diesmal hat ein anderer Baum am längsten Geheimnisse bewahrt." : "Diesmal sind die Boote von " + pname(S.winner) + " standhaft geblieben.")));
+    const r = el("div", "row");
+    if (S.host) {
+      const again = el("button", "btn primary small", "Noch eine Runde"); again.type = "button"; again.onclick = () => hostNextRound(); r.append(again);
+      const lob = el("button", "btn small", "Mitspieler ändern"); lob.type = "button"; lob.onclick = () => { S.view = "lobby"; S.players = S.players.filter(p => !p.gone); S.players.forEach(p => p.out = false); hostLobby(); render(); }; r.append(lob);
+    } else r.append(el("p", "muted", `Warte, bis ${player(0)?.name || "der Gastgeber"} eine neue Runde startet.`));
+    const menu = el("button", "btn small", "Hauptmenü"); menu.type = "button"; menu.onclick = () => quitToMenu(); r.append(menu);
+    box.append(r); s.append(box);
+  } else {
+    const st = el("div", "status");
+    const myTurn = S.turn === S.me;
+    st.append(el("span", "dot " + (myTurn ? "go" : "wait")), document.createTextNode(
+      me && me.out ? (tree ? "Deine Kugeln sind alle gefunden. Du schaust zu." : FW("Deine Boote sind alle ganz begeistert. Du schaust zu.", "Deine Boote sind alle verliebt. Du schaust zu."))
+      : myTurn ? (S.players.length > 2 ? "Du bist dran. Wähle, wem du ein Herz schickst." : (tree ? "Du bist dran. Schick ein Herz in den Baum." : "Du bist dran. Schick ein Herz aufs Wasser."))
+      : pname(S.turn) + " schickt ein Herz …"));
+    s.append(st);
+    if (S.log) s.append(el("p", "muted log", S.log));
+  }
+  // Wem schicke ich Herzen?
+  const others = S.players.filter(p => p.id !== S.me);
+  const tabs = el("div", "ptabs");
+  others.forEach(p => {
+    const b = el("button", "ptab"); b.type = "button"; b.setAttribute("aria-pressed", String(S.target === p.id));
+    const dot = el("i", "pdot"); dot.style.background = pcolor(p.id);
+    b.append(dot, el("span", null, p.name), el("small", null, p.gone ? "weg" : p.out ? "raus" : `${foundOn(p.id)}/${totalCells()}`));
+    if (S.turn === p.id && !S.over) b.classList.add("turn");
+    b.onclick = () => { S.target = p.id; render(); };
+    tabs.append(b);
+  });
+  s.append(tabs);
+  const tb = S.boards[S.target] || new Map(), tp = player(S.target);
+  const canShoot = S.turn === S.me && !S.over && tp && !tp.out && !tp.gone;
+  s.append(el("div", "label", tree ? "Baum von " + pname(S.target) : "Wasser von " + pname(S.target)));
+  const cellFn = (x, y) => { const v = tb.get(key(x, y)) || ""; return v + (S.last === key(x, y) ? " last" : ""); };
+  s.append(tree ? treeEl({ cls: "target" + (canShoot ? "" : " locked"), cell: cellFn, onTap: fireAt })
+                : boardEl({ cls: "target" + (canShoot ? "" : " locked"), cell: cellFn, onTap: fireAt }));
+  if (!tree) s.append(fleetChips(S.sunk[S.target] || []));
+  // Mein Feld
+  const mine = el("div", "mine"), myB = S.boards[S.me] || new Map();
+  if (tree) {
+    const set = new Set(S.balls);
+    mine.append(treeEl({ mini: true, cell: (x, y) => { const k = key(x, y), v = myB.get(k); let c = set.has(k) ? "ball" : ""; if (v) c += " " + v; if (S.lastMine === k) c += " last"; return c; } }));
+  } else {
+    const occ = new Set(); (S.fleet || []).forEach(sh => shipCells(sh).forEach(([x, y]) => occ.add(key(x, y))));
+    mine.append(boardEl({ mini: true, cell: (x, y) => { const k = key(x, y), v = myB.get(k); let c = occ.has(k) ? "ship" : ""; if (v) c += " " + v; if (S.lastMine === k) c += " last"; return c; } }));
+  }
+  const info = el("div", "fleet-info");
+  info.append(el("div", "label", tree ? "Dein Baum" : "Deine Boote"));
+  if (tree) info.append(el("span", "counter", `${BALLS - foundOn(S.me)} Kugeln noch versteckt`));
+  else info.append(fleetChips(S.sunk[S.me] || []));
+  if (tree) info.append(el("span", "scene-name", SCENES[S.scene % SCENES.length]));
+  mine.append(info); s.append(mine);
+  $app.append(s);
+}
+
+/* ---------- Verbinden: Ansicht ---------- */
+let ctTimer = null;
+function connectTimeout() {
+  clearTimeout(ctTimer);
+  const net = S.pair.net, waitGuest = net && !S.host; // der Gast wartet, bis der Gastgeber den Antwort-Code eingefügt hat
+  ctTimer = setTimeout(() => { if (S.view === "pair") { S.pair.err = !net
+    ? "Die Handys finden sich nicht. Sind beide im selben WLAN? Manche Gäste-WLANs blockieren Verbindungen zwischen Geräten, dann hilft ein Handy-Hotspot."
+    : waitGuest ? "Noch keine Verbindung. Hat der Gastgeber deinen Antwort-Code schon eingefügt? Wenn ja, lassen eure Netze leider keine direkte Verbindung zu. Dann hilft es oft, wenn einer von euch ins WLAN statt ins Mobilfunknetz geht."
+    : "Keine direkte Verbindung möglich. Manche Mobilfunknetze lassen das nicht zu. Versucht es, wenn einer von euch im WLAN ist, oder trefft euch im selben WLAN."; render(); } }, waitGuest ? 180000 : 25000);
+}
+function shareUrl(code) {
+  const base = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/index\.html$/, "") : "";
+  return base ? base + "#join=" + encodeURIComponent(code) : code;
+}
+function helpLink(anchor, text) { const p = el("p", "muted small-note"); const a = el("a", null, text); a.href = "../hilfe/index.html#" + anchor; a.target = "_blank"; a.rel = "noopener"; a.style.color = "inherit"; p.append(a); return p; }
+function qrCanvas(text) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4, sc = 8, c = document.createElement("canvas");
+  c.width = c.height = (n + m * 2) * sc; const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#0a1822";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + m) * sc, (r + m) * sc, sc, sc);
+  const w = el("div", "qr"); w.append(c); return w;
+}
+function shareText(text, url, done) {
+  if (navigator.share) navigator.share(url ? { title: "Send Hearts", text, url } : { text }).then(done, () => {});
+  else navigator.clipboard?.writeText(url ? text + " " + url : text).then(() => { toast("Kopiert. Jetzt in WhatsApp oder SMS einfügen."); done && done(); }, () => toast("Kopieren ging nicht. Markier den Text und kopier ihn selbst."));
+}
+function viewPairNet() {
+  const s = el("div", "stack"), P = S.pair;
+  const steps = el("div", "steps"); for (let i = 1; i <= 3; i++) steps.append(el("b", i <= P.step ? "on" : "")); s.append(steps);
+  const codeBox = () => { const c = el("div", "code", P.code); return c; };
+  if (S.host) {
+    if (P.step < 3) {
+      s.append(el("h2", null, "1. Schick die Einladung"));
+      s.append(el("p", "muted", "Teile den Link per WhatsApp, SMS oder Mail. Wer ihn öffnet, bekommt einen Antwort-Code und schickt ihn dir zurück. Lass dieses Fenster so lange offen."));
+      if (P.code) {
+        const sh = el("button", "btn primary"); sh.type = "button"; sh.append("Einladung teilen", el("span", null, "Link zum Mitspielen verschicken"));
+        sh.onclick = () => shareText("Spiel mit mir Send Hearts! Öffne den Link und schick mir den Antwort-Code zurück, der dann erscheint.", shareUrl(P.code), () => { P.step = 2; render(); });
+        s.append(sh);
+        s.append(el("h2", null, "2. Antwort-Code einfügen"));
+        const ta = el("textarea"); ta.id = "pasteCode"; ta.placeholder = "Antwort-Code hier einfügen"; s.append(ta);
+        const r = el("div", "row");
+        if (navigator.clipboard?.readText) { const pb = el("button", "btn small", "Aus Zwischenablage"); pb.type = "button"; pb.onclick = () => navigator.clipboard.readText().then(v => { ta.value = v; if (v.trim()) hostGotAnswer(v); }, () => toast("Bitte lang tippen und „Einfügen“ wählen.")); r.append(pb); }
+        const ok = el("button", "btn small", "Code übernehmen"); ok.type = "button"; ok.onclick = () => { if (ta.value.trim()) hostGotAnswer(ta.value); }; r.append(ok);
+        s.append(r);
+      } else if (!P.err) s.append(el("p", null, "Einladung wird erstellt …"));
+    } else s.append(el("h2", null, "3. Verbinde …"), el("p", "muted", "Gleich ist dein Mitspieler dabei. Über das Internet kann das ein paar Sekunden dauern."));
+    const cancel = el("button", "btn small", "Zurück zur Spielerliste"); cancel.type = "button";
+    cancel.onclick = () => { dropPending(); clearTimeout(ctTimer); S.view = "lobby"; render(); }; s.append(cancel);
+  } else {
+    if (P.step === 1) s.append(el("h2", null, "Einladung wird gelesen …"));
+    else {
+      s.append(el("h2", null, "Schick diesen Antwort-Code zurück"));
+      s.append(el("p", "muted", "Schick ihn an die Person, die dich eingeladen hat, zum Beispiel per WhatsApp. Sobald sie ihn einfügt, seid ihr verbunden. Lass dieses Fenster offen."));
+      const sh = el("button", "btn primary"); sh.type = "button"; sh.append("Antwort-Code teilen", el("span", null, "Per WhatsApp, SMS oder Mail"));
+      sh.onclick = () => shareText(P.code); s.append(sh);
+      const code = codeBox(); s.append(code);
+      const cp = el("button", "btn small", "Code kopieren"); cp.type = "button";
+      cp.onclick = () => { navigator.clipboard?.writeText(P.code).then(() => toast("Kopiert"), () => selectText(code)); }; s.append(cp);
+    }
+  }
+  if (P.err) { const b = el("div", "banner"); b.append(el("span", null, P.err)); s.append(b); }
+  s.append(el("p", "muted small-note", "Über das Internet klappt es nicht in jedem Netz. Manche Mobilfunknetze lassen keine direkte Verbindung zu. Dann hilft es, wenn einer von euch im WLAN ist."));
+  s.append(helpLink("internet", "Ausführliche Hilfe: Einladen per Link"));
+  $app.append(s);
+}
+function viewPair() {
+  if (S.pair.net) return viewPairNet();
+  const s = el("div", "stack"), P = S.pair;
+  const steps = el("div", "steps"); for (let i = 1; i <= 3; i++) steps.append(el("b", i <= P.step ? "on" : ""));
+  s.append(steps);
+  if (S.host) {
+    if (P.step === 1) {
+      s.append(el("h2", null, "1. Lass das neue Handy diesen Code scannen"));
+      s.append(el("p", "muted", "Dort Send Hearts öffnen, „Spiel beitreten“ tippen und diesen Code scannen."));
+      if (P.code) {
+        s.append(qrCanvas(shareUrl(P.code)));
+        const nx = el("button", "btn primary"); nx.type = "button"; nx.append("Weiter: Antwort scannen", el("span", null, "Sobald das andere Handy einen Code zeigt"));
+        nx.onclick = () => { P.step = 2; render(); openScanner(hostGotAnswer); };
+        s.append(nx);
+      } else if (!P.err) s.append(el("p", null, "Code wird erstellt …"));
+    } else if (P.step === 2) {
+      s.append(el("h2", null, "2. Scanne jetzt den Code des anderen Handys"));
+      const sc = el("button", "btn primary", "Kamera öffnen"); sc.type = "button"; sc.onclick = () => openScanner(hostGotAnswer); s.append(sc);
+      const back = el("button", "btn small", "Meinen Code nochmal zeigen"); back.type = "button"; back.onclick = () => { P.step = 1; render(); }; s.append(back);
+    } else s.append(el("h2", null, "3. Verbinde …"), el("p", "muted", "Gleich ist das Handy dabei."));
+    const cancel = el("button", "btn small", "Zurück zur Spielerliste"); cancel.type = "button";
+    cancel.onclick = () => { closeScanner(); dropPending(); clearTimeout(ctTimer); S.view = "lobby"; render(); };
+    s.append(cancel);
+  } else {
+    if (P.step === 1) {
+      s.append(el("h2", null, "1. Scanne den Code des Gastgebers"));
+      const sc = el("button", "btn primary", "Kamera öffnen"); sc.type = "button"; sc.onclick = () => openScanner(guestGotOffer); s.append(sc);
+    } else {
+      s.append(el("h2", null, "2. Jetzt scannt der Gastgeber diesen Code"));
+      s.append(el("p", "muted", "Dort auf „Weiter: Antwort scannen“ tippen. Danach verbinden sich die Handys von allein."));
+      s.append(qrCanvas(P.code));
+    }
+  }
+  if (P.err) { const b = el("div", "banner"); b.append(el("span", null, P.err)); s.append(b); }
+  const det = el("details", "panel"); det.append(el("summary", null, "Kamera geht nicht? Code als Text"));
+  const inner = el("div", "stack");
+  if (P.code && !(S.host && P.step >= 2)) {
+    inner.append(el("p", "muted", "Dein Code:"));
+    const code = el("div", "code", P.code); inner.append(code);
+    const cp = el("button", "btn small", "Code kopieren"); cp.type = "button";
+    cp.onclick = () => { navigator.clipboard?.writeText(P.code).then(() => toast("Kopiert"), () => selectText(code)); }; inner.append(cp);
+  }
+  const ta = el("textarea"); ta.id = "pasteCode"; ta.placeholder = "Code des anderen Handys hier einfügen"; inner.append(ta);
+  const ok = el("button", "btn small", "Code übernehmen"); ok.type = "button";
+  ok.onclick = () => { const v = ta.value; if (!v.trim()) return; if (S.host) hostGotAnswer(v); else guestGotOffer(v); };
+  inner.append(ok); det.append(inner); s.append(det);
+  s.append(helpLink("wlan", "Ausführliche Hilfe: Verbinden per QR-Code"));
+  $app.append(s);
+}
+function selectText(node) { try { const r = document.createRange(); r.selectNodeContents(node); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch {} }
+function lostBanner() {
+  const b = el("div", "banner"); b.append(el("span", null, "Die Verbindung zum Gastgeber ist abgebrochen."));
+  const x = el("button", "btn small", "Neu verbinden"); x.type = "button"; x.style.flex = "0 0 auto"; x.onclick = () => quitToMenu(); b.append(x); return b;
+}
+function closeAll() {
+  clearTimeout(aiTimer); dropPending();
+  for (const [, p] of peers) { sendDC(p.dc, { t: "bye" }); try { p.dc.close(); p.pc.close(); } catch {} }
+  peers.clear(); pendingShot = null;
+  if (hostDC) sendDC(hostDC, { t: "bye" });
+  try { hostDC && hostDC.close(); } catch {} try { hostPC && hostPC.close(); } catch {}
+  hostDC = hostPC = null;
+}
+
+/* ---------- QR-Scanner ---------- */
+const scanner = { stream: null, raf: 0, cb: null };
+async function openScanner(cb) {
+  const box = document.getElementById("scanner"), v = document.getElementById("scanVideo"), msg = document.getElementById("scanMsg");
+  scanner.cb = cb; msg.textContent = ""; box.hidden = false;
+  try {
+    scanner.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    v.srcObject = scanner.stream; await v.play();
+  } catch (e) {
+    msg.textContent = "Kamera nicht verfügbar. Erlaube den Kamerazugriff oder nutze „Code als Text“."; return;
+  }
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+  let lastT = 0;
+  const loop = t => {
+    if (!scanner.stream) return;
+    if (t - lastT > 120 && v.videoWidth) {
+      lastT = t; const sz = Math.min(v.videoWidth, v.videoHeight, 720), sx = (v.videoWidth - sz) / 2, sy = (v.videoHeight - sz) / 2;
+      c.width = c.height = Math.min(sz, 480); g.drawImage(v, sx, sy, sz, sz, 0, 0, c.width, c.height);
+      const img = g.getImageData(0, 0, c.width, c.height), r = jsQR(img.data, c.width, c.height, { inversionAttempts: "dontInvert" });
+      if (r && /KW1\|/.test(safeDecode(r.data))) { buzz(30); const f = scanner.cb; closeScanner(); f(r.data); return; }
+    }
+    scanner.raf = requestAnimationFrame(loop);
+  };
+  scanner.raf = requestAnimationFrame(loop);
+}
+function closeScanner() {
+  cancelAnimationFrame(scanner.raf);
+  if (scanner.stream) scanner.stream.getTracks().forEach(t => t.stop());
+  scanner.stream = null; document.getElementById("scanner").hidden = true;
+}
+document.getElementById("scanCancel").onclick = () => closeScanner();
+
+/* ---------- Challenge accepted ----------
+   Allein gegen eine feste Computer-Flotte in Friedrichstadt. Gezählt werden die Versuche (geschickte Herzen), bis alle 21 Boote gefunden sind.
+   Die Flotte liegt nur auf dem Server (Supabase, siehe challenge/ANLEITUNG.md), die App fragt pro Herz nach.
+   Ohne Server-Einstellungen (challenge-config.js) gibt es nur den Probelauf mit einer zufälligen Flotte. */
+const CH = window.HS_CHALLENGE || {};
+const chLive = () => !PREVIEW && !!(CH.supabaseUrl && CH.supabaseKey);
+const C = { on: false, mode: null, info: null, top: null, loadErr: "", entry: null, token: null, round: null,
+  shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "", sending: false };
+const CH_MSG = {
+  consent: "Bitte stimm den Teilnahmebedingungen und dem Datenschutzhinweis zu.",
+  closed: "Die Challenge ist gerade nicht offen. Es werden keine Versuche mehr gezählt.",
+  done: "Mit dieser E-Mail-Adresse wurde in dieser Runde schon gespielt. Jede Person kann einmal mitmachen.",
+  started: "Mit dieser E-Mail-Adresse läuft schon ein Spiel. Spiel auf dem Handy weiter, auf dem du angefangen hast.",
+  name: "Bitte gib einen Namen mit 1 bis 30 Zeichen an.",
+  email: "Bitte prüf deine E-Mail-Adresse.",
+  unknown: "Dein Spielstand wurde auf dem Server nicht gefunden.",
+  cell: "Dieses Feld gibt es nicht.",
+};
+const chMsg = e => CH_MSG[e && e.code] || (e && (e.pg === "PGRST202" || /could not find the function/i.test(e.code || "")) ? "Die Challenge ist auf dem Server noch nicht eingerichtet (das Setup-SQL fehlt)." : e && (e.status === 401 || e.status === 403) ? "Der Server lehnt den Schlüssel ab. Bitte supabaseKey in challenge-config.js prüfen." : e && e.net ? "Keine Verbindung zum Server. Für die Challenge brauchst du Internet." : "Da ist etwas schiefgegangen. Versuch es gleich nochmal.");
+async function chRpc(fn, args) {
+  const h = { "Content-Type": "application/json", apikey: CH.supabaseKey };
+  if (/^eyJ/.test(CH.supabaseKey)) h.Authorization = "Bearer " + CH.supabaseKey; // alter anon-Schlüssel (JWT); der neue publishable-Schlüssel reicht als apikey
+  let r;
+  try { r = await fetch(CH.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: h, body: JSON.stringify(args || {}), cache: "no-store" }); }
+  catch { const e = new Error("net"); e.net = true; throw e; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((j && j.message) || "HTTP " + r.status); e.code = j && j.message; e.status = r.status; e.pg = j && j.code; throw e; }
+  return j;
+}
+// Preis der laufenden Runde vom Server (in der Verwaltung gesetzt), sonst aus challenge-config.js
+const chPrize = () => (chLive() && C.info && C.info.prize) || CH.prize || "";
+function chReset(mode) {
+  Object.assign(C, { mode, shots: 0, marks: new Map(), sunk: [], over: false, rank: null, busy: false, closed: false, fleet: null, last: null, err: "" });
+}
+function chEnter() {
+  C.on = true; S.theme = "fried"; S.view = "challenge"; C.err = "";
+  if (location.hash !== "#challenge") history.replaceState(null, "", "#challenge");
+  render();
+  if (chLive()) chLoadInfo();
+}
+async function chLoadInfo() {
+  C.loadErr = "";
+  try {
+    const [info, top] = await Promise.all([chRpc("challenge_info"), chRpc("challenge_board", { p_limit: 10 })]);
+    C.info = info; C.top = top;
+    try { localStorage.setItem("hs-ch-info", JSON.stringify({ active: !!info.active, ends_at: info.ends_at || null, prize: info.prize || null })); } catch {} // für das Banner auf der Startseite
+    const saved = store.get("challenge", null);
+    if (saved && info.round && saved.round !== info.round) store.set("challenge", null);
+  } catch (e) { C.loadErr = chMsg(e); }
+  if (S.view === "challenge" || (S.view === "cgame" && C.over)) render();
+}
+/* Markiert ein Ergebnis auf dem Brett, genau wie im normalen Spiel. */
+function chApply(m, live) {
+  const k = key(m.x, m.y);
+  if (m.r === "miss") C.marks.set(k, "miss");
+  else if (m.r === "hit") C.marks.set(k, "hit");
+  else {
+    const cells = m.ship;
+    around(cells).forEach(([a, b]) => { if (!C.marks.has(key(a, b))) C.marks.set(key(a, b), "water"); });
+    cells.forEach(([a, b]) => C.marks.set(key(a, b), "sunk"));
+    let i = Number.isInteger(m.i) && !C.sunk.includes(m.i) ? m.i : FLEET.findIndex((l, j) => l === cells.length && !C.sunk.includes(j));
+    C.sunk.push(i);
+    if (live) toast(`Ganz begeistert! ${BOATS[i] ? BOATS[i].name : "Ein Boot"} ♥`);
+  }
+  if (live && m.r === "hit") toast("Herz angekommen! ♥");
+  if (live) { C.last = k; tone(m.r === "miss" ? "miss" : m.r === "sunk" ? "sunk" : "hit"); if (m.r !== "miss") buzz(40); }
+}
+function chPractice() { chReset("practice"); C.fleet = armFleet(randomFleet()); S.view = "cgame"; render(); }
+async function chStart(name, email) {
+  if (C.sending) return;
+  C.sending = true; C.err = ""; render();
+  try {
+    const r = await chRpc("challenge_start", { p_name: name, p_email: email, p_consent: true });
+    chReset("live"); Object.assign(C, { entry: r.entry, token: r.token, round: r.round });
+    store.set("challenge", { entry: r.entry, token: r.token, round: r.round, name });
+    S.name = name.slice(0, 16); store.set("name", S.name);
+    S.view = "cgame";
+  } catch (e) { C.err = chMsg(e); }
+  C.sending = false; render();
+}
+async function chResume() {
+  const saved = store.get("challenge", null); if (!saved) return;
+  C.sending = true; C.err = ""; render();
+  try {
+    const r = await chRpc("challenge_resume", { p_entry: saved.entry, p_token: saved.token });
+    chReset("live"); Object.assign(C, { entry: saved.entry, token: saved.token, round: saved.round });
+    r.log.forEach(m => chApply(m, false));
+    Object.assign(C, { shots: r.shots, over: r.over, rank: r.rank, closed: r.closed });
+    S.view = "cgame";
+  } catch (e) { C.err = chMsg(e); if (e.code === "unknown") store.set("challenge", null); }
+  C.sending = false; render();
+}
+async function chShot(x, y) {
+  if (C.busy || C.over || C.closed || !validCell(x, y) || C.marks.has(key(x, y))) return;
+  let res;
+  if (C.mode === "practice") { res = resolveShot(C.fleet, x, y); C.shots++; }
+  else {
+    C.busy = true;
+    try { res = await chRpc("challenge_shot", { p_entry: C.entry, p_token: C.token, p_x: x, p_y: y }); }
+    catch (e) {
+      C.busy = false;
+      if (e.code === "again") return chResume();      // Antwort ging verloren, Stand vom Server holen
+      if (e.code === "closed") C.closed = true;
+      toast(e.net ? "Keine Verbindung. Dieser Versuch wurde nicht gezählt, probier es nochmal." : chMsg(e));
+      render(); return;
+    }
+    C.busy = false; C.shots = res.shots; C.rank = res.rank;
+  }
+  chApply(res, true);
+  if (res.over) { C.over = true; setTimeout(() => tone("sunk"), 450); if (C.mode === "live") chLoadInfo(); }
+  render();
+}
+function chTop(list, me) {
+  const box = el("div", "panel stack ch-top");
+  box.append(el("div", "label", "Bestenliste"));
+  if (!list || !list.length) { box.append(el("p", "muted", "Noch hat niemand alle Boote gefunden. Du kannst die oder der Erste sein.")); return box; }
+  const ol = el("ol");
+  list.forEach(r => { const li = el("li"); li.append(el("span", null, r.name), el("b", null, `${r.shots} ${r.shots === 1 ? "Versuch" : "Versuche"}`)); ol.append(li); });
+  box.append(ol); return box;
+}
+function viewChallenge() {
+  const s = el("div", "stack");
+  s.append(el("h1", null, "🏆 Challenge accepted"));
+  s.append(el("p", null, "Der Computer hat 21 Boote in den Grachten, auf der Treene und im alten Hafen von Friedrichstadt versteckt. Finde alle Boote mit so wenig Versuchen wie möglich."
+    + (chPrize() ? ` Wer die wenigsten braucht, gewinnt: ${chPrize()}.` : " Wer die wenigsten braucht, gewinnt.")));
+  const live = chLive();
+  if (!live) {
+    const n = el("div", "banner"); n.append(el("span", null, PREVIEW ? "In der Vorschau gibt es nur den Probelauf." : "Die Challenge ist noch nicht freigeschaltet. Du kannst schon einen Probelauf machen."));
+    s.append(n);
+  } else {
+    const i = C.info;
+    s.append(el("p", "muted", C.loadErr ? C.loadErr : !i ? "Lade die Challenge …" : !i.active ? "Gerade läuft keine Challenge." :
+      `${i.title || "Challenge"}. Läuft bis ${i.ends_at ? new Date(i.ends_at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) + " Uhr" : CH.endsText}. ${i.players === 1 ? "1 Person ist" : (i.players || 0) + " Personen sind"} schon durch.`));
+    if (C.top) s.append(chTop(C.top));
+    const saved = store.get("challenge", null);
+    if (saved && (!i || saved.round === i.round)) {
+      const b = el("button", "btn primary"); b.type = "button"; b.disabled = C.sending;
+      b.append(`Weiter als ${saved.name}`, el("span", null, "Dein Spiel auf diesem Handy fortsetzen oder dein Ergebnis ansehen"));
+      b.onclick = () => chResume(); s.append(b);
+    } else if (i && i.active) {
+      const f = el("form", "panel stack ch-form"); f.noValidate = true;
+      f.append(el("div", "label", "Anmelden"));
+      const nm = el("input", "name-in"); nm.name = "name"; nm.maxLength = 30; nm.placeholder = "Name oder Spitzname"; nm.autocomplete = "nickname"; nm.value = S.name; nm.setAttribute("aria-label", "Name oder Spitzname");
+      const em = el("input", "name-in"); em.name = "email"; em.type = "email"; em.maxLength = 254; em.placeholder = "E-Mail-Adresse"; em.autocomplete = "email"; em.setAttribute("aria-label", "E-Mail-Adresse");
+      const chk = (txt, href, linkTxt, rest) => { const l = el("label", "check"); const c = el("input"); c.type = "checkbox"; const a = el("a", null, linkTxt); a.href = href; a.target = "_blank"; a.rel = "noopener"; const sp = el("span"); sp.append(txt, a, rest); l.append(c, sp); return [l, c]; };
+      const [l1, c1] = chk(`Ich bin mindestens ${CH.minAge || 16} Jahre alt und akzeptiere die `, "../challenge/bedingungen.html#bedingungen", "Teilnahmebedingungen", ".");
+      const [l2, c2] = chk("Ich habe den ", "../challenge/bedingungen.html#datenschutz", "Datenschutzhinweis", " gelesen. Mein Name und meine Anzahl an Versuchen erscheinen in der Bestenliste, meine E-Mail-Adresse nicht.");
+      const go = el("button", "btn primary"); go.type = "submit"; go.append("Challenge annehmen", el("span", null, "Jede Person spielt einmal. Jeder Versuch zählt."));
+      const check = () => { go.disabled = C.sending || !nm.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()) || !c1.checked || !c2.checked; };
+      [nm, em, c1, c2].forEach(x => x.oninput = x.onchange = check); check();
+      f.onsubmit = ev => { ev.preventDefault(); check(); if (!go.disabled) chStart(nm.value.trim(), em.value.trim()); };
+      f.append(nm, em, l1, l2);
+      if (C.err) f.append(el("p", "ch-err", C.err));
+      f.append(go); s.append(f);
+    }
+    if (C.err && saved) s.append(el("p", "ch-err", C.err));
+  }
+  const p = el("button", "btn"); p.type = "button"; p.append("Probelauf", el("span", null, "Mit einer zufälligen Flotte üben. Zählt nicht."));
+  p.onclick = () => chPractice(); s.append(p);
+  const legal = el("p", "muted small"); const a = el("a", null, "Teilnahmebedingungen und Datenschutz"); a.href = "../challenge/bedingungen.html"; a.target = "_blank"; a.rel = "noopener";
+  legal.append(a); s.append(legal);
+  $app.append(s);
+}
+function viewCGame() {
+  const s = el("div", "battle");
+  const practice = C.mode === "practice";
+  const head = el("div", "ch-head");
+  const cnt = el("div", "ch-count"); cnt.append(el("b", null, String(C.shots)), el("span", null, C.shots === 1 ? "Versuch" : "Versuche"));
+  const lab = el("div"); lab.append(el("div", "label", practice ? "Probelauf, zählt nicht" : "Challenge"), el("div", "counter", `${C.sunk.length} / ${FLEET.length} Boote begeistert`));
+  head.append(cnt, lab); s.append(head);
+  if (C.over) {
+    const box = el("div", "panel stack");
+    box.append(el("div", "big", "Geschafft!"));
+    box.append(el("p", null, `Du hast alle ${FLEET.length} Boote mit ${C.shots} ${C.shots === 1 ? "Versuch" : "Versuchen"} gefunden.` + (practice ? " Das war ein Probelauf und zählt nicht." : C.rank ? ` Damit bist du gerade auf Platz ${C.rank}.` : "")));
+    if (C.mode === "live") box.append(el("p", "muted", "Die Gewinnerin oder der Gewinner wird nach dem Ende per E-Mail benachrichtigt."));
+    const r = el("div", "row");
+    if (practice) { const again = el("button", "btn primary small", "Nochmal üben"); again.type = "button"; again.onclick = () => chPractice(); r.append(again); }
+    const back = el("button", "btn small", "Zur Challenge"); back.type = "button"; back.onclick = () => { S.view = "challenge"; render(); if (chLive()) chLoadInfo(); }; r.append(back);
+    box.append(r); s.append(box);
+    if (C.mode === "live" && C.top) s.append(chTop(C.top));
+  } else if (C.closed) {
+    const n = el("div", "banner"); n.append(el("span", null, CH_MSG.closed)); s.append(n);
+  } else s.append(el("p", "muted", practice ? "Tippe aufs Wasser, um ein Herz zu schicken. Kommt es bei einem Boot an, wird es markiert." : "Tippe aufs Wasser, um ein Herz zu schicken. Jeder Versuch zählt, überleg also gut."));
+  const cellFn = (x, y) => (C.marks.get(key(x, y)) || "") + (C.last === key(x, y) ? " last" : "");
+  s.append(boardEl({ cls: "target" + (C.over || C.closed || C.busy ? " locked" : ""), cell: cellFn, onTap: chShot }));
+  s.append(fleetChips(C.sunk));
+  $app.append(s);
+}
+
+/* ---------- Sonstiges ---------- */
+let toastT = 0;
+function toast(t) {
+  document.querySelectorAll(".toast").forEach(n => n.remove());
+  const n = el("div", "toast", t); n.setAttribute("role", "status"); document.body.append(n);
+  clearTimeout(toastT); toastT = setTimeout(() => n.remove(), 2200);
+}
+function quitToMenu() {
+  closeScanner(); closeAll(); clearTimeout(ctTimer);
+  if (C.on) { C.on = false; C.busy = false; S.theme = store.get("theme", "boats"); }
+  Object.assign(S, { view: "menu", host: false, players: [], readyIds: [], ready: false, over: null, lostHost: false, pair: { step: 0, code: "", err: "" } });
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  render();
+}
+window.addEventListener("pagehide", () => { broadcast({ t: "bye" }); if (hostDC) sendDC(hostDC, { t: "bye" }); });
+
+S.theme = store.get("theme", "boats");
+const joinCode = (location.hash.match(/join=([^&]+)/) || [])[1];
+/* Von der Startseite: #fried öffnet gleich die Karte Friedrichstadt. */
+if (location.hash === "#fried") { S.theme = "fried"; store.set("theme", "fried"); history.replaceState(null, "", location.pathname + location.search); }
+if (joinCode) startGuest(safeDecode(joinCode)); else if (location.hash === "#challenge") chEnter(); else render();
+
+
+</script>
+<!--CUT-->
+</body>
+</html>
+<!--CUT-->

@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="../challenge-config.js"></script>
+<title>Pfeilwerk</title>
+<!-- Link-Vorschau (WhatsApp, Signal, Facebook, X …) -->
+<meta name="description" content="Knobel die richtige Reihenfolge aus, bis alle Würmer aus dem Raster gekrochen sind. Ein ruhiges Puzzle, auch offline.">
+<link rel="canonical" href="https://herzensspiele.ok-digital.net/pfeilwerk/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Herzensspiele">
+<meta property="og:title" content="Pfeilwerk · Herzensspiele">
+<meta property="og:description" content="Knobel die richtige Reihenfolge aus, bis alle Würmer aus dem Raster gekrochen sind. Ein ruhiges Puzzle, auch offline.">
+<meta property="og:url" content="https://herzensspiele.ok-digital.net/pfeilwerk/">
+<meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:secure_url" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Herzensspiele mit den Spielen Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pfeilwerk · Herzensspiele">
+<meta name="twitter:description" content="Knobel die richtige Reihenfolge aus, bis alle Würmer aus dem Raster gekrochen sind. Ein ruhiges Puzzle, auch offline.">
+<meta name="twitter:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<!-- /Link-Vorschau -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* Layout: one screen, header strip / square board / control bar, centered column max 560px */
+:root{
+  --bg:#E9EEF2; --surface:#F7F9FB; --ink:#1C2733; --muted:#5E6E7E; --grid:#D3DCE4; --sea:#DCE4EA;
+  --w1:#E4572E; --w2:#1B998B; --w3:#4C4FD9; --w4:#E0A100; --w5:#C23B8C; --w6:#3C8D2F;
+  --heart:#E4572E; --overlay:rgba(233,238,242,.92); --road:#B4C0CB; --curb:#8E9CAA; --car:#7E8C9A; --guard:#F28C28;
+  --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744; --sea:#0D141B;
+  --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; --guard:#FFA040; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121A22; --surface:#1A2530; --ink:#E6EDF3; --muted:#8C9BAA; --grid:#2A3744; --sea:#0D141B;
+  --w1:#FF7A52; --w2:#3CC4B4; --w3:#8A8CFF; --w4:#FFC233; --w5:#F06BBD; --w6:#7FD36B;
+  --heart:#FF7A52; --overlay:rgba(18,26,34,.92); --road:#2B3846; --curb:#4A5A6A; --car:#9AA9B8; --guard:#FFA040; color-scheme:dark }
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+.app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:12px;padding-block:14px;box-sizing:border-box}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:1.9rem;margin:0;letter-spacing:-.02em}
+.lvl-row{display:flex;align-items:center;gap:10px}
+button.mode{padding:5px 12px;font-size:.85rem}
+.lvl{font-family:var(--display);font-weight:600;color:var(--muted);font-size:1rem;font-variant-numeric:tabular-nums}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hearts{display:flex;gap:6px}
+.hearts svg{width:22px;height:22px;transition:opacity .2s,transform .2s}
+.hearts svg.lost{opacity:.18;transform:scale(.8)}
+.left{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.board-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{width:100%;max-height:100%;aspect-ratio:1;max-width:100%;background:var(--sea);border-radius:18px;touch-action:none;cursor:grab}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom button{width:40px;height:40px;padding:0;font-size:1.2rem;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.zoom button.fit{width:auto;padding:0 12px;font-size:.85rem}
+.worm{cursor:pointer}
+.worm:focus{outline:none}
+.worm:focus-visible .body{filter:brightness(1.25)}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:600 .95rem var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--grid);
+  border-radius:999px;padding:10px 18px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--w3);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.overlay{position:absolute;inset:0;background:var(--overlay);border-radius:18px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.overlay h2{font-family:var(--display);font-weight:800;font-size:1.8rem;margin:0;text-wrap:balance}
+.overlay p{margin:0;color:var(--muted)}
+.overlay{overflow:auto}
+.rank{margin:0;padding:0;list-style:none;width:min(320px,100%);display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.rank li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--surface);text-align:left;font-size:.9rem}
+.rank li.me{outline:2px solid var(--w3)}
+.rank .pos{font-family:var(--display);font-weight:800;color:var(--muted)}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .hs{color:var(--heart);letter-spacing:-.1em}
+.rank-empty{color:var(--muted)}
+.namebox{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.namebox input{font:600 .95rem var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--grid);border-radius:10px;padding:7px 10px;width:10em}
+.ovbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hint{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+.bumper circle,.bumper line{transform-box:fill-box;transform-origin:center}
+.bumper.hit circle,.bumper.hit line{animation:bump .4s ease-out}
+.guard .fig{transform-box:fill-box;transform-origin:center}
+.guard.hit .fig{animation:bump .5s ease-out 2}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.top{display:flex;flex-direction:column;gap:12px}
+.fsonly{display:none}
+/* Vollbild: das Spielfeld füllt den ganzen Bildschirm, Level, Herzen und Knöpfe schweben darüber. */
+.app.full .board-wrap{position:fixed;inset:0;z-index:5;background:var(--sea)}
+.app.full #board{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+.app.full .top{position:fixed;top:0;left:0;right:0;z-index:6;gap:4px;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));
+  background:color-mix(in srgb, var(--bg) 85%, transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.app.full h1{font-size:1.35rem}
+.app.full .zoom{right:max(12px, env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.app.full .fsonly{display:inline-block}
+.app.full .overlay{border-radius:0}
+body.full-on{overflow:hidden}
+@media (prefers-reduced-motion: reduce){.hearts svg{transition:none}.bumper.hit circle{animation:none}}
+</style>
+
+<style>.hs-home{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:18px;vertical-align:middle;opacity:.7}</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+  <header>
+    <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Pfeilwerk</h1>
+    <span class="lvl-row"><span class="lvl" id="lvl">Level 1 / 12</span><button id="bestBtn" class="mode" aria-label="Bestenliste" title="Bestenliste">🏆</button><button id="modeBtn" class="mode">Parkplatz</button></span>
+  </header>
+  <div class="status">
+    <div class="hearts" id="hearts" aria-label="Leben"></div>
+    <span class="left" id="left"></span>
+  </div>
+  </div>
+  <div class="board-wrap">
+    <svg id="board" role="application" aria-label="Spielfeld"></svg>
+    <div class="zoom">
+      <button id="zoomOut" aria-label="Herauszoomen">−</button>
+      <button id="zoomIn" aria-label="Hineinzoomen">+</button>
+      <button id="zoomFit" class="fit">Ganzes Feld</button>
+      <button id="fsRestart" class="fsonly" aria-label="Neu starten" title="Neu starten">↺</button>
+      <button id="fsToggle" class="fit" aria-pressed="false">Vollbild</button>
+    </div>
+    <div class="overlay" id="overlay" hidden>
+      <h2 id="ovTitle"></h2>
+      <p id="ovText"></p>
+      <label class="namebox" id="ovName" hidden>Dein Name <input id="nameIn" maxlength="16" autocomplete="nickname"></label>
+      <ol class="rank" id="ovRank" hidden></ol>
+      <p id="ovNote" hidden></p>
+      <div class="ovbtns"><button class="primary" id="ovBtn"></button><button id="ovBtn2" hidden></button><button id="ovBtn3" hidden></button></div>
+    </div>
+  </div>
+  <p class="hint" id="hint">Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Draußen lenken Bumper ihn ab, manchmal zurück ins Feld, und auf den Inseln warten weitere Würmer. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.</p>
+  <div class="controls">
+    <button id="restart">Neu starten</button>
+    <button id="prev">Level zurück</button>
+    <button id="next">Level vor</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const DIRS = { right:[0,1], left:[0,-1], up:[-1,0], down:[1,0] };
+  const DIR_KEYS = Object.keys(DIRS);
+  const COLORS = ["--w1","--w2","--w3","--w4","--w5","--w6"];
+  const MAX_HEARTS = 3;
+  // Level settings: grid size, worm length range, how often a worm turns, how often the head takes the longest way out,
+  // width of the free outer area, bumpers and islands out there, seed. Same seed = same level.
+  const LEVELS = [
+    { size:14, minLen:3, maxLen:12, turn:.35, longExit:.4,  margin:4,  bumpers:0,  islands:0, islandMax:0, seed:15 },
+    { size:18, minLen:3, maxLen:16, turn:.38, longExit:.5,  margin:7,  bumpers:14, islands:2, islandMax:4, seed:25 },
+    { size:24, minLen:3, maxLen:22, turn:.40, longExit:.6,  margin:8,  bumpers:20, islands:3, islandMax:5, seed:16 },
+    { size:32, minLen:4, maxLen:30, turn:.40, longExit:.7,  margin:10, bumpers:28, islands:4, islandMax:5, seed:9 },
+    { size:42, minLen:4, maxLen:40, turn:.42, longExit:.7,  margin:12, bumpers:36, islands:5, islandMax:6, seed:14 },
+    { size:54, minLen:5, maxLen:50, turn:.42, longExit:.75, margin:14, bumpers:46, islands:6, islandMax:6, seed:4 },
+    { size:66, minLen:5, maxLen:60, turn:.44, longExit:.75, margin:16, bumpers:56, islands:7, islandMax:7, seed:5 },
+    { size:80, minLen:6, maxLen:72, turn:.44, longExit:.8,  margin:18, bumpers:68, islands:8, islandMax:7, seed:10 },
+    // Ab Level 9: kürzere, kurvigere Würmer, fast jeder Kopf nimmt den längsten Weg, Wege über Bumper werden stark bevorzugt, viele Wendepaare.
+    { size:56, minLen:3, maxLen:16, turn:.55, longExit:.9,  margin:14, bumpers:70,  pairShare:.8, bumperPref:60, islands:6, islandMax:6, seed:1 },
+    { size:64, minLen:3, maxLen:18, turn:.55, longExit:.92, margin:15, bumpers:84,  pairShare:.8, bumperPref:70, islands:7, islandMax:6, seed:8 },
+    { size:72, minLen:3, maxLen:18, turn:.58, longExit:.94, margin:16, bumpers:98,  pairShare:.85, bumperPref:80, islands:8, islandMax:7, seed:6 },
+    { size:84, minLen:3, maxLen:20, turn:.6, longExit:.96, margin:18, bumpers:116, pairShare:.85, bumperPref:90, islands:9, islandMax:7, seed:3 },
+    // Parkplatz: Fahrzeuge statt Würmer, ringsum eine Straße, Ausgänge im Rand. exits = Ausgänge je Seite,
+    // cars = Anteil der Fläche mit kleinen Autos, shuffle = wie oft der Bau Autos verschiebt (mehr = mehr Umparken).
+    { type:"park", size:10, exits:3, minLen:3, maxLen:6,  turn:.35, cars:.12, shuffle:2, seed:4 },
+    { type:"park", size:13, exits:4, minLen:3, maxLen:8,  turn:.4,  cars:.12, shuffle:3, seed:1 },
+    { type:"park", size:16, exits:5, minLen:3, maxLen:10, turn:.4,  cars:.12, shuffle:3, seed:40 },
+    { type:"park", size:20, exits:6, minLen:3, maxLen:12, turn:.42, cars:.12, shuffle:4, seed:5 },
+    { type:"park", size:24, exits:7, minLen:3, maxLen:14, turn:.45, cars:.12, shuffle:4, seed:10 },
+    // Ab Parkplatz 6: Parkwächter laufen am Rand zwischen Fläche und Straße hin und her. Fährt man einen an, kostet das ein Leben.
+    // guards = Anzahl, guardSpeed = Felder pro Sekunde. Später mehr Wächter, schneller, größere Plätze, mehr Fahrzeuge.
+    { type:"park", size:12, exits:3, minLen:3, maxLen:7,  turn:.4,  cars:.12, shuffle:3, guards:2, guardSpeed:1.4, seed:2 },
+    { type:"park", size:14, exits:4, minLen:3, maxLen:8,  turn:.4,  cars:.12, shuffle:3, guards:3, guardSpeed:1.5, seed:25 },
+    { type:"park", size:16, exits:4, minLen:3, maxLen:9,  turn:.42, cars:.12, shuffle:3, guards:3, guardSpeed:1.7, seed:31 },
+    { type:"park", size:18, exits:5, minLen:3, maxLen:10, turn:.42, cars:.12, shuffle:4, guards:4, guardSpeed:1.8, seed:10 },
+    { type:"park", size:20, exits:5, minLen:3, maxLen:11, turn:.45, cars:.12, shuffle:4, guards:4, guardSpeed:2.0, seed:34 },
+    { type:"park", size:22, exits:6, minLen:3, maxLen:12, turn:.45, cars:.11, shuffle:4, guards:5, guardSpeed:2.1, seed:37 },
+    { type:"park", size:24, exits:6, minLen:3, maxLen:13, turn:.48, cars:.11, shuffle:5, guards:6, guardSpeed:2.2, seed:28 },
+    { type:"park", size:26, exits:7, minLen:3, maxLen:14, turn:.48, cars:.10, shuffle:5, guards:6, guardSpeed:2.4, seed:41 },
+    { type:"park", size:28, exits:7, minLen:3, maxLen:15, turn:.5,  cars:.10, shuffle:5, guards:7, guardSpeed:2.5, seed:59 },
+    { type:"park", size:30, exits:8, minLen:3, maxLen:16, turn:.5,  cars:.10, shuffle:6, guards:8, guardSpeed:2.7, seed:44 },
+  ];
+  const FIRST_PARK = LEVELS.findIndex(l => l.type === "park");
+
+  function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // Die Welt ist größer als das Spielfeld: ringsum liegt ein freier Außenbereich (margin) mit Bumpern und Inseln.
+  // Das Spielfeld bleibt bei 0..size-1, der Außenbereich hat negative Koordinaten bzw. Koordinaten ab size.
+  function makeWorld(n, M){ const W = n + 2*M;
+    return { n, M, W, land:new Uint8Array(W*W), occ:new Int32Array(W*W).fill(-1), bumpers:new Map(), islands:[] }; }
+  const inWorld = (w,r,c) => r>=-w.M && c>=-w.M && r<w.n+w.M && c<w.n+w.M;
+  const ix = (w,r,c) => (r+w.M)*w.W + (c+w.M);
+  const rcOf = (w,i) => [Math.floor(i/w.W)-w.M, i%w.W-w.M];
+  const freeCell = (w,r,c,mine) => { if (!inWorld(w,r,c)) return false; const i = ix(w,r,c);
+    return w.land[i]===1 && w.occ[i]<0 && !(mine && mine.has(i)) && !(w.gate && w.gate[i]); };
+
+  // "/" und "\" lenken einen Wurm um 90° ab, wie ein Spiegel.
+  function bounce(kind, dr, dc){ return kind === "/" ? [-dc, -dr] : [dc, dr]; }
+  // Verfolgt den Weg vom Kopf aus: über freie Felder, an Bumpern abgelenkt, bis er die Welt endgültig verlässt.
+  // free: Weg ist frei. steps: Felder bis hinaus. block: freie Felder bis zum ersten Hindernis. turns: Bumper unterwegs.
+  function trace(w, mine, r, c, dir){
+    let [dr,dc] = DIRS[dir]; const turns = []; let steps = 0;
+    for (let k = 0; k < 8*w.W + 20; k++){
+      r += dr; c += dc; steps++;
+      if (!inWorld(w,r,c)) return { free:true, steps, turns, dr, dc };
+      const i = ix(w,r,c);
+      if (w.occ[i] >= 0 || (mine && mine.has(i))) return { free:false, block:steps-1, turns };
+      const b = w.bumpers.get(i);
+      if (b){ [dr,dc] = bounce(b, dr, dc); turns.push([r, c, steps]); }
+    }
+    return { free:false, block:steps, turns }; // läuft im Kreis: gilt als blockiert
+  }
+
+  // A worm is a list of cells, head first. dir = where the head points.
+  // The body is grown backwards from the head in a random walk with 90° turns, only on land (board or island).
+  function growWorm(rand, w, cfg, r0, c0){
+    if (!freeCell(w,r0,c0)) return null;
+    let dir = DIR_KEYS[Math.floor(rand()*4)];
+    const target = cfg.minLen + Math.floor(rand()*(cfg.maxLen-cfg.minLen+1));
+    const cells = [[r0,c0]]; const mine = new Set([ix(w,r0,c0)]);
+    let [dr,dc] = DIRS[dir]; let br = -dr, bc = -dc; // growing direction (away from head)
+    while (cells.length < target){
+      const [r,c] = cells[cells.length-1];
+      const straight = [br,bc], turns = rand()<.5 ? [[bc,br],[-bc,-br]] : [[-bc,-br],[bc,br]];
+      // How much free room lies in a direction: worms steer into open space, so gaps get filled.
+      const room = ([a,b2]) => { let k=0, rr=r+a, cc=c+b2;
+        while (k<6 && freeCell(w,rr,cc,mine)){ k++; rr+=a; cc+=b2; } return k; };
+      let opts = (cells.length>1 && rand()<cfg.turn) ? [...turns, straight] : [straight, ...turns];
+      if (room(opts[0]) < 2) opts = opts.slice().sort((x,y)=>room(y)-room(x));
+      let moved = false;
+      for (const [a,b] of opts){
+        const nr=r+a, nc=c+b;
+        if (freeCell(w,nr,nc,mine)){ cells.push([nr,nc]); mine.add(ix(w,nr,nc)); br=a; bc=b; moved=true; break; }
+      }
+      if (!moved) break;
+    }
+    if (cells.length < 2) return null;
+    // Der Kopf darf nicht in den eigenen Hals zeigen.
+    const neck = cells[1];
+    const ok = k => { const [a,b] = DIRS[k]; return !(r0+a === neck[0] && c0+b === neck[1]); };
+    // Schwerer: oft nimmt der Kopf den längsten freien Weg hinaus (auch über Bumper). Lange Wege kreuzen später gesetzte Würmer.
+    if (rand() < (cfg.longExit||0)){
+      let best = null, bestSteps = -1;
+      for (const k of DIR_KEYS){ if (!ok(k)) continue; const t = trace(w, mine, r0, c0, k);
+        const score = t.free ? t.steps + (cfg.bumperPref||25)*t.turns.length : -1; // Wege über Bumper werden bevorzugt
+        if (score > bestSteps){ best = k; bestSteps = score; } }
+      if (best) dir = best;
+    }
+    if (!ok(dir)) return null;
+    // The way out in front of the head must be free, also of the worm's own body.
+    if (!trace(w, mine, r0, c0, dir).free) return null;
+    return { cells, dir };
+  }
+
+  // Abstand einer Zelle zum Spielfeld (0 = auf dem Feld, 1 = direkt daneben).
+  const distBoard = (n,r,c) => Math.max(r<0 ? -r : r>=n ? r-n+1 : 0, c<0 ? -c : c>=n ? c-n+1 : 0);
+
+  // Inseln: kleine Landstücke im Außenbereich, mit Abstand zum Feld und zueinander.
+  function placeIslands(rand, w, cfg){
+    const {n, M} = w, maxS = Math.max(3, Math.min(cfg.islandMax||6, M-3));
+    for (let k=0; k<(cfg.islands||0); k++){
+      for (let t=0; t<400; t++){
+        const h = 3 + Math.floor(rand()*(maxS-2)), wd = 3 + Math.floor(rand()*(maxS-2));
+        const r = -M+1 + Math.floor(rand()*(n+2*M-h-1)), c = -M+1 + Math.floor(rand()*(n+2*M-wd-1));
+        let fits = true;
+        for (let a=r-2; a<r+h+2 && fits; a++) for (let b=c-2; b<c+wd+2 && fits; b++){
+          if (a>=-1 && b>=-1 && a<n+1 && b<n+1) fits = false;              // zu nah am Spielfeld
+          else if (inWorld(w,a,b) && w.land[ix(w,a,b)]) fits = false; }      // zu nah an einer anderen Insel
+        if (!fits) continue;
+        const cut = (h>=4 && wd>=4) ? [[r,c],[r,c+wd-1],[r+h-1,c],[r+h-1,c+wd-1]].filter(()=>rand()<.5) : [];
+        const cells = [];
+        for (let a=r; a<r+h; a++) for (let b=c; b<c+wd; b++){
+          if (cut.some(([x,y]) => x===a && y===b)) continue;
+          w.land[ix(w,a,b)] = 1; cells.push([a,b]); }
+        w.islands.push(cells); break;
+      }
+    }
+  }
+
+  // Bumper stehen weit draußen im freien Außenbereich, nie direkt am Feld. Ein Teil steht als Wendepaar:
+  // zwei Bumper nebeneinander, die einen Wurm in einer Schleife zurück ins Feld schicken.
+  function placeBumpers(rand, w, cfg){
+    const {n, M} = w; const total = cfg.bumpers||0;
+    const okCell = (r,c) => { if (!inWorld(w,r,c) || distBoard(n,r,c) < 3 || w.bumpers.has(ix(w,r,c))) return false;
+      for (let a=r-1;a<=r+1;a++) for (let b=c-1;b<=c+1;b++) if (inWorld(w,a,b) && w.land[ix(w,a,b)]) return false;
+      return true; };
+    const sides = [[-1,0],[1,0],[0,-1],[0,1]]; // nach außen: oben, unten, links, rechts
+    let placed = 0;
+    for (let t=0; placed < total*(cfg.pairShare||.6) && t<total*60; t++){
+      const [or,oc] = sides[Math.floor(rand()*4)];
+      const d = 3 + Math.floor(rand()*Math.max(1, M-4)), p1 = Math.floor(rand()*n);
+      const gap = 2 + Math.floor(rand()*Math.max(1, Math.min(n/2, 14)));
+      const p2 = p1 + (rand()<.5 ? gap : -gap); if (p2<0 || p2>=n) continue;
+      const at = p => or ? [or<0 ? -d : n-1+d, p] : [p, oc<0 ? -d : n-1+d];
+      const A = at(p1), B = at(p2); if (!okCell(...A) || !okCell(...B)) continue;
+      const along = or ? [0, Math.sign(p2-p1)] : [Math.sign(p2-p1), 0];
+      const kA = ["/","\\"].find(k => { const [x,y] = bounce(k, or, oc); return x===along[0] && y===along[1]; });
+      const kB = ["/","\\"].find(k => { const [x,y] = bounce(k, along[0], along[1]); return x===-or && y===-oc; });
+      w.bumpers.set(ix(w,...A), kA); w.bumpers.set(ix(w,...B), kB); placed += 2;
+    }
+    for (let t=0; placed < total && t<total*200; t++){
+      const r = -M + Math.floor(rand()*(n+2*M)), c = -M + Math.floor(rand()*(n+2*M));
+      // Einzelne Bumper vor allem dort, wo Würmer vorbeikommen: in Verlängerung des Feldes oder einer Insel.
+      const inBand = (r>=0 && r<n) || (c>=0 && c<n) || w.islands.some(cs => cs.some(([a,b]) => a===r || b===c));
+      if (!inBand && rand()<.8) continue;
+      if (!okCell(r,c)) continue;
+      w.bumpers.set(ix(w,r,c), rand()<.5 ? "/" : "\\"); placed++;
+    }
+  }
+
+  // Build the level backwards: a worm is only placed if its way out is free right now.
+  // Removing worms in reverse order of placement always works, so every level is solvable.
+  function generate(cfg){
+    const n = cfg.size, rand = rng(cfg.seed), w = makeWorld(n, cfg.margin||3); const worms = [];
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) w.land[ix(w,r,c)] = 1;
+    placeIslands(rand, w, cfg);
+    placeBumpers(rand, w, cfg);
+    const tryAt = (c2, r, c) => { const g = growWorm(rand, w, c2, r, c); if (!g) return;
+      g.id = worms.length; g.color = COLORS[g.id % COLORS.length];
+      g.cells.forEach(([a,b]) => w.occ[ix(w,a,b)] = g.id); worms.push(g); };
+    // Rings around the centre: worms in the middle are placed first, outer ones later.
+    // Outer worms can then still point outwards with a free way, which keeps the board dense.
+    const mid = (n-1)/2, rings = [];
+    // Ab Level 9 (spread): wenige große Ringe statt vieler, damit Wege kreuz und quer durchs Feld laufen.
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++){ const k = Math.floor(Math.max(Math.abs(r-mid), Math.abs(c-mid)) / (cfg.spread||1));
+      (rings[k] ||= []).push([r,c]); }
+    for (const ring of rings){ if (!ring) continue;
+      for (let t=0; t<ring.length*25; t++){ const [r,c] = ring[Math.floor(rand()*ring.length)]; tryAt(cfg, r, c); } }
+    // Inseln danach: ihre Würmer versperren oft Wege, die vorher frei waren.
+    const isl = {...cfg, minLen:2, maxLen:Math.max(4, Math.min(cfg.maxLen, (cfg.islandMax||6)*2))};
+    for (const cells of w.islands) for (let t=0; t<cells.length*30; t++){ const [r,c] = cells[Math.floor(rand()*cells.length)]; tryAt(isl, r, c); }
+    // Fill leftover gaps with short worms anywhere on land.
+    const small = {...cfg, minLen:2, maxLen:5};
+    const landCells = []; for (let i=0;i<w.land.length;i++) if (w.land[i]) landCells.push(rcOf(w,i));
+    for (let t=0; t<landCells.length*20; t++){ const [r,c] = landCells[Math.floor(rand()*landCells.length)]; tryAt(small, r, c); }
+    worms.world = w;
+    return worms;
+  }
+
+  // ================= Parkplatz =================
+  // Die Fläche ist 0..n-1. Ringsum läuft eine Straße im Uhrzeigersinn, oben links geht es hinaus zum Ziel.
+  // Große Fahrzeuge (Transporter, Bus, LKW mit Anhänger) fahren geradeaus. Nur durch einen Ausgang kommen sie hinaus.
+  // Kleine Autos (2 Felder) fahren vor bis zum Hindernis. Stehen sie vorne schon an, setzen sie zurück: das ist Umparken.
+  const ROAD = .9; // Abstand der Straßenmitte vom Rand der Fläche
+  const OPP = { right:"left", left:"right", up:"down", down:"up" };
+  const inLot = (w,r,c) => r>=0 && c>=0 && r<w.n && c<w.n;
+  function tracePark(w, r, c, dir, mine){
+    const [dr,dc] = DIRS[dir]; let steps = 0;
+    for (;;){ const nr = r+dr, nc = c+dc;
+      if (!inLot(w,nr,nc)) return w.exits.has(`${r},${c},${dir}`) ? { free:true, steps } : { free:false, block:steps, wall:true };
+      const i = ix(w,nr,nc); if (w.occ[i] >= 0 || (mine && mine.has(i))) return { free:false, block:steps };
+      r = nr; c = nc; steps++; }
+  }
+  // Was ein kleines Auto beim Antippen tut: hinausfahren, vorfahren, zurücksetzen oder (null) gar nichts.
+  function carMove(w, v){
+    const [hr,hc] = v.cells[0], [tr,tc] = v.cells[v.cells.length-1];
+    const f = tracePark(w, hr, hc, v.dir);
+    if (f.free) return { exit:true };
+    if (f.block > 0) return { shift:f.block };
+    const b = tracePark(w, tr, tc, OPP[v.dir]);
+    const k = b.free ? b.steps : b.block;
+    return k > 0 ? { shift:-k } : null;
+  }
+  const shifted = (v, k) => { const [dr,dc] = DIRS[v.dir]; return v.cells.map(([r,c]) => [r+dr*k, c+dc*k]); };
+
+  // Ein großes Fahrzeug wächst vom Kopf rückwärts, wie ein Wurm, mit 90°-Kurven.
+  function growVehicle(rand, w, cfg, r0, c0, dir){
+    if (!freeCell(w,r0,c0)) return null;
+    const target = cfg.minLen + Math.floor(rand()*(cfg.maxLen-cfg.minLen+1));
+    const cells = [[r0,c0]], mine = new Set([ix(w,r0,c0)]);
+    let [br,bc] = DIRS[OPP[dir]];
+    while (cells.length < target){
+      const [r,c] = cells[cells.length-1];
+      const straight = [br,bc], turns = rand()<.5 ? [[bc,br],[-bc,-br]] : [[-bc,-br],[bc,br]];
+      const room = ([a,b]) => { let k=0, rr=r+a, cc=c+b; while (k<5 && freeCell(w,rr,cc,mine)){ k++; rr+=a; cc+=b; } return k; };
+      let opts = (cells.length>1 && rand()<cfg.turn) ? [...turns, straight] : [straight, ...turns];
+      if (cells.length>1 && room(opts[0]) < 2) opts = opts.slice().sort((x,y)=>room(y)-room(x));
+      if (cells.length===1) opts = [straight]; // hinter dem Kopf geht es immer erst gerade weiter
+      let moved = false;
+      for (const [a,b] of opts){ const nr=r+a, nc=c+b;
+        if (freeCell(w,nr,nc,mine)){ cells.push([nr,nc]); mine.add(ix(w,nr,nc)); br=a; bc=b; moved=true; break; } }
+      if (!moved) break;
+    }
+    if (cells.length < cfg.minLen) return null;
+    if (!tracePark(w, r0, c0, dir, mine).free) return null;
+    return { cells, dir };
+  }
+
+  // Das Level wird rückwärts gespielt, vom leeren Ende zum Anfang. Am Ende stehen nur noch kleine Autos herum.
+  // Rückwärts kommt ein großes Fahrzeug nur dazu, wenn sein Weg zum Ausgang gerade frei ist (vorwärts: es fährt hinaus).
+  // Und ein kleines Auto wird rückwärts so verschoben, dass es vorwärts genau so zurückrollen würde (vorwärts: umparken).
+  // Gern schiebt der Bau Autos dabei in die Ausfahrt eines schon gesetzten Fahrzeugs: dann muss man vorwärts umparken.
+  // Weil jeder Schritt rückwärts genau einem erlaubten Zug vorwärts entspricht, ist jedes Level lösbar.
+  function buildPark(rand, cfg){
+    const n = cfg.size, w = makeWorld(n, 3); w.exits = new Set(); w.exitList = [];
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) w.land[ix(w,r,c)] = 1;
+    // Ausgänge: je Seite einige, nicht in den Ecken und mit Abstand zueinander.
+    for (const side of ["up","right","down","left"]){
+      const picks = [];
+      for (let t=0; picks.length<cfg.exits && t<300; t++){ const p = 1 + Math.floor(rand()*(n-2));
+        if (picks.every(q => Math.abs(q-p) >= Math.max(3, Math.floor(n/(cfg.exits+1))-1))) picks.push(p); }
+      for (const p of picks){ const [r,c] = side==="up" ? [0,p] : side==="down" ? [n-1,p] : side==="left" ? [p,0] : [p,n-1];
+        w.exits.add(`${r},${c},${side}`); w.exitList.push({ r, c, dir:side }); }
+    }
+    const vs = [], lane = new Uint8Array(w.W*w.W), must = new Uint8Array(w.W*w.W); let parks = 0;
+    const log = []; // Bauprotokoll, rückwärts gelesen ist es eine Lösung (für Tests)
+    const put = g => { g.id = vs.length; g.cells.forEach(([a,b]) => w.occ[ix(w,a,b)] = g.id); vs.push(g); return g; };
+    const blockedAt = (r,c,dir) => { const [dr,dc] = DIRS[dir], nr = r+dr, nc = c+dc;  // steht vor (r,c) etwas oder ein Bordstein?
+      if (!inLot(w,nr,nc)) return !w.exits.has(`${r},${c},${dir}`);
+      return w.occ[ix(w,nr,nc)] >= 0; };
+    const wallOrCar = (r,c,dir) => { const [dr,dc] = DIRS[dir], nr = r+dr, nc = c+dc;
+      return !inLot(w,nr,nc) || w.occ[ix(w,nr,nc)] >= 0; };
+    // Spuren zu den Ausgängen: dort stehen am Ende keine Autos, sonst käme kein großes Fahrzeug mehr dazu.
+    const line = new Uint8Array(w.W*w.W);
+    for (const e of w.exitList){ const [dr,dc] = DIRS[e.dir]; for (let k=0;k<n;k++) line[ix(w, e.r-dr*k, e.c-dc*k)] = 1; }
+    // Endzustand: kleine Autos verteilt auf der Fläche.
+    const carTarget = Math.round(n*n*cfg.cars/2);
+    for (let t=0, k=0; k<carTarget && t<carTarget*40; t++){
+      const r = Math.floor(rand()*n), c = Math.floor(rand()*n), hor = rand()<.5, r2 = r + (hor?0:1), c2 = c + (hor?1:0);
+      if (!inLot(w,r2,c2) || w.occ[ix(w,r,c)]>=0 || w.occ[ix(w,r2,c2)]>=0 || line[ix(w,r,c)] || line[ix(w,r2,c2)]) continue;
+      const fwd = rand()<.5, dir = hor ? (fwd?"right":"left") : (fwd?"down":"up");
+      put({ cells: fwd ? [[r2,c2],[r,c]] : [[r,c],[r2,c2]], dir, small:true }); k++;
+    }
+    const heads = [];
+    // Vor jedem Ausgang bleiben die letzten Felder frei von großen Fahrzeugen: Platz für Autos, die dort im Weg stehen.
+    const gate = cfg.gate ?? 2; w.gate = new Uint8Array(w.W*w.W);
+    for (const e of w.exitList){ const [dr,dc] = DIRS[e.dir];
+      for (let k=0;k<n;k++){ if (k < gate) w.gate[ix(w, e.r-dr*k, e.c-dc*k)] = 1; else heads.push([e.r-dr*k, e.c-dc*k, e.dir]); } }
+    // Ein Rückwärts-Schritt für ein kleines Auto: alle Stellen P, von denen aus es vorwärts genau hierher rollen würde.
+    function slideOptions(v){
+      const out = [], [dr,dc] = DIRS[v.dir], [hr,hc] = v.cells[0], [tr,tc] = v.cells[1];
+      // (a) Vorwärts gefahren: vorne steht etwas. P liegt k Felder dahinter, der Weg dazwischen ist frei.
+      if (blockedAt(hr,hc,v.dir)) for (let k=1; ; k++){ const r = tr-dr*k, c = tc-dc*k; if (!inLot(w,r,c) || w.occ[ix(w,r,c)]>=0) break;
+        out.push(-k); }
+      // (b) Zurückgesetzt: hinten steht etwas. Von P aus ging es vorn nicht weiter.
+      if (wallOrCar(tr,tc,OPP[v.dir])) for (let k=1; ; k++){ const r = hr+dr*k, c = hc+dc*k; if (!inLot(w,r,c) || w.occ[ix(w,r,c)]>=0) break;
+        if (blockedAt(r,c,v.dir)) out.push(k); }
+      return out;
+    }
+    let idle = 0;
+    for (let round=0; round<600 && idle<25; round++){
+      // Ein großes Fahrzeug dazu, dessen Weg hinaus gerade frei ist.
+      let placed = null;
+      for (let t=0; t<150 && !placed; t++){ const [r,c,d] = heads[Math.floor(rand()*heads.length)];
+        const g = growVehicle(rand, w, cfg, r, c, d); if (g){ g.small = false; placed = put(g); log.push({ id:placed.id }); } }
+      if (!placed){ idle++; } else { idle = 0;
+        // Seine Ausfahrt merken: ein Auto, das später (rückwärts) hineingeschoben wird, muss vorwärts erst umparken.
+        const [dr,dc] = DIRS[placed.dir]; let [r,c] = placed.cells[0];
+        while (inLot(w,r+dr,c+dc)){ r+=dr; c+=dc; lane[ix(w,r,c)]++; must[ix(w,r,c)] = 1; } }
+      // Ein paar Autos verschieben, bevorzugt in eine Ausfahrt hinein.
+      const moves = 1 + Math.floor(rand()*(cfg.shuffle||3));
+      for (let m=0; m<moves; m++){
+        const opts = [];
+        for (const v of vs) if (v.small) for (const k of slideOptions(v)){
+          const cs = shifted(v, k), hits = cs.reduce((s,[r,c]) => s + (lane[ix(w,r,c)]?1:0), 0) - v.cells.reduce((s,[r,c]) => s + (lane[ix(w,r,c)]?1:0), 0);
+          opts.push({ v, k, cs, hits }); }
+        const good = opts.filter(o => o.hits > 0), pool = good.length ? good : (rand()<.35 ? opts : []);
+        if (!pool.length) continue;
+        slide(pool[Math.floor(rand()*pool.length)]);
+      }
+    }
+    function slide(o){
+        { const [dr,dc] = DIRS[o.v.dir], lo = Math.min(0,o.k)-1, hi = Math.max(0,o.k);  // überfahrene Felder
+          for (let j=lo; j<=hi; j++){ const r = o.v.cells[0][0]+dr*j, c = o.v.cells[0][1]+dc*j; if (inLot(w,r,c)) must[ix(w,r,c)] = 1; } }
+        o.v.cells.forEach(([r,c]) => w.occ[ix(w,r,c)] = -1); o.v.cells = o.cs; o.cs.forEach(([r,c]) => w.occ[ix(w,r,c)] = o.v.id);
+        parks++; log.push({ id:o.v.id, k:o.k });
+    }
+    // Zuletzt (vorwärts: ganz am Anfang) Autos gezielt vor die Fahrzeuge schieben, die sonst sofort hinaus könnten.
+    for (let m=0; m<(cfg.block ?? n*2); m++){
+      const open = new Uint8Array(w.W*w.W);
+      for (const v of vs) if (!v.small && tracePark(w, v.cells[0][0], v.cells[0][1], v.dir).free){
+        const [dr,dc] = DIRS[v.dir]; let [r,c] = v.cells[0]; while (inLot(w,r+dr,c+dc)){ r+=dr; c+=dc; open[ix(w,r,c)] = 1; } }
+      let best = [], top = 0;
+      const consider = (v, isNew) => { for (const k of slideOptions(v)){
+        const cs = shifted(v, k), h = cs.reduce((s,[r,c]) => s + open[ix(w,r,c)], 0) - v.cells.reduce((s,[r,c]) => s + open[ix(w,r,c)], 0);
+        if (h > top){ top = h; best = []; } if (h === top && h > 0) best.push({ v, k, cs, isNew }); } };
+      for (const v of vs) if (v.small) consider(v, false);
+      // Auch ein neues Auto kommt in Frage: Es parkt danach in einer Lücke, die später nie gebraucht wird.
+      const spare = (r,c) => inLot(w,r,c) && w.occ[ix(w,r,c)]<0 && !must[ix(w,r,c)];
+      for (let r=0;r<n;r++) for (let c=0;c<n;c++) for (const [a,b,d1,d2] of [[0,1,"right","left"],[1,0,"down","up"]]){
+        if (!spare(r,c) || !spare(r+a,c+b)) continue;
+        for (const dir of [d1,d2]){ const v = { cells: dir===d1 ? [[r+a,c+b],[r,c]] : [[r,c],[r+a,c+b]], dir, small:true, id:-2 };
+          v.cells.forEach(([x,y]) => w.occ[ix(w,x,y)] = -2); consider(v, true); v.cells.forEach(([x,y]) => w.occ[ix(w,x,y)] = -1); } }
+      if (!best.length) break;
+      const o = best[Math.floor(rand()*best.length)];
+      if (o.isNew) put(o.v);
+      slide(o);
+    }
+    // Zum Schluss (vorwärts: von Anfang an) noch kleine Autos in Lücken, die nie gebraucht werden: Sie stehen nur im Weg herum.
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++){
+      const ok = (a,b) => inLot(w,a,b) && w.occ[ix(w,a,b)]<0 && !must[ix(w,a,b)];
+      if (!ok(r,c) || rand() < (cfg.gaps ?? .15)) continue;
+      const hor = rand()<.5, opts = hor ? [[0,1],[1,0]] : [[1,0],[0,1]];
+      for (const [a,b] of opts) if (ok(r+a,c+b)){ const fwd = rand()<.5, dir = a ? (fwd?"down":"up") : (fwd?"right":"left");
+        put({ cells: fwd ? [[r+a,c+b],[r,c]] : [[r,c],[r+a,c+b]], dir, small:true }); break; }
+    }
+    w.gate = null; vs.world = w; vs.parks = parks; vs.log = log; return vs;
+  }
+
+  function generatePark(cfg){
+    const rand = rng(cfg.seed), vs = buildPark(rand, cfg), n = cfg.size;
+    // Parkwächter: jeder läuft auf einem Stück einer Seite hin und her. Auf das Lösen haben sie keinen Einfluss, nur aufs Timing.
+    const sides = ["up","right","down","left"].sort(() => rand() - .5);
+    vs.guards = Array.from({ length: cfg.guards || 0 }, (_, k) => {
+      const len = Math.max(4, Math.round(n * (.45 + rand()*.55))), a = rand() * (n - len);
+      return { side: sides[k % 4], a, len, speed: (cfg.guardSpeed||1.5) * (.8 + rand()*.4), phase: rand() * 2 * len };
+    });
+    return vs;
+  }
+
+  let state = { level:0, worms:[], world:null, size:0, hearts:MAX_HEARTS, busy:false };
+  window.__pfeilwerk = state; // for automated tests
+  window.__park = { carMove, tracePark, shifted, ix, generatePark, LEVELS };
+  window.__pfeilwerkTrace = (w) => trace(state.world, null, w.cells[0][0], w.cells[0][1], w.dir);
+  const board = document.getElementById("board");
+  const $ = id => document.getElementById(id);
+  let saved = 0;
+  try { saved = parseInt(localStorage.getItem("pfeilwerk-level")||"0",10)||0; } catch(e){}
+
+  function heartSVG(){ return `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--heart)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.4 2.5h1.8c.8-1.4 2.3-2.5 4.4-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>`; }
+
+  const isPark = () => LEVELS[state.level].type === "park";
+  const HINT_WORM = "Tippe einen Wurm an. Ist der Weg vor seinem Kopf frei, kriecht er ganz hinaus. Draußen lenken Bumper ihn ab, manchmal zurück ins Feld, und auf den Inseln warten weitere Würmer. Zoomen mit zwei Fingern oder Mausrad, verschieben durch Ziehen.";
+  const HINT_PARK = "Tippe ein Fahrzeug an. Busse, Transporter und LKW fahren nur geradeaus und kommen nur durch einen Ausgang im Rand hinaus. Dann fahren sie auf der Ringstraße einmal um den Platz zum Ziel. Die kleinen grauen Autos fahren vor bis zum nächsten Hindernis oder setzen zurück: so parkst du sie um, damit sie die Ausgänge frei machen. Stößt ein großes Fahrzeug an, kostet das ein Leben.";
+  function renderHUD(){
+    const park = isPark();
+    $("lvl").textContent = park ? `Parkplatz ${state.level-FIRST_PARK+1} / ${LEVELS.length-FIRST_PARK}` : `Level ${state.level+1} / ${FIRST_PARK}`;
+    $("modeBtn").textContent = park ? "Würmer" : "Parkplatz";
+    $("hint").textContent = park ? HINT_PARK + (state.guards && state.guards.length ? " Achtung: Orange Parkwächter laufen am Rand hin und her. Fährt ein Fahrzeug einen an, kostet das ein Leben. Warte, bis der Ausgang frei ist." : "") : HINT_WORM;
+    $("hearts").innerHTML = Array.from({length:MAX_HEARTS},()=>heartSVG()).join("");
+    [...$("hearts").children].forEach((h,i)=>h.classList.toggle("lost", i>=state.hearts));
+    if (park){ const big = state.worms.filter(v => !v.small).length;
+      $("left").textContent = `${big} Fahrzeuge übrig · ${state.parks}× umgeparkt`; }
+    else $("left").textContent = `${state.worms.length} Würmer übrig`;
+    $("prev").disabled = state.level===0; $("next").disabled = state.level>=LEVELS.length-1;
+  }
+
+  function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+  // Linienzug mit runden Kurven an jeder Ecke (Radius eine halbe Zelle).
+  function rounded(pts){
+    const p = pts.filter((q,i) => i===0 || i===pts.length-1 || !(
+      (pts[i-1][0]===q[0] && q[0]===pts[i+1][0]) || (pts[i-1][1]===q[1] && q[1]===pts[i+1][1])));
+    let d = `M${p[0][0]} ${p[0][1]}`;
+    for (let i=1;i<p.length-1;i++){
+      const [ax,ay]=p[i-1], [bx,by]=p[i], [cx,cy]=p[i+1];
+      const l1 = Math.hypot(bx-ax,by-ay), l2 = Math.hypot(cx-bx,cy-by), r = Math.min(.5, l1/2, l2/2);
+      const ux=(bx-ax)/l1, uy=(by-ay)/l1, vx=(cx-bx)/l2, vy=(cy-by)/l2;
+      d += ` L${bx-ux*r} ${by-uy*r} Q${bx} ${by} ${bx+vx*r} ${by+vy*r}`;
+    }
+    const z = p[p.length-1]; return d + ` L${z[0]} ${z[1]}`;
+  }
+
+  // Path from tail through all cells to the head, then along the way out (with bumper bends) far beyond the board.
+  // The visible worm is a dash of its own length that slides along this path, so the body follows the head.
+  function drawWorm(w){
+    const color = `var(${w.color})`; const W = state.world;
+    const body = w.cells.slice().reverse().map(([r,c]) => [c+.5, r+.5]);
+    const [hr,hc] = w.cells[0];
+    const t = trace(W, null, hr, hc, w.dir);
+    // Weg hinaus: über alle Bumper bis weit nach draußen (auch wenn er gerade blockiert ist, für das Anstupsen).
+    const route = []; let [dr,dc] = DIRS[w.dir], r = hr, c = hc;
+    for (let k=0; k<8*W.W+20; k++){ r+=dr; c+=dc;
+      if (!inWorld(W,r,c)) break;
+      const b = W.bumpers.get(ix(W,r,c));
+      if (b){ route.push([c+.5, r+.5]); [dr,dc] = bounce(b, dr, dc); } }
+    const far = w.cells.length + 6, last = route.length ? route[route.length-1] : [hc+.5, hr+.5];
+    route.push([last[0]+dc*(far+W.W), last[1]+dr*(far+W.W)]);
+    const g = el("g", {class:"worm", tabindex:"0", role:"button",
+      "aria-label":`Wurm, ${w.cells.length} Felder lang, Kopf nach ${({right:"rechts",left:"links",up:"oben",down:"unten"})[w.dir]}`}, board);
+    const hit = el("path",{d:rounded(body), fill:"none", stroke:"transparent", "stroke-width":1, "stroke-linecap":"square",
+      "stroke-linejoin":"round", "pointer-events":"stroke"}, g);
+    // Ein winziger Schritt hinter dem Kopf hält die Ecke am Kopf spitz, damit die Länge des Körpers genau passt.
+    const [d0r,d0c] = DIRS[w.dir], nose = [hc+.5+d0c*.001, hr+.5+d0r*.001];
+    const full = el("path",{class:"body", d: rounded([...body, nose, ...route]), fill:"none", stroke:color, "stroke-width":.42,
+      "stroke-linecap":"round","stroke-linejoin":"round", "pointer-events":"none"}, g);
+    const ownLen = hit.getTotalLength();
+    full.setAttribute("stroke-dasharray", `${ownLen} ${full.getTotalLength()+10}`);
+    full.setAttribute("stroke-dashoffset", 0);
+    // Große Pfeilspitze mit hellem Rand, damit man die Richtung auch im dichten Feld sofort sieht.
+    const head = el("g",{"pointer-events":"none"}, g);
+    el("path",{d:"M.62 0 L-.12 .42 L-.12 -.42 Z", fill:color, stroke:"var(--surface)",
+      "stroke-width":.1, "stroke-linejoin":"round", "paint-order":"stroke"}, head);
+    g.addEventListener("click",()=>tap(w));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(w);} });
+    w.g = g; w.body = full; w.head = head; w.ownLen = ownLen; w.turns = t.turns;
+    placeHead(w, 0);
+  }
+  function placeHead(w, f){
+    const L = w.ownLen + f, p = w.body.getPointAtLength(L), q = w.body.getPointAtLength(Math.max(0, L - .08));
+    const a = Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI;
+    w.head.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${a})`);
+  }
+  function drawBumpers(){
+    state.world.bumpers.forEach((kind, k) => { const [r,c] = rcOf(state.world, k);
+      const g = el("g", {class:"bumper", transform:`translate(${c+.5} ${r+.5})`}, board);
+      // Ein schräges Prallbrett mit leichtem Schein: zeigt, in welche Richtung der Wurm abprallt.
+      el("circle",{r:.46, fill:"var(--heart)", opacity:.16}, g);
+      const s = kind === "/" ? -1 : 1;
+      el("line",{x1:-.34, y1:-.34*s, x2:.34, y2:.34*s, stroke:"var(--heart)", "stroke-width":.22, "stroke-linecap":"round"}, g);
+      state.bumperEls.set(k, g); });
+  }
+
+  // ---- Parkplatz zeichnen ----
+  function drawPark(){
+    const W = state.world, n = W.n, R = ROAD;
+    // Ringstraße mit Mittellinie, oben links zweigt die Straße nach oben zum Ziel ab.
+    const ring = `M${-R} ${-R}H${n+R}V${n+R}H${-R}Z`, spur = `M${-R} ${-R}V${-W.M-2}`;
+    for (const d of [ring, spur]) el("path",{d, fill:"none", stroke:"var(--road)", "stroke-width":1.25, "stroke-linejoin":"round"}, board);
+    el("path",{d:ring+spur, fill:"none", stroke:"var(--surface)", "stroke-width":.06, "stroke-dasharray":".35 .35", opacity:.7}, board);
+    // Fahrtrichtung: kleine Pfeile auf der Straße (im Uhrzeigersinn).
+    const arrows = [];
+    const arrowAt = (x,y,a) => arrows.push(`<path transform="translate(${x} ${y}) rotate(${a})" d="M-.18 -.2 L.12 0 L-.18 .2" />`);
+    for (let p=2; p<n-1; p+=Math.max(3, Math.floor(n/4))){ arrowAt(p, -R, 0); arrowAt(n+R, p, 90); arrowAt(n-p, n+R, 180); arrowAt(-R, n-p, -90); }
+    const ag = el("g",{fill:"none", stroke:"var(--curb)", "stroke-width":.08, "stroke-linecap":"round", "stroke-linejoin":"round"}, board);
+    ag.innerHTML = arrows.join("");
+    // Ziel: Zielflagge an der Abzweigung.
+    const fy = -R-2.1, flag = el("g",{transform:`translate(${-R+.85} ${fy})`}, board);
+    for (let a=0;a<2;a++) for (let b=0;b<3;b++) el("rect",{x:b*.3, y:a*.3, width:.3, height:.3, fill:(a+b)%2 ? "var(--surface)" : "var(--ink)"}, flag);
+    el("text",{x:1.1, y:.5, "font-size":.62, "font-family":"var(--display)", "font-weight":800, fill:"var(--ink)"}, flag).textContent = "Ziel";
+    // Die Fläche mit Bordstein. An den Ausgängen fehlt der Bordstein, eine Zufahrt führt zur Straße.
+    el("rect",{x:0, y:0, width:n, height:n, fill:"var(--surface)"}, board);
+    const ramps = [], curb = [];
+    for (const e of W.exitList){ const {r,c,dir} = e;
+      if (dir==="up") ramps.push(`M${c+.08} ${-R}V0h.84V${-R}z`); if (dir==="down") ramps.push(`M${c+.08} ${n}V${n+R}h.84V${n}z`);
+      if (dir==="left") ramps.push(`M${-R} ${r+.08}H0v.84H${-R}z`); if (dir==="right") ramps.push(`M${n} ${r+.08}H${n+R}v.84H${n}z`); }
+    el("path",{d:ramps.join(""), fill:"var(--road)"}, board);
+    for (let p=0;p<n;p++){
+      if (!W.exits.has(`0,${p},up`)) curb.push(`M${p} 0h1`); if (!W.exits.has(`${n-1},${p},down`)) curb.push(`M${p} ${n}h1`);
+      if (!W.exits.has(`${p},0,left`)) curb.push(`M0 ${p}v1`); if (!W.exits.has(`${p},${n-1},right`)) curb.push(`M${n} ${p}v1`); }
+    el("path",{d:curb.join(""), stroke:"var(--curb)", "stroke-width":.16, "stroke-linecap":"square"}, board);
+    // Ausgänge markieren: ein Pfeil im Boden zeigt hinaus.
+    const ex = el("g",{fill:"none", stroke:"var(--heart)", "stroke-width":.1, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:.75}, board);
+    ex.innerHTML = W.exitList.map(({r,c,dir}) => { const a = {right:0, down:90, left:180, up:-90}[dir], [dr,dc] = DIRS[dir];
+      return `<path transform="translate(${c+.5+dc*.95} ${r+.5+dr*.95}) rotate(${a})" d="M-.15 -.22 L.1 0 L-.15 .22" />`; }).join("");
+    // Parkplatzlinien als feine Punkte wie im Wurm-Modus.
+    const dots = []; for (let r=0;r<n;r++) for (let c=0;c<n;c++) dots.push(`M${c+.5} ${r+.43}v.14`);
+    el("path",{d:dots.join(""), stroke:"var(--grid)", "stroke-width":.14, "stroke-linecap":"round"}, board);
+  }
+
+  // Weg eines Fahrzeugs: Heck bis Kopf, dann geradeaus. Zeigt es auf einen Ausgang, geht es weiter auf die Ringstraße,
+  // im Uhrzeigersinn um den Platz bis zur Abzweigung oben links und hinauf zum Ziel.
+  function vehicleRoute(v){
+    const W = state.world, n = W.n, R = ROAD, [dr,dc] = DIRS[v.dir];
+    let [r,c] = v.cells[0]; while (inLot(W, r+dr, c+dc)){ r+=dr; c+=dc; }
+    if (!W.exits.has(`${r},${c},${v.dir}`)) return { out:false, route:[[c+.5+dc*.9, r+.5+dr*.9]] };
+    const route = [ v.dir==="up" ? [c+.5,-R] : v.dir==="down" ? [c+.5,n+R] : v.dir==="left" ? [-R,r+.5] : [n+R,r+.5] ];
+    const corner = { TR:[n+R,-R], BR:[n+R,n+R], BL:[-R,n+R], TL:[-R,-R] };
+    ({ up:["TR","BR","BL","TL"], right:["BR","BL","TL"], down:["BL","TL"], left:["TL"] })[v.dir].forEach(k => route.push(corner[k]));
+    route.push([-R, -W.M - 4 - v.cells.length]);
+    return { out:true, route };
+  }
+  const OVER = .38; // so weit ragt ein Fahrzeug über die Mitte von Kopf- und Heckfeld hinaus
+  function drawVehicle(v){
+    const len = v.cells.length, kind = v.small ? "car" : len<=3 ? "van" : len<=5 ? "bus" : "truck";
+    const name = { car:"Auto", van:"Transporter", bus:"Bus", truck:"LKW mit Anhänger" }[kind];
+    const color = v.small ? "var(--car)" : kind==="van" ? "var(--w2)" : kind==="bus" ? "var(--w4)" : `var(${["--w3","--w1","--w5","--w6"][v.id%4]})`;
+    const body = v.cells.slice().reverse().map(([r,c]) => [c+.5, r+.5]);
+    const [t1,t2] = [body[0], body[1]], tl = Math.hypot(t1[0]-t2[0], t1[1]-t2[1]);
+    const tail = [t1[0]+(t1[0]-t2[0])/tl*OVER, t1[1]+(t1[1]-t2[1])/tl*OVER];
+    const [hr,hc] = v.cells[0], [d0r,d0c] = DIRS[v.dir], nose = [hc+.5+d0c*OVER, hr+.5+d0r*OVER];
+    const { route } = vehicleRoute(v);
+    const g = el("g", {class:"worm", tabindex:"0", role:"button",
+      "aria-label":`${name}, ${len} Felder lang, fährt nach ${({right:"rechts",left:"links",up:"oben",down:"unten"})[v.dir]}`});
+    const own = [tail, ...body, nose];
+    const hit = el("path",{d:rounded(own), fill:"none", stroke:"transparent", "stroke-width":1, "stroke-linecap":"square",
+      "stroke-linejoin":"round", "pointer-events":"stroke"}, g);
+    const d = rounded([...own, ...route]), L = hit.getTotalLength();
+    const sw = v.small ? .62 : .72, parts = [];
+    const part = (from, l, attrs) => { const p = el("path",{d, fill:"none", "stroke-linecap":"butt", "stroke-linejoin":"round",
+      "pointer-events":"none", ...attrs}, g); parts.push({ p, from, l }); return p; };
+    if (kind==="truck"){ const cab = 1.05, gap = .16;
+      part(0, L-cab-gap, { stroke:color, "stroke-width":sw });
+      part(L-cab, cab, { stroke:color, "stroke-width":sw*.92 }); }
+    else part(0, L, { stroke:color, "stroke-width":sw });
+    // Bus: eine Reihe Fenster. Ihre Striche gleiten wie der Rest mit.
+    if (kind==="bus"){ const win = [], w0 = .35, ww = .42, wg = .18; let x = w0;
+      while (x + ww < L - .9){ win.push(ww, wg); x += ww + wg; }
+      const p = part(0, L, { stroke:"var(--surface)", "stroke-width":.26, opacity:.8 });
+      p.dataset.win = [ .0001, w0 - .0001, ...win.slice(0,-1), 1e5 ].join(" "); }
+    // Front: ein heller Pfeil zeigt die Fahrtrichtung.
+    const head = el("g",{"pointer-events":"none"}, g);
+    el("path",{d:"M-.13 -.2 L.08 0 L-.13 .2", fill:"none", stroke:"var(--surface)", "stroke-width":.1, "stroke-linecap":"round", "stroke-linejoin":"round"}, head);
+    g.addEventListener("click",()=>tap(v));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(v);} });
+    v.g = g; v.parts = parts; v.head = head; v.ownLen = L; v.body = parts[0].p; v.full = parts[0].p.getTotalLength();
+    slideParts(v, 0);
+    return g;
+  }
+  // Alle Striche eines Fahrzeugs um f nach vorn schieben, die Front-Markierung mitnehmen.
+  function slideParts(v, f){
+    for (const { p, from, l } of v.parts){
+      p.setAttribute("stroke-dasharray", p.dataset.win || `${l} 100000`);
+      p.setAttribute("stroke-dashoffset", -(from + f) + (p.dataset.win ? 0 : 0)); }
+    const at = v.ownLen - .3 + f, a = v.body.getPointAtLength(at), b = v.body.getPointAtLength(Math.max(0, at - .08));
+    v.head.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${Math.atan2(a.y-b.y, a.x-b.x)*180/Math.PI})`);
+  }
+
+  // ---- Parkwächter ----
+  const GUARD_OFF = .3; // Wächter laufen so weit außerhalb des Bordsteins
+  function guardPos(g, time){
+    const u = (time / 1000 * g.speed + g.phase) % (2 * g.len), p = g.a + (u < g.len ? u : 2 * g.len - u), n = state.size;
+    const back = u >= g.len;
+    const xy = g.side==="up" ? [p, -GUARD_OFF] : g.side==="down" ? [p, n+GUARD_OFF] : g.side==="left" ? [-GUARD_OFF, p] : [n+GUARD_OFF, p];
+    return { p, x:xy[0], y:xy[1], back };
+  }
+  function drawGuards(){
+    state.guardEls = (state.guards || []).map(g => {
+      const e = el("g", { class:"guard", "pointer-events":"none" }, board), fig = el("g", { class:"fig" }, e);
+      el("circle", { r:.34, fill:"var(--guard)", stroke:"var(--surface)", "stroke-width":.07 }, fig);  // Warnweste
+      el("circle", { r:.15, fill:"var(--ink)" }, fig);                                                // Mütze von oben
+      el("path", { d:"M.2 -.06h.2v.12h-.2z", fill:"var(--ink)" }, fig);                                 // Mützenschirm
+      return e; });
+    const token = state.token;
+    (function loop(now){
+      if (token !== state.token) return;
+      (state.guards || []).forEach((g, i) => { const q = guardPos(g, now), horiz = g.side==="up" || g.side==="down";
+        const a = horiz ? (q.back ? 180 : 0) : (q.back ? -90 : 90);
+        state.guardEls[i].setAttribute("transform", `translate(${q.x} ${q.y}) rotate(${a})`); });
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+  // Welcher Wächter steht zur Zeit time vor dem Ausgang an Randfeld (r,c)?
+  function guardAt(dir, r, c, time){
+    const p = dir==="up" || dir==="down" ? c + .5 : r + .5;
+    return (state.guards || []).findIndex(g => g.side === dir && Math.abs(guardPos(g, time).p - p) < .8);
+  }
+  // Angefahren: das Fahrzeug fährt bis zum Wächter, der erschrickt, das Fahrzeug setzt zurück auf seinen Platz.
+  function caught(v, fC, gi, tHit, posf, duration){
+    state.hearts--; renderHUD(); state.busy = true; v.moving = true;
+    const t0 = performance.now(), back = 380, fwd = tHit*duration;
+    setTimeout(() => { const e = state.guardEls[gi]; if (e){ e.classList.remove("hit"); void e.getBBox(); e.classList.add("hit"); }
+      if (navigator.vibrate) try{navigator.vibrate([40,60,40]);}catch(e){} }, fwd);
+    (function step(now){ const dt = now - t0;
+      const f = dt < fwd ? posf(dt/duration) : fC * (1 - Math.min(1, (dt-fwd)/back));
+      slideParts(v, Math.min(f, fC));
+      if (dt < fwd + back) requestAnimationFrame(step);
+      else { slideParts(v, 0); state.busy = false; v.moving = false; if (state.hearts<=0) lose(); }
+    })(t0);
+  }
+
+  function driveOut(v){
+    const W = state.world;
+    const dist0 = v.full - v.ownLen - .5, dur0 = Math.min(700 + dist0*38, 7500);
+    const posf = t => dist0 * (t<.15 ? (t*t/.3) : (t-.075)/.925);
+    if (state.guards && state.guards.length){
+      const tr = tracePark(W, v.cells[0][0], v.cells[0][1], v.dir), [dr,dc] = DIRS[v.dir];
+      const fC = tr.steps + .5 + GUARD_OFF - OVER + .1, x = fC / dist0;
+      const tHit = x < .075 ? Math.sqrt(.3*x) : x*.925 + .075;
+      const gi = guardAt(v.dir, v.cells[0][0] + dr*tr.steps, v.cells[0][1] + dc*tr.steps, performance.now() + tHit*dur0);
+      if (gi >= 0) return caught(v, fC, gi, tHit, posf, dur0);
+    }
+    v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = -1);
+    state.worms = state.worms.filter(x => x !== v); renderHUD();
+    v.g.style.pointerEvents = "none"; v.g.parentNode.appendChild(v.g); // auf der Straße über allem
+    const dist = v.full - v.ownLen - .5;
+    const duration = Math.min(700 + dist*38, 7500);
+    const t0 = performance.now();
+    (function step(now){
+      const t = Math.min(1, (now-t0)/duration), f = dist * (t<.15 ? (t*t/.3) : (t-.075)/.925);
+      slideParts(v, f);
+      if (t > .9) v.g.setAttribute("opacity", Math.max(0, (1-t)/.1));
+      if (t < 1) requestAnimationFrame(step);
+      else { v.g.remove(); if (!state.worms.some(x => !x.small) && $("overlay").hidden && state.hearts>0) win(); }
+    })(t0);
+  }
+  function animateShift(v, k, done){
+    const [dr,dc] = DIRS[v.dir], dur = Math.min(160 + Math.abs(k)*70, 900), t0 = performance.now();
+    (function step(now){ const t = Math.min(1, (now-t0)/dur), e = easeInOut(t);
+      v.g.setAttribute("transform", `translate(${dc*k*e} ${dr*k*e})`);
+      if (t < 1) requestAnimationFrame(step); else done(); })(t0);
+  }
+  function shake(v){
+    const [dr,dc] = DIRS[v.dir], t0 = performance.now();
+    (function step(now){ const t = Math.min(1, (now-t0)/260), s = Math.sin(t*Math.PI*3)*.12*(1-t);
+      v.g.setAttribute("transform", `translate(${dc*s} ${dr*s})`);
+      if (t < 1) requestAnimationFrame(step); else v.g.removeAttribute("transform"); })(t0);
+    if (navigator.vibrate) try{navigator.vibrate(20);}catch(e){}
+  }
+  function tapPark(v){
+    if (state.busy || !$("overlay").hidden || v.moving) return;
+    const W = state.world;
+    if (v.small){
+      const m = carMove(W, v);
+      if (!m) return shake(v);
+      if (m.exit) return driveOut(v);
+      // Umparken: Platz sofort umbuchen, dann hinrollen und neu zeichnen.
+      v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = -1);
+      const old = v.g; v.cells = shifted(v, m.shift); v.cells.forEach(([r,c]) => W.occ[ix(W,r,c)] = v.id);
+      state.parks++; renderHUD(); v.moving = true;
+      animateShift({ g:old, dir:v.dir }, m.shift, () => { v.moving = false; old.replaceWith(drawVehicle(v)); });
+      return;
+    }
+    const t = tracePark(W, v.cells[0][0], v.cells[0][1], v.dir);
+    if (t.free) return driveOut(v);
+    state.hearts--; renderHUD(); state.busy = true;
+    const nudge = t.block + (t.wall ? .12 : .2), dur = Math.min(320 + t.block*50, 1400), t0 = performance.now();
+    (function step(now){ const tt = Math.min(1, (now-t0)/dur);
+      slideParts(v, nudge * Math.sin(Math.PI*easeInOut(tt)));
+      if (tt < 1) requestAnimationFrame(step); else { state.busy = false; if (state.hearts<=0) lose(); } })(t0);
+    if (navigator.vibrate) try{navigator.vibrate(40);}catch(e){}
+  }
+
+  function loadLevel(i){
+    state.token = (state.token || 0) + 1; state.guards = []; state.startedAt = performance.now();
+    state.level = Math.max(0, Math.min(LEVELS.length-1, i));
+    try { localStorage.setItem("pfeilwerk-level", String(state.level)); } catch(e){}
+    const cfg = LEVELS[state.level]; const n = cfg.size;
+    if (cfg.type === "park"){
+      state.size = n; state.hearts = MAX_HEARTS; state.busy = false; state.parks = 0; state.bumperEls = new Map();
+      state.worms = generatePark(cfg); state.world = state.worms.world; state.guards = state.worms.guards;
+      const M = state.world.M; board.innerHTML = "";
+      full = {x:-M-.5, y:-M-.5, w:n+2*M+1}; setView({...full});
+      drawPark(); drawGuards();
+      // Kleine Autos zuerst, große Fahrzeuge darüber.
+      [...state.worms.filter(v => v.small), ...state.worms.filter(v => !v.small)].forEach(v => board.appendChild(drawVehicle(v)));
+      $("overlay").hidden = true; renderHUD(); return;
+    }
+    state.lastWorm = state.level;
+    state.size = n; state.hearts = MAX_HEARTS; state.busy = false;
+    state.worms = generate(cfg); state.world = state.worms.world; state.bumperEls = new Map();
+    const W = state.world, M = W.M;
+    board.innerHTML = "";
+    // Ganze Welt mit etwas Luft: so kann man auch am Rand des Feldes reinzoomen, ohne am Bildschirmrand zu kleben.
+    full = {x:-M-.5, y:-M-.5, w:W.W+1}; setView({...full});
+    el("rect",{x:-.15, y:-.15, width:n+.3, height:n+.3, rx:.6, fill:"var(--surface)"}, board);
+    for (const cells of W.islands)
+      el("path",{d:cells.map(([r,c]) => `M${c-.02} ${r-.02}h1.04v1.04h-1.04z`).join(""), fill:"var(--surface)"}, board);
+    const dots = []; for (let i=0;i<W.land.length;i++) if (W.land[i]){ const [r,c] = rcOf(W,i); dots.push(`M${c+.5} ${r+.43}v.14`); }
+    el("path",{d:dots.join(""), stroke:"var(--grid)", "stroke-width":.14, "stroke-linecap":"round"}, board);
+    drawBumpers();
+    state.worms.forEach(drawWorm);
+    $("overlay").hidden = true; renderHUD();
+  }
+
+  // Moves the worm forward along its own path: the body dash slides, the head follows the path round every bend.
+  // Driven frame by frame with requestAnimationFrame and SVG attributes, which works in every browser.
+  const easeInOut = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+  function crawl(w, pos, duration, done){
+    const t0 = performance.now();
+    function step(now){
+      const t = Math.min(1, (now-t0)/duration), f = pos(t);
+      w.body.setAttribute("stroke-dashoffset", -f);
+      placeHead(w, f);
+      if (t < 1) requestAnimationFrame(step); else done && done();
+    }
+    requestAnimationFrame(step);
+  }
+  function flashBumpers(w, pos, duration, upTo){
+    for (const [r,c,steps] of w.turns){ if (steps > upTo) break;
+      let t = 0; while (t < 1 && pos(t) < steps - .5) t += .01;
+      const g = state.bumperEls.get(ix(state.world,r,c));
+      if (g) setTimeout(() => { g.classList.remove("hit"); void g.getBBox(); g.classList.add("hit"); }, t*duration); }
+  }
+
+  function tap(w){
+    if (isPark()) return tapPark(w);
+    if (state.busy || !$("overlay").hidden) return;
+    const t = trace(state.world, null, w.cells[0][0], w.cells[0][1], w.dir);
+    if (t.free){
+      w.cells.forEach(([r,c]) => state.world.occ[ix(state.world,r,c)] = -1);
+      state.worms = state.worms.filter(x=>x!==w); renderHUD();
+      w.g.style.pointerEvents = "none";
+      // Crawl until the tail has left the board: soft start, then steady speed.
+      const dist = t.steps + w.ownLen + 1.5;
+      const duration = Math.min(350 + dist*60, 4200);
+      const pos = t2 => dist * (t2<.2 ? (t2*t2/.4) : (t2-.1)/.9);
+      flashBumpers(w, pos, duration, Infinity);
+      crawl(w, pos, duration, () => { w.g.remove(); if (!state.worms.length) win(); });
+    } else {
+      state.hearts--; renderHUD(); state.busy = true;
+      const nudge = t.block + .25;
+      const pos = t2 => nudge * Math.sin(Math.PI*easeInOut(t2));
+      flashBumpers(w, pos, Math.min(320 + t.block*50, 1400), t.block);
+      crawl(w, pos, Math.min(320 + t.block*50, 1400), () => { state.busy=false; if (state.hearts<=0) lose(); });
+      if (navigator.vibrate) try{navigator.vibrate(40);}catch(e){}
+    }
+  }
+
+  function overlay(title,text,btn,fn){ $("ovTitle").textContent=title; $("ovText").textContent=text;
+    $("ovBtn").textContent=btn; $("ovBtn").onclick=fn; $("overlay").hidden=false;
+    $("ovName").hidden = true; $("ovRank").hidden = true; $("ovBtn2").hidden = true; $("ovBtn3").hidden = true; $("ovNote").hidden = true;
+    $("ovBtn").focus(); }
+
+  // ---- Bestenliste: pro Level die 10 besten Ergebnisse auf diesem Gerät ----
+  // Besser ist: mehr Leben übrig, dann schneller. Im Parkplatz bei Gleichstand weniger Umparken.
+  const levelName = i => LEVELS[i].type === "park" ? `Parkplatz ${i-FIRST_PARK+1}` : `Level ${i+1}`;
+  const fmtTime = ms => { const s = Math.round(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+  function loadBest(i){ try { const a = JSON.parse(localStorage.getItem("pfeilwerk-best-" + i) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function saveBest(i, list){ try { localStorage.setItem("pfeilwerk-best-" + i, JSON.stringify(list)); } catch(e){} }
+  const better = (a, b) => (b.hearts - a.hearts) || (a.ms - b.ms) || ((a.parks||0) - (b.parks||0)) || (a.at - b.at);
+  function myName(){ try { return localStorage.getItem("pfeilwerk-name") || "Ich"; } catch(e){ return "Ich"; } }
+  function showRank(i, mine){
+    const list = loadBest(i), ol = $("ovRank"); ol.innerHTML = ""; ol.hidden = false;
+    if (!list.length){ const li = document.createElement("li"); li.className = "rank-empty"; li.style.display = "block";
+      li.textContent = "Noch keine Einträge. Schaff das Level, dann stehst du hier."; ol.append(li); return; }
+    list.forEach((e, k) => { const li = document.createElement("li"); if (mine && e.at === mine.at) li.className = "me";
+      const cell = (cls, txt) => { const sp = document.createElement("span"); sp.className = cls; sp.textContent = txt; li.append(sp); };
+      cell("pos", (k+1) + "."); cell("nm", e.name);
+      cell("hs", "♥".repeat(e.hearts)); cell("tm", fmtTime(e.ms) + (e.parks != null ? ` · ${e.parks}×P` : ""));
+      li.title = new Date(e.at).toLocaleDateString("de-DE"); ol.append(li); });
+  }
+  function recordWin(){
+    const i = state.level, e = { name: myName(), ms: performance.now() - state.startedAt, hearts: state.hearts, at: Date.now() };
+    if (isPark()) e.parks = state.parks;
+    const list = loadBest(i); list.push(e); list.sort(better);
+    const place = list.indexOf(e) + 1; saveBest(i, list.slice(0, 10));
+    return { e, place: place <= 10 ? place : 0 };
+  }
+  // ---- Online-Bestenliste (Supabase aus challenge-config.js). Hochgeladen wird nur, wenn man es ausdrücklich bestätigt. ----
+  const CFG = window.HS_CHALLENGE || {}, ONLINE = !!(CFG.supabaseUrl && CFG.supabaseKey);
+  async function rpc(fn, args){
+    const h = { "Content-Type":"application/json", apikey: CFG.supabaseKey };
+    if (/^eyJ/.test(CFG.supabaseKey)) h.Authorization = "Bearer " + CFG.supabaseKey;
+    let r; try { r = await fetch(CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method:"POST", headers:h, body:JSON.stringify(args), cache:"no-store" }); }
+    catch(e){ throw "Keine Verbindung. Für die Online-Bestenliste brauchst du Internet."; }
+    const j = await r.json().catch(() => null);
+    if (!r.ok){ const m = j && j.message || "";
+      if ((j && j.code) === "PGRST202" || /could not find the function/i.test(m)) throw "Die Online-Bestenliste ist auf dem Server noch nicht eingerichtet.";
+      if (m === "busy") throw "Gerade ist online sehr viel los. Versuch es gleich nochmal.";
+      if (m === "name") throw "Bitte gib einen Namen mit 1 bis 16 Zeichen ein.";
+      throw "Das Hochladen hat nicht geklappt. Versuch es gleich nochmal."; }
+    return j;
+  }
+  function note(txt){ $("ovNote").hidden = !txt; $("ovNote").textContent = txt || ""; }
+  // Zweistufig: erst erklären, was öffentlich wird, dann erst nach dem zweiten Tippen senden.
+  function offerUpload(i, entry, after){
+    const b = $("ovBtn3");
+    if (!ONLINE || !entry || entry.up){ b.hidden = true; return; }
+    b.hidden = false; b.disabled = false; b.textContent = "Online hochladen";
+    b.onclick = () => {
+      note(`Dein Name „${myName()}“ und dieses Ergebnis (${fmtTime(entry.ms)}, ${entry.hearts} Leben) erscheinen dann öffentlich in der Online-Bestenliste. Sonst wird nichts gesendet.`);
+      $("ovName").hidden = false; if (!$("nameIn").value) $("nameIn").value = myName();
+      b.textContent = "Ja, öffentlich hochladen";
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = "Lädt hoch …";
+        try {
+          const place = await rpc("pfeilwerk_submit", { p_level:i, p_name:myName(), p_ms:Math.round(entry.ms), p_hearts:entry.hearts, p_parks:entry.parks ?? null });
+          const list = loadBest(i), mine = list.find(x => x.at === entry.at); if (mine){ mine.up = true; mine.name = myName(); saveBest(i, list); }
+          entry.up = true; b.hidden = true; note(`Hochgeladen! Online bist du auf Platz ${place}.`); after && after();
+        } catch(err){ b.disabled = false; b.textContent = "Nochmal versuchen"; note(String(err)); }
+      };
+    };
+  }
+  async function showOnline(i){
+    const ol = $("ovRank"); ol.hidden = false; ol.innerHTML = "<li class='rank-empty' style='display:block'>Lädt …</li>";
+    try {
+      const rows = await rpc("pfeilwerk_top", { p_level:i });
+      ol.innerHTML = "";
+      if (!rows.length){ ol.innerHTML = "<li class='rank-empty' style='display:block'>Online noch keine Einträge. Sei die oder der Erste!</li>"; return; }
+      rows.forEach((e, k) => { const li = document.createElement("li");
+        const cell = (cls, txt) => { const sp = document.createElement("span"); sp.className = cls; sp.textContent = txt; li.append(sp); };
+        cell("pos", (k+1) + "."); cell("nm", e.name); cell("hs", "♥".repeat(e.hearts)); cell("tm", fmtTime(e.ms) + (e.parks != null ? ` · ${e.parks}×P` : ""));
+        ol.append(li); });
+    } catch(err){ ol.innerHTML = ""; const li = document.createElement("li"); li.className = "rank-empty"; li.style.display = "block"; li.textContent = String(err); ol.append(li); }
+  }
+  function showBest(){
+    if (!$("overlay").hidden) return;
+    const i = state.level;
+    overlay("Bestenliste", `${levelName(i)} auf diesem Gerät. Mehr Leben übrig zählt zuerst, dann die Zeit.`, "Weiter spielen", () => { $("overlay").hidden = true; });
+    showRank(i);
+    if (!ONLINE) return;
+    let online = false;
+    const b2 = $("ovBtn2"); b2.hidden = false; b2.textContent = "Online ansehen";
+    const bestLocal = () => loadBest(i).find(e => !e.up);
+    b2.onclick = () => { online = !online; note("");
+      $("ovText").textContent = online ? `${levelName(i)}: die Besten online, von allen Geräten.` : `${levelName(i)} auf diesem Gerät. Mehr Leben übrig zählt zuerst, dann die Zeit.`;
+      b2.textContent = online ? "Dieses Gerät" : "Online ansehen";
+      if (online) showOnline(i); else showRank(i);
+      offerUpload(i, online ? null : bestLocal()); };
+    offerUpload(i, bestLocal(), () => { if (online) showOnline(i); });
+    if (!$("ovBtn3").hidden) $("ovBtn3").textContent = "Meinen Bestwert hochladen";
+  }
+  function win(){
+    const last = state.level>=LEVELS.length-1 || state.level===FIRST_PARK-1;
+    const park = isPark(), { e, place } = recordWin();
+    overlay(park ? (last ? "Alle Parkplätze geräumt!" : "Parkplatz geräumt!") : (last?"Alle Level geschafft!":"Level geschafft!"),
+      (park ? `${state.parks}× umgeparkt, ${state.hearts} von ${MAX_HEARTS} Leben übrig, Zeit ${fmtTime(e.ms)}.` : `Mit ${state.hearts} von ${MAX_HEARTS} Leben übrig, Zeit ${fmtTime(e.ms)}.`)
+        + (place === 1 ? " Neuer Rekord!" : place ? ` Platz ${place} in der Bestenliste.` : ""),
+      last?"Nochmal von vorn":"Nächstes Level", ()=>loadLevel(last ? (park ? FIRST_PARK : 0) : state.level+1));
+    showRank(state.level, e);
+    $("ovBtn2").hidden = false; $("ovBtn2").textContent = "Nochmal spielen"; $("ovBtn2").onclick = () => loadLevel(state.level);
+    // Name ändern: gilt für diesen Eintrag und alle künftigen.
+    if (place){ $("ovName").hidden = false; const inp = $("nameIn"); inp.value = e.name;
+      inp.oninput = () => { const nm = inp.value.trim().slice(0,16) || "Ich";
+        try { localStorage.setItem("pfeilwerk-name", nm); } catch(err){}
+        const list = loadBest(state.level), mine = list.find(x => x.at === e.at); if (mine){ mine.name = nm; e.name = nm; saveBest(state.level, list); }
+        showRank(state.level, e); }; }
+    offerUpload(state.level, e, () => showOnline(state.level));
+  }
+  function lose(){ overlay("Keine Leben mehr", isPark() ? "Ein Fahrzeug ist angestoßen. Versuch es nochmal." : "Ein Wurm war blockiert. Versuch es nochmal.","Level neu starten",()=>loadLevel(state.level)); }
+
+  // ---- Zoom and pan: the visible part of the board is the SVG viewBox ----
+  let full = {x:0,y:0,w:1}, view = {x:0,y:0,w:1};
+  function setView(v){
+    const minW = Math.min(full.w, 10);
+    v.w = Math.max(minW, Math.min(full.w, v.w));
+    const slack = v.w < full.w-.01 ? v.w*.25 : 0; // gezoomt etwas über den Rand hinaus schieben dürfen
+    v.x = Math.max(full.x-slack, Math.min(full.x+full.w-v.w+slack, v.x));
+    v.y = Math.max(full.y-slack, Math.min(full.y+full.w-v.w+slack, v.y));
+    view = v; board.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.w}`);
+  }
+  function frame(){ const r = board.getBoundingClientRect(); const size = Math.min(r.width, r.height);
+    return { size, ox: r.left + (r.width-size)/2, oy: r.top + (r.height-size)/2 }; }
+  function toUnits(v, cx, cy){ const f = frame(); return [v.x + (cx-f.ox)/f.size*v.w, v.y + (cy-f.oy)/f.size*v.w]; }
+  function zoomAt(factor, ux, uy){ const w = view.w/factor; const k = w/view.w;
+    setView({ x: ux-(ux-view.x)*k, y: uy-(uy-view.y)*k, w }); }
+  const ptrs = new Map(); let dragged = false, panStart = null, pinch = null;
+  function resetPan(){ const [p] = [...ptrs.values()]; panStart = p ? {x:p.x, y:p.y, view:{...view}} : null; }
+  board.addEventListener("pointerdown", e => {
+    if (ptrs.size === 0) dragged = false;
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (ptrs.size === 1) resetPan();
+    if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; dragged = true;
+      pinch = { d: Math.hypot(a.x-b.x, a.y-b.y), view:{...view}, mid: toUnits(view, (a.x+b.x)/2, (a.y+b.y)/2) }; }
+  });
+  window.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (ptrs.size >= 2 && pinch){
+      const [a,b] = [...ptrs.values()]; const f = frame();
+      const w = pinch.view.w / (Math.hypot(a.x-b.x, a.y-b.y) / pinch.d);
+      const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+      setView({ x: pinch.mid[0] - (mx-f.ox)/f.size*w, y: pinch.mid[1] - (my-f.oy)/f.size*w, w });
+    } else if (ptrs.size === 1 && panStart){
+      const dx = e.clientX-panStart.x, dy = e.clientY-panStart.y;
+      if (!dragged && Math.hypot(dx,dy) > 8) dragged = true;
+      if (dragged){ const s = panStart.view.w / frame().size;
+        setView({ x: panStart.view.x - dx*s, y: panStart.view.y - dy*s, w: panStart.view.w }); }
+    }
+  });
+  function endPointer(e){ if (!ptrs.delete(e.pointerId)) return; pinch = null; resetPan(); }
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+  // A drag or pinch must not count as a tap on a worm.
+  board.addEventListener("click", e => { if (dragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+  board.addEventListener("wheel", e => { e.preventDefault();
+    const [ux,uy] = toUnits(view, e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY*0.0015), ux, uy); }, {passive:false});
+  const center = () => [view.x+view.w/2, view.y+view.w/2];
+  $("zoomIn").onclick = () => zoomAt(1.5, ...center());
+  $("zoomOut").onclick = () => zoomAt(1/1.5, ...center());
+  $("zoomFit").onclick = () => setView({...full});
+
+  $("restart").onclick=()=>loadLevel(state.level);
+  $("fsRestart").onclick=()=>loadLevel(state.level);
+  // Vollbild: Spielfeld über den ganzen Bildschirm. Wo der Browser es kann, verschwinden auch Adress- und Statusleiste.
+  const app = document.querySelector(".app"); let apiFull = false;
+  function setFull(on, fromUser){
+    app.classList.toggle("full", on); document.body.classList.toggle("full-on", on);
+    $("fsToggle").textContent = on ? "Normal" : "Vollbild"; $("fsToggle").setAttribute("aria-pressed", on);
+    try { localStorage.setItem("pfeilwerk-full", on ? "1" : "0"); } catch(e){}
+    const de = document.documentElement;
+    if (fromUser && on && de.requestFullscreen && !document.fullscreenElement)
+      de.requestFullscreen().then(() => apiFull = true).catch(() => {});
+    if (fromUser && !on && document.fullscreenElement && document.exitFullscreen){ apiFull = false; document.exitFullscreen().catch(() => {}); }
+  }
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && apiFull){ apiFull = false; setFull(false); } });
+  $("fsToggle").onclick = () => setFull(!app.classList.contains("full"), true);
+  let fullPref = true; try { fullPref = localStorage.getItem("pfeilwerk-full") !== "0"; } catch(e){}
+  setFull(fullPref);
+  $("bestBtn").onclick = showBest;
+  $("modeBtn").onclick = () => loadLevel(isPark() ? (state.lastWorm ?? 0) : FIRST_PARK);
+  $("prev").onclick=()=>loadLevel(state.level-1);
+  $("next").onclick=()=>loadLevel(state.level+1);
+
+  function start(data){ loadLevel(typeof data.level==="number" ? data.level : saved); }
+  window.claude?.hot?.snapshot?.(()=>({level:state.level}));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script src="../hs-update.js"></script>
+</body>
+</html>

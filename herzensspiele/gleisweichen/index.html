@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="../challenge-config.js"></script>
+<title>Gleisweichen</title>
+<!-- Link-Vorschau (WhatsApp, Signal, Facebook, X …) -->
+<meta name="description" content="Stell die Weichen rechtzeitig, damit jeder Zug den Bahnhof seiner Farbe erreicht. Trainiert Überblick und Reaktion.">
+<link rel="canonical" href="https://herzensspiele.ok-digital.net/gleisweichen/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Herzensspiele">
+<meta property="og:title" content="Gleisweichen · Herzensspiele">
+<meta property="og:description" content="Stell die Weichen rechtzeitig, damit jeder Zug den Bahnhof seiner Farbe erreicht. Trainiert Überblick und Reaktion.">
+<meta property="og:url" content="https://herzensspiele.ok-digital.net/gleisweichen/">
+<meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:secure_url" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Herzensspiele mit den Spielen Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gleisweichen · Herzensspiele">
+<meta name="twitter:description" content="Stell die Weichen rechtzeitig, damit jeder Zug den Bahnhof seiner Farbe erreicht. Trainiert Überblick und Reaktion.">
+<meta name="twitter:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
+<!-- /Link-Vorschau -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* VOICE: freundlich wie eine Modellbahn, wach wie ein Stellwerk.
+   IDEA: eine kleine Landschaft von oben, Gleise aus Schwellen und Schienen, Züge in klaren Farben mit Zeichen.
+   PICTURE: das quadratische Brett ist das Bild; Weichen tragen einen orangen Pfeil.
+   COLOUR and TYPE: Wiesengrün und Schiefer als Grund, Signalorange für Weichen, acht Zugfarben; Barlow.
+   LAYOUT: Kopfzeile, Statuszeile mit nächsten Zügen, Brett, Knöpfe; eine Spalte bis 560px. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#EEF2E8,#111A17); --board:light-dark(#CFE0C2,#1B2C25); --board2:light-dark(#C7DAB9,#1F3129);
+  --plate:light-dark(#FFFFFF,#24372F); --sleeper:light-dark(#9C7A5B,#6E5442); --rail:light-dark(#56636B,#B9C6CE);
+  --accent:light-dark(#D9480F,#FF8A3D); --stone:light-dark(#5B5550,#3A3633); --tree:light-dark(#6E9E5A,#2E5A3B);
+  --tree2:light-dark(#8AB872,#3C7049); --roof:light-dark(#B5654A,#8C4B3A); --wall:light-dark(#F3E6D3,#CDBFA9);
+  --water:light-dark(#9CC9D9,#24485A); --good:#2BB673; --danger:#FF3B3B;
+  --ink:light-dark(#1B2621,#EEF3EE); --muted:light-dark(#5E6E66,#9FB1A8); --line:light-dark(#CBD8C6,#2F443B);
+  --font:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-x:clip;
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-weight:800;font-size:1.9rem;line-height:1.05;margin:0;letter-spacing:-.01em;display:flex;align-items:center}
+.hs-home{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:18px;opacity:.7}
+.lvl-row{display:flex;align-items:center;gap:6px}
+.lvl{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:5.6em;text-align:center}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+.status b{color:var(--ink)}
+.hearts{color:var(--danger);letter-spacing:.05em;font-size:1.05rem}
+.queue{display:flex;gap:12px;align-items:center;min-height:26px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.queue .q{display:flex;gap:4px;align-items:center}
+.queue .q b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--stone);color:#fff;font-size:.75rem;margin-right:2px}
+.chip{width:22px;height:22px;display:block}
+.chip.first{width:26px;height:26px}
+.board-wrap{position:relative;width:100%;aspect-ratio:1;max-height:calc(100dvh - 250px);margin:0 auto}
+#board{position:absolute;border-radius:18px;touch-action:manipulation;cursor:pointer}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:700 .95rem var(--font);color:var(--ink);background:var(--plate);border:1.5px solid var(--line);
+  border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:#2A0E02;border-color:var(--accent)}
+button.sq{width:44px;padding:0}
+button.on{background:var(--good);color:#04200F;border-color:var(--good)}
+.overlay{position:absolute;inset:0;z-index:3;border-radius:18px;background:color-mix(in srgb,var(--bg) 90%,transparent);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:22px;overflow:auto}
+.overlay h2{font-weight:800;font-size:1.8rem;line-height:1.05;margin:0;text-wrap:balance}
+.overlay p{margin:0;color:var(--muted);max-width:34ch}
+.card{display:flex;flex-direction:column;align-items:center;gap:12px}
+.ovbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hint{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+.rank{margin:0;padding:0;list-style:none;width:min(340px,100%);display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.rank li{display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--plate);text-align:left;font-size:.9rem}
+.rank li.me{outline:2px solid var(--accent)}
+.rank li.empty{display:block;color:var(--muted);background:none;text-align:center}
+.rank .pos{font-weight:800;color:var(--muted)}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.namebox{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.namebox input{font:600 16px var(--font);color:var(--ink);background:var(--plate);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;width:10em}
+.small{font-size:.85rem}
+.tools{display:flex;gap:6px}
+/* Vollbild: alles auf eine Bildschirmhöhe, das Brett nimmt den ganzen Rest */
+.app.full{max-width:none;height:100dvh;min-height:0;gap:6px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.app.full h1{font-size:1.35rem}
+body.full-on{overflow:hidden;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+.app.full .hint:not(.warn){display:none}
+.app.full .board-wrap{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
+.hint.warn{color:var(--ink);font-size:1rem}.hint.warn b{color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><a href="../index.html" class="hs-home" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>Gleisweichen</h1>
+    <span class="tools"><button id="bestBtn" class="sq" aria-label="Bestenliste" title="Bestenliste">🏆</button><button id="fsToggle" aria-pressed="false">Vollbild</button></span>
+    <span class="lvl-row">
+      <button id="prev" class="sq" aria-label="Voriges Level">‹</button>
+      <span class="lvl" id="lvl">Level 1 / 12</span>
+      <button id="next" class="sq" aria-label="Nächstes Level">›</button>
+    </span>
+  </header>
+  <div class="status">
+    <span><span class="hearts" id="hearts" aria-label="Leben">♥♥♥</span> · Angekommen <b id="done">0 / 0</b></span>
+    <span id="info"></span>
+  </div>
+  <div class="queue" id="queue" aria-label="Nächste Züge"></div>
+  <div class="board-wrap" id="wrap">
+    <canvas id="board" role="application" aria-label="Spielfeld mit Gleisen und Weichen"></canvas>
+    <div class="overlay" id="overlay" hidden>
+      <div class="card">
+      <h2 id="ovTitle"></h2>
+      <p id="ovText"></p>
+      <label class="namebox" id="ovName" hidden>Dein Name <input id="nameIn" maxlength="16" autocomplete="nickname"></label>
+      <ol class="rank" id="ovRank" hidden></ol>
+      <p id="ovNote" class="small" hidden></p>
+      <div class="ovbtns"><button class="primary" id="ovBtn"></button><button id="ovBtn2" hidden></button><button id="ovBtn3" hidden></button></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="pause">Pause</button>
+    <button id="fast" aria-pressed="false">Schneller</button>
+    <button id="restart">Neu</button>
+  </div>
+  <p class="hint" id="hint">Tippe eine Weiche an, um sie umzustellen. Der orange Pfeil zeigt, wohin sie gerade führt. Jeder Zug muss in den Bahnhof mit seiner Farbe und seinem Zeichen. Fährt gerade ein Zug über die Weiche, wird deine Stellung vorgemerkt (gestrichelter Pfeil) und gilt für den nächsten Zug.</p>
+</div>
+
+<script>
+{
+"use strict";
+const N=1,E=2,S=4,W=8, DIRS=[N,E,S,W], DX={1:0,2:1,4:0,8:-1}, DY={1:-1,2:0,4:1,8:0}, OPP={1:4,2:8,4:1,8:2};
+const bits=m=>DIRS.filter(d=>m&d);
+const MID={1:[.5,0],2:[1,.5],4:[.5,1],8:[0,.5]};
+const LIVES=3, LEN=1.15; // Leben je Level, Zuglänge in Feldern (Lok + Wagen)
+
+// Acht Zugfarben, jede mit eigenem Zeichen (auch ohne Farbsehen unterscheidbar)
+const star=(k,ro,ri)=>{let d="";for(let i=0;i<k*2;i++){const a=-Math.PI/2+i*Math.PI/k,r=i%2?ri:ro;d+=(i?"L":"M")+(Math.cos(a)*r).toFixed(3)+" "+(Math.sin(a)*r).toFixed(3)}return d+"Z"};
+const COLORS=[
+  {c:"#E5384F",name:"Rot",   p:"M0 -.4A.4 .4 0 1 1 0 .4A.4 .4 0 1 1 0 -.4Z"},
+  {c:"#2F7DE1",name:"Blau",  p:"M0 -.46L.44 .34H-.44Z"},
+  {c:"#E8A800",name:"Gelb",  p:"M-.34 -.34H.34V.34H-.34Z"},
+  {c:"#1FA067",name:"Grün",  p:"M0 -.5L.42 0 0 .5-.42 0Z"},
+  {c:"#8E55E0",name:"Lila",  p:star(5,.5,.21)},
+  {c:"#F06A1A",name:"Orange",p:"M-.14 -.44H.14V-.14H.44V.14H.14V.44H-.14V.14H-.44V-.14H-.14Z"},
+  {c:"#13A9BE",name:"Türkis",p:"M0 .42C-.1 .3-.5 .06-.5-.17C-.5-.42-.17-.5 0-.25C.17-.5.5-.42.5-.17C.5 .06.1 .3 0 .42Z"},
+  {c:"#DB4AA0",name:"Rosa",  p:star(3,.46,.46)}
+];
+const PATHS=COLORS.map(k=>new Path2D(k.p));
+
+// Level: Größe, Bahnhöfe, Tunnel, Züge, Abstand zwischen Zügen (Felder), Streuung, ms je Feld, Seed
+const LEVELS=[
+  {n:6, st:2,p:1,trains:6, gap:7,  vr:.6,ms:1150,seed:7,  title:"Erste Fahrt",note:"Züge kommen aus dem Tunnel. Tippe auf die Weiche, um sie umzustellen. Jeder Zug soll in den Bahnhof seiner Farbe."},
+  {n:7, st:3,p:1,trains:8, gap:6.4,vr:.6,ms:1100,seed:19, title:"Zwei Weichen",note:"Drei Bahnhöfe, zwei Weichen. Farbe und Zeichen am Zug passen zu genau einem Bahnhof."},
+  {n:8, st:3,p:1,trains:10,gap:5.8,vr:.6,ms:1050,seed:29, title:"Dichter Takt",note:"Die Züge folgen dichter aufeinander. Fährt gerade ein Zug über eine Weiche, kannst du sie trotzdem antippen: Der gestrichelte Pfeil merkt die Stellung für den nächsten Zug vor."},
+  {n:8, st:4,p:1,trains:12,gap:5.5,vr:.6,ms:1000,seed:43, title:"Vier Farben",note:"Über dem Brett siehst du, welche Züge als Nächstes kommen. Stell die Weichen schon vorher."},
+  {n:9, st:5,p:1,trains:14,gap:5.3,vr:.6,ms:960,seed:59, title:"Rangierbahnhof",note:"Fünf Bahnhöfe. Nach drei Irrfahrten ist das Level verloren."},
+  {n:10,st:5,p:2,trains:16,gap:6,vr:.7,ms:930,seed:71, title:"Zwei Tunnel",note:"Ab jetzt kommen Züge aus zwei Tunneln, A und B. Jeder Tunnel hat sein eigenes Netz. Behalte beide im Blick."},
+  {n:10,st:6,p:2,trains:18,gap:5.8,vr:.7,ms:900,seed:83, title:"Feierabendverkehr",note:"Sechs Bahnhöfe und mehr Züge. Tipp: Im Vollbild werden die Weichen größer."},
+  {n:11,st:6,p:2,trains:20,gap:5.6,vr:.7,ms:870,seed:97, title:"Knotenpunkt",note:"Ein größeres Netz, schnellere Züge."},
+  {n:12,st:7,p:2,trains:22,gap:5.4,vr:.7,ms:840,seed:109,title:"Sieben Farben",note:"Sieben Bahnhöfe. Merk dir, welche Weiche wohin führt."},
+  {n:12,st:7,p:2,trains:26,gap:5.2,vr:.7,ms:810,seed:127,title:"Hauptbahnhof",note:"Sechsundzwanzig Züge im dichten Takt."},
+  {n:13,st:8,p:2,trains:28,gap:5,vr:.7,ms:780,seed:139,title:"Stellwerk",note:"Alle acht Farben auf einem großen Netz."},
+  {n:14,st:8,p:2,trains:32,gap:4.8,vr:.7,ms:750,seed:151,title:"Gleisweichen",note:"Das Meisterstück: 32 Züge auf 14 mal 14 Feldern."}
+];
+
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function generate(cfg){
+  for(let attempt=0;attempt<2000;attempt++){
+    const r=mulberry(cfg.seed*1000+attempt), n=cfg.n, C=n*n;
+    const xy=i=>[i%n,(i/n)|0], id=(x,y)=>y*n+x, inb=(x,y)=>x>=0&&y>=0&&x<n&&y<n;
+    const dist=(a,b)=>{const[p,q]=xy(a),[u,v]=xy(b);return Math.abs(p-u)+Math.abs(q-v)};
+    const conn=new Array(C).fill(0), owner=new Array(C).fill(-1), isT=new Array(C).fill(false);
+    // Tunnel am Rand
+    const first=DIRS[Math.floor(r()*4)], sides=cfg.p===1?[first]:[first,OPP[first]], roots=[];
+    for(const sd of sides){ const k=1+Math.floor(r()*(n-2));
+      const [x,y]= sd===W?[0,k]: sd===E?[n-1,k]: sd===N?[k,0]:[k,n-1];
+      const i=id(x,y); roots.push({cell:i,out:sd}); conn[i]=sd; owner[i]=roots.length-1; }
+    // Bahnhöfe weit verteilt
+    const targets=[];
+    for(let k=0;k<cfg.st;k++){
+      let best=-1,bs=-1;
+      for(let i=0;i<C;i++){ if(owner[i]>=0||isT[i]) continue;
+        const dr=Math.min(...roots.map(o=>dist(i,o.cell))); if(dr<3) continue;
+        const d=Math.min(dr,...targets.map(t=>dist(i,t)));
+        const sc=Math.min(d,Math.max(3,Math.round(n/3)))+r()*2.4; if(sc>bs){bs=sc;best=i} }
+      if(best<0) break; targets.push(best); isT[best]=true;
+    }
+    if(targets.length<cfg.st) continue;
+    const tree=targets.map(t=>{ const ds=roots.map(o=>dist(t,o.cell)+r()*.5); return ds.indexOf(Math.min(...ds)) });
+    if(roots.some((o,j)=>tree.filter(x=>x===j).length<2)) continue;
+    let ok=true;
+    const order=targets.map((t,k)=>k).sort(()=>r()-.5);
+    for(const k of order){
+      const t=targets[k], T=tree[k], root=roots[T].cell;
+      const depth=new Array(C).fill(-1); depth[root]=0; const q=[root];
+      while(q.length){const u=q.shift(); const[x,y]=xy(u); for(const dir of bits(conn[u])){const nx=x+DX[dir],ny=y+DY[dir]; if(!inb(nx,ny)) continue; const v=id(nx,ny); if(depth[v]<0){depth[v]=depth[u]+1;q.push(v)}}}
+      const nb=(u,dir)=>{const[x,y]=xy(u);return id(x+DX[dir],y+DY[dir])};
+      const joinable=v=>{
+        if(v===root) return bits(conn[v]).length===1;
+        if(bits(conn[v]).length!==2||depth[v]<2||isT[v]) return false;
+        return bits(conn[v]).every(d=>{const[x,y]=xy(v),nx=x+DX[d],ny=y+DY[d]; if(!inb(nx,ny)) return true; const w=id(nx,ny); return bits(conn[w]).length<3}) };
+      const d=new Array(C).fill(Infinity), prev=new Array(C).fill(-1), done=new Array(C).fill(false);
+      d[t]=0; let hit=-1;
+      while(true){
+        let u=-1,bd=Infinity; for(let i=0;i<C;i++) if(!done[i]&&d[i]<bd){bd=d[i];u=i}
+        if(u<0) break; done[u]=true;
+        if(u!==t&&owner[u]===T){hit=u;break}
+        const[x,y]=xy(u);
+        for(const dir of DIRS){const nx=x+DX[dir],ny=y+DY[dir]; if(!inb(nx,ny)) continue; const v=id(nx,ny);
+          if(done[v]||isT[v]) continue;
+          if(owner[v]>=0&&(owner[v]!==T||!joinable(v))) continue;
+          if(owner[v]===T&&v===root&&dir!==roots[T].out) continue; // in den Tunnel nur von vorn
+          // Gleise nicht dicht an fremden Netzen entlangführen
+          let w=1+r()*2.6; if(owner[v]<0&&DIRS.some(q2=>{const ax=nx+DX[q2],ay=ny+DY[q2]; return inb(ax,ay)&&owner[id(ax,ay)]>=0&&owner[id(ax,ay)]!==T})) w+=3;
+          if(d[u]+w<d[v]){d[v]=d[u]+w;prev[v]=u}}
+      }
+      if(hit<0){ok=false;break}
+      let v=hit; while(v!==t){const u=prev[v]; const[x1,y1]=xy(v),[x2,y2]=xy(u);
+        const dir=DIRS.find(q2=>x1+DX[q2]===x2&&y1+DY[q2]===y2); conn[v]|=dir; conn[u]|=OPP[dir]; owner[u]=T; v=u}
+    }
+    if(!ok) continue;
+    let track=0; for(let i=0;i<C;i++) if(owner[i]>=0) track++;
+    if(track<Math.max(C*.3,cfg.st*4+4)) continue;
+    // Zellen beschreiben: Elternseite (Richtung Tunnel) und Weichenausgänge
+    const cells=[]; for(let i=0;i<C;i++) cells.push({kind:owner[i]>=0?"rail":"empty",conn:conn[i],tree:owner[i],pd:0});
+    const depth=new Array(C).fill(-1), swOrder=[];
+    roots.forEach((o,j)=>{ cells[o.cell].kind="root"; cells[o.cell].pd=o.out; depth[o.cell]=0; const q=[o.cell];
+      while(q.length){const u=q.shift(); const[x,y]=xy(u); for(const dir of bits(conn[u])){ if(dir===cells[u].pd) continue; const v=id(x+DX[dir],y+DY[dir]); cells[v].pd=OPP[dir]; depth[v]=depth[u]+1; q.push(v)}} });
+    for(let i=0;i<C;i++){ const c=cells[i]; if(c.kind==="rail"&&bits(c.conn).length===3){ c.kind="sw"; c.exits=bits(c.conn&~c.pd); c.state=r()<.5?0:1; swOrder.push(i) } }
+    const cols=COLORS.map((x,k)=>k).sort(()=>r()-.5);
+    targets.forEach((t,k)=>{ cells[t].kind="st"; cells[t].col=cols[k] });
+    // Fahrplan: jeder Tunnel schickt Züge in den Farben seiner Bahnhöfe
+    const sched=[];
+    roots.forEach((o,j)=>{
+      const mine=targets.map((t,k)=>tree[k]===j?cells[t].col:-1).filter(x=>x>=0);
+      const share=j===roots.length-1?cfg.trains-sched.length:Math.round(cfg.trains*mine.length/cfg.st);
+      let at=1.2+j*cfg.gap*.5, prevC=-1;
+      for(let k=0;k<share;k++){ let c=mine[Math.floor(r()*mine.length)]; if(c===prevC&&r()<.7) c=mine[Math.floor(r()*mine.length)];
+        sched.push({at,col:c,tree:j}); prevC=c; at+=cfg.gap*(1+r()*cfg.vr) } });
+    sched.sort((a,b)=>a.at-b.at);
+    // Landschaft auf freien Feldern
+    for(const c of cells) if(c.kind==="empty"){ const v=r(); c.deco=v<.34?"tree":v<.46?"house":v<.5?"pond":"grass"; c.dx=r(); c.dy=r(); c.dz=r() }
+    return {n,roots,targets,cells,sched,depth};
+  }
+  throw new Error("Kein Level gefunden");
+}
+
+const $=id=>document.getElementById(id);
+const hint=$("hint"), HINT=hint.textContent, cv=$("board"), ctx=cv.getContext("2d");
+const bg=document.createElement("canvas"), bctx=bg.getContext("2d");
+let L=null, lv=0, phase="intro", pausedPhase=null, trains=[], si=0, wc=0, misses=0, arrived=0, swCount=0, elapsed=0, speed=1, last=0, flashes=[], col={}, nope=null;
+let maxLv=0; try{ maxLv=parseInt(localStorage.getItem("gleisweichen-max")||"0",10)||0; lv=Math.min(maxLv,parseInt(localStorage.getItem("gleisweichen-level")||"0",10)||0) }catch(e){}
+
+const CK=["board","board2","plate","sleeper","rail","accent","stone","tree","tree2","roof","wall","water","good","danger","ink","muted"];
+const probe=document.createElement("i"); probe.style.display="none"; document.body.append(probe);
+function resolve(){ for(const k of CK){ probe.style.color=`var(--${k})`; col[k]=getComputedStyle(probe).color } if(L) paintStatic() }
+
+const wrap=$("wrap"); let side=0, dpr=1;
+function size(){ const w=wrap.clientWidth, h=wrap.clientHeight; side=Math.floor(Math.min(w,h)); dpr=Math.min(window.devicePixelRatio||1,3);
+  if(!side) return;
+  Object.assign(cv.style,{width:side+"px",height:side+"px",left:Math.floor((w-side)/2)+"px",top:Math.floor((h-side)/2)+"px"});
+  cv.width=bg.width=Math.round(side*dpr); cv.height=bg.height=Math.round(side*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); bctx.setTransform(dpr,0,0,dpr,0,0);
+  if(L) paintStatic() }
+new ResizeObserver(()=>size()).observe(wrap);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",resolve);
+new MutationObserver(resolve).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+// ---- Geometrie eines Gleisstücks: von Seite a nach Seite b (b=0: endet in der Mitte, Bahnhof) ----
+function segLen(a,b){ return !b?.5 : a===OPP[b]?1 : Math.PI/4 }
+function local(a,b,t){ const A=MID[a];
+  if(!b) return [A[0]+(.5-A[0])*t, A[1]+(.5-A[1])*t];
+  const B=MID[b]; if(a===OPP[b]) return [A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t];
+  const cx=A[0]+B[0]-.5, cy=A[1]+B[1]-.5, aa=Math.atan2(A[1]-cy,A[0]-cx), ab=Math.atan2(B[1]-cy,B[0]-cx);
+  let d=ab-aa; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; const g=aa+d*t;
+  return [cx+.5*Math.cos(g), cy+.5*Math.sin(g)] }
+function mkSeg(cell,a,b){ return {cell,a,b,len:segLen(a,b)} }
+function pt(seg,t){ const n=L.n, p=local(seg.a,seg.b,t); return [(seg.cell%n)+p[0], ((seg.cell/n)|0)+p[1]] }
+
+function drawSleepers(g,cell,a,b,s){ const len=segLen(a,b), m=Math.max(2,Math.round(len*4)), n=L.n;
+  g.strokeStyle=col.sleeper; g.lineWidth=Math.max(1.5,s*.075); g.lineCap="butt";
+  for(let k=0;k<m;k++){ const t=(k+.5)/m, p=local(a,b,t), q=local(a,b,Math.min(1,t+.02)), ang=Math.atan2(q[1]-p[1],q[0]-p[0]);
+    const x=((cell%n)+p[0])*s, y=(((cell/n)|0)+p[1])*s, nx=-Math.sin(ang)*s*.23, ny=Math.cos(ang)*s*.23;
+    g.beginPath(); g.moveTo(x-nx,y-ny); g.lineTo(x+nx,y+ny); g.stroke() } }
+function drawRails(g,cell,a,b,s,t1=1){ const n=L.n, k=10;
+  g.strokeStyle=col.rail; g.lineWidth=Math.max(1.3,s*.05); g.lineCap="round";
+  for(const off of [-.12,.12]){ g.beginPath();
+    for(let i=0;i<=k;i++){ const t=i/k*t1, p=local(a,b,t), q=local(a,b,Math.min(1,t+.01)), p0=t>=.99?local(a,b,t-.01):p, ang=t>=.99?Math.atan2(p[1]-p0[1],p[0]-p0[0]):Math.atan2(q[1]-p[1],q[0]-p[0]);
+      const x=((cell%n)+p[0]-Math.sin(ang)*off)*s, y=(((cell/n)|0)+p[1]+Math.cos(ang)*off)*s; i?g.lineTo(x,y):g.moveTo(x,y) }
+    g.stroke() } }
+function segsOf(i){ const c=L.cells[i];
+  if(c.kind==="st") return [[c.pd,0]];
+  if(c.kind==="sw") return c.exits.map(e=>[c.pd,e]);
+  const bs=bits(c.conn); return bs.length===2?[[bs[0],bs[1]]]:[] }
+function rr(g,x,y,w,h,r){ g.beginPath(); g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h) }
+function sym(g,k,x,y,r,fill="#fff"){ g.save(); g.translate(x,y); g.scale(r,r); g.fillStyle=fill; g.fill(PATHS[k]); g.restore() }
+
+// Hintergrund, Landschaft, feste Gleise und Bahnhöfe: einmal pro Level und Größe
+function paintStatic(){
+  if(!side) return; const g=bctx, n=L.n, s=side/n;
+  g.clearRect(0,0,side,side); g.save(); rr(g,0,0,side,side,18); g.clip();
+  g.fillStyle=col.board; g.fillRect(0,0,side,side);
+  g.fillStyle=col.board2; for(let i=0;i<n*n;i++) if(((i%n)+((i/n)|0))%2) g.fillRect((i%n)*s,((i/n)|0)*s,s,s);
+  for(let i=0;i<n*n;i++){ const c=L.cells[i]; if(c.kind!=="empty") continue; const x=(i%n)*s, y=((i/n)|0)*s;
+    if(c.deco==="tree"){ const k=1+Math.floor(c.dz*3); for(let j=0;j<k;j++){ const px=x+s*(.28+.44*((c.dx+j*.37)%1)), py=y+s*(.28+.44*((c.dy+j*.61)%1)), rad=s*(.13+.06*((c.dz+j*.3)%1));
+        g.fillStyle=col.tree; g.beginPath(); g.arc(px,py,rad,0,7); g.fill(); g.fillStyle=col.tree2; g.beginPath(); g.arc(px-rad*.3,py-rad*.3,rad*.55,0,7); g.fill() } }
+    else if(c.deco==="house"){ const w=s*.42, h=s*.34, px=x+s*(.12+.4*c.dx)*.9, py=y+s*(.14+.4*c.dy)*.9;
+      g.fillStyle=col.wall; rr(g,px,py,w,h,s*.04); g.fill(); g.fillStyle=col.roof; rr(g,px,py,w,h*.5,s*.04); g.fill() }
+    else if(c.deco==="pond"){ g.fillStyle=col.water; g.beginPath(); g.ellipse(x+s*.5,y+s*.5,s*.34,s*.24,c.dz*3,0,7); g.fill() }
+    else { g.strokeStyle=col.tree; g.globalAlpha=.35; g.lineWidth=Math.max(1,s*.025);
+      for(let j=0;j<3;j++){ const px=x+s*((c.dx+j*.33)%1), py=y+s*((c.dy+j*.47)%1); g.beginPath(); g.moveTo(px,py); g.lineTo(px-s*.03,py-s*.07); g.moveTo(px,py); g.lineTo(px+s*.03,py-s*.07); g.stroke() } g.globalAlpha=1 } }
+  const fixedSegs=[];
+  for(let i=0;i<n*n;i++){ const c=L.cells[i]; if(c.kind==="rail"||c.kind==="st") for(const [a,b] of segsOf(i)) fixedSegs.push([i,a,b]);
+    if(c.kind==="root"){ const inn=bits(c.conn&~c.pd)[0]; fixedSegs.push([i,c.pd,inn]) } }
+  for(const [i,a,b] of fixedSegs) drawSleepers(g,i,a,b,s);
+  for(const [i,a,b] of fixedSegs) drawRails(g,i,a,b,s);
+  // Bahnhöfe: Prellbock und Gebäude in der Zugfarbe
+  for(const t of L.targets){ const c=L.cells[t], x=(t%n)*s, y=((t/n)|0)*s, cx=x+s/2, cy=y+s/2, dx=-DX[c.pd], dy=-DY[c.pd];
+    g.strokeStyle=col.danger; g.lineWidth=Math.max(2,s*.07); g.beginPath(); g.moveTo(cx-dy*s*.2+dx*s*.04,cy-dx*s*.2+dy*s*.04); g.lineTo(cx+dy*s*.2+dx*s*.04,cy+dx*s*.2+dy*s*.04); g.stroke();
+    const hx=cx+dx*s*.28, hy=cy+dy*s*.28, w=dx?s*.36:s*.86, h=dy?s*.36:s*.86;
+    g.fillStyle=COLORS[c.col].c; g.shadowColor="#0006"; g.shadowBlur=s*.12; rr(g,hx-w/2,hy-h/2,w,h,s*.1); g.fill(); g.shadowBlur=0;
+    g.strokeStyle="#ffffffaa"; g.lineWidth=Math.max(1,s*.03); rr(g,hx-w/2,hy-h/2,w,h,s*.1); g.stroke();
+    sym(g,c.col,hx,hy,s*.3) }
+  g.restore() }
+
+function load(i){
+  lv=Math.max(0,Math.min(LEVELS.length-1,i)); const cfg=LEVELS[lv];
+  L=generate(cfg); phase="intro"; trains=[]; si=0; wc=0; misses=0; arrived=0; swCount=0; elapsed=0; speed=1; flashes=[]; nope=null;
+  hint.textContent=HINT; hint.classList.remove("warn");
+  try{localStorage.setItem("gleisweichen-level",String(lv))}catch(e){}
+  $("lvl").textContent=`Level ${lv+1} / ${LEVELS.length}`;
+  $("prev").disabled=lv===0; $("next").disabled=lv>=Math.min(maxLv,LEVELS.length-1);
+  $("fast").classList.remove("on"); $("fast").setAttribute("aria-pressed","false"); $("pause").textContent="Pause";
+  paintStatic();
+  const best=loadBest(lv)[0];
+  show(`${lv+1}. ${cfg.title}`, cfg.note+` ${cfg.trains} Züge, ${cfg.st} Bahnhöfe.`+(best?` Bestwert hier: ${fmt(best.ms)}, ${best.miss} Fehler.`:""), "Los", ()=>{hide(); phase="run"; ui()});
+  ui();
+}
+const fmt=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+
+function show(t,p,b,fn,b2,fn2){ ["ovName","ovRank","ovNote","ovBtn3"].forEach(k=>$(k).hidden=true); $("ovTitle").textContent=t; $("ovText").textContent=p; $("ovBtn").textContent=b; $("ovBtn").onclick=fn;
+  $("ovBtn2").hidden=!b2; if(b2){$("ovBtn2").textContent=b2; $("ovBtn2").onclick=fn2} $("overlay").hidden=false; $("ovBtn").focus({preventScroll:true}); }
+function hide(){ $("overlay").hidden=true }
+
+function chip(k,first){ return `<svg class="chip${first?" first":""}" viewBox="-.5 -.5 1 1" role="img" aria-label="${COLORS[k].name}"><circle r=".5" fill="${COLORS[k].c}"/><path d="${COLORS[k].p}" transform="scale(.62)" fill="#fff"/></svg>` }
+let qKey="";
+function ui(){
+  $("hearts").textContent="♥".repeat(Math.max(0,LIVES-misses))+"♡".repeat(Math.min(LIVES,misses));
+  $("hearts").setAttribute("aria-label",`${Math.max(0,LIVES-misses)} von ${LIVES} Leben`);
+  $("done").textContent=`${arrived} / ${L.sched.length}`;
+  $("info").innerHTML=`Zeit <b>${fmt(elapsed)}</b> · Weichen <b>${swCount}</b>`;
+  const parts=L.roots.map((o,j)=>{ const nx=[]; for(let k=si;k<L.sched.length&&nx.length<4;k++) if(L.sched[k].tree===j) nx.push(L.sched[k].col);
+    return `<span class="q">${L.roots.length>1?`<b>${"AB"[j]}</b>`:"Nächste:"}${nx.map((c,k)=>chip(c,!k)).join("")||"<span>keine mehr</span>"}</span>` });
+  const key=parts.join(""); if(key!==qKey){ qKey=key; $("queue").innerHTML=key }
+  $("pause").disabled=!(phase==="run"||phase==="pause"); $("fast").disabled=phase!=="run";
+}
+
+// ---- Züge ----
+function spawn(e){ const o=L.roots[e.tree], c=L.cells[o.cell], inn=bits(c.conn&~c.pd)[0];
+  const tr={col:e.col,tree:e.tree,segs:[mkSeg(o.cell,o.out,inn)],t:0,state:"run",fade:0}; trains.push(tr); advance(tr,wc-e.at) }
+function advance(tr,dc){
+  const n=L.n; let s=tr.segs[tr.segs.length-1]; tr.t+=dc/s.len;
+  while(tr.t>=1){
+    if(!s.b){ tr.t=1; arrive(tr,s.cell); return }
+    const over=(tr.t-1)*s.len, j=s.cell+DX[s.b]+DY[s.b]*n, c=L.cells[j], a=OPP[s.b];
+    const b=c.kind==="st"?0 : c.kind==="sw"?c.exits[c.state] : bits(c.conn&~a)[0];
+    s=mkSeg(j,a,b); tr.segs.push(s); if(tr.segs.length>8) tr.segs.shift(); tr.t=over/s.len;
+  } }
+function arrive(tr,cell){ tr.state="out"; tr.fade=500; const ok=L.cells[cell].col===tr.col;
+  if(ok) arrived++; else misses++; flashes.push({cell,ok,t:1000,col:tr.col}); ui();
+  if(!ok&&navigator.vibrate) try{navigator.vibrate(120)}catch(e){} }
+// Punkt "back" Felder hinter der Zugspitze
+function at(tr,back){ let i=tr.segs.length-1, d=tr.t*tr.segs[i].len;
+  while(back>d&&i>0){ back-=d; i--; d=tr.segs[i].len }
+  const s=tr.segs[i];
+  if(back>d){ const p=pt(s,0); back-=d; return {x:p[0]-DX[s.a]*back, y:p[1]-DY[s.a]*back, seg:-1} }
+  const p=pt(s,(d-back)/s.len); return {x:p[0],y:p[1],seg:s.cell} }
+function occupied(){ const o=new Set(); for(const tr of trains){ if(tr.state!=="run") continue;
+  for(let b=0;b<=LEN+.001;b+=.1){ const p=at(tr,b); if(p.seg>=0) o.add(p.seg) } } return o }
+
+function step(dt){
+  if(phase!=="run") return;
+  elapsed+=dt; const dc=dt/LEVELS[lv].ms*speed; wc+=dc;
+  // vorgemerkte Weichen umstellen, sobald kein Zug mehr darauf steht
+  if(L.cells.some(c=>c.pend!=null)){ const o=occupied(); L.cells.forEach((c,i)=>{ if(c.pend!=null&&!o.has(i)){ c.state=c.pend; c.pend=null; c.anim=1 } }) }
+  for(const tr of trains){ if(tr.state==="run") advance(tr,dc); else tr.fade-=dt }
+  while(si<L.sched.length&&L.sched[si].at<=wc){ spawn(L.sched[si]); si++ }
+  trains=trains.filter(tr=>tr.state==="run"||tr.fade>0);
+  for(const f of flashes) f.t-=dt; flashes=flashes.filter(f=>f.t>0);
+  if(nope&&(nope.t-=dt)<=0) nope=null;
+  if(misses>=LIVES){ end(false); return }
+  if(si>=L.sched.length&&!trains.some(t=>t.state==="run")) end(true);
+}
+
+function end(win){
+  phase="end"; ui();
+  if(win){
+    const {e,place}=recordWin();
+    if(lv+1>maxLv){ maxLv=Math.min(lv+1,LEVELS.length-1); try{localStorage.setItem("gleisweichen-max",String(maxLv))}catch(err){} }
+    $("next").disabled=lv>=Math.min(maxLv,LEVELS.length-1);
+    const lastL=lv===LEVELS.length-1;
+    setTimeout(()=>{
+      show(lastL?"Alle Strecken frei!":misses?"Alle Züge da!":"Fehlerfrei!",
+        `Zeit ${fmt(e.ms)}, ${e.miss} Fehler, ${e.sw} ${e.sw===1?"Weichenstellung":"Weichenstellungen"}.`+(place===1?" Neuer Rekord!":place?` Platz ${place} in der Bestenliste.`:"")+(lastL?" Du hast alle Level geschafft.":""),
+        lastL?"Nochmal von vorn":"Weiter", ()=>load(lastL?0:lv+1), "Nochmal spielen", ()=>load(lv));
+      showRank(lv,e);
+      if(place){ $("ovName").hidden=false; const inp=$("nameIn"); inp.value=e.name;
+        inp.oninput=()=>{ const nm=inp.value.trim().slice(0,16)||"Ich"; try{localStorage.setItem("gleisweichen-name",nm)}catch(err){}
+          const list=loadBest(lv), mine=list.find(x=>x.at===e.at); if(mine){mine.name=nm; e.name=nm; saveBest(lv,list)} showRank(lv,e) } }
+      offerUpload(lv,e,()=>showOnline(lv));
+    },700);
+  } else {
+    setTimeout(()=>show("Zu viele Irrfahrten",`Drei Züge sind im falschen Bahnhof gelandet. ${arrived} von ${L.sched.length} kamen richtig an.`,"Nochmal",()=>load(lv)),600);
+  }
+}
+
+// Antippen: die nächste Weiche im Umkreis von gut eineinhalb Feldern (gut für kleine Felder)
+function tap(ev){
+  if(!L||phase!=="run") return;
+  const r=cv.getBoundingClientRect(), s=r.width/L.n, fx=(ev.clientX-r.left)/s, fy=(ev.clientY-r.top)/s;
+  let best=-1, bd=1.6;
+  L.cells.forEach((c,i)=>{ if(c.kind!=="sw") return; const d=Math.hypot((i%L.n)+.5-fx,((i/L.n)|0)+.5-fy); if(d<bd){bd=d;best=i} });
+  if(best<0) return;
+  const c=L.cells[best]; swCount++;
+  // Fährt gerade ein Zug darüber, wird die neue Stellung vorgemerkt und gilt für den nächsten Zug
+  if(occupied().has(best)){ const want=(c.pend??c.state)^1; c.pend=want===c.state?null:want; nope={cell:best,t:250} }
+  else { c.state^=1; c.anim=1 }
+  ui();
+}
+cv.addEventListener("pointerdown",tap);
+
+// ---- Zeichnen ----
+function arrow(i,ex,color,s,t1,dashed){ const c=L.cells[i], seg=mkSeg(i,c.pd,ex);
+  ctx.strokeStyle=color; ctx.lineWidth=Math.max(3,s*.11); ctx.lineCap="round"; if(dashed){ ctx.setLineDash([s*.08,s*.12]) } ctx.beginPath();
+  for(let k=0;k<=10;k++){ const p=pt(seg,.12+t1*k/10*.88); k?ctx.lineTo(p[0]*s,p[1]*s):ctx.moveTo(p[0]*s,p[1]*s) } ctx.stroke(); ctx.setLineDash([]);
+  const p=pt(seg,.12+t1*.88), q=pt(seg,.12+t1*.88-.05), ang=Math.atan2(p[1]-q[1],p[0]-q[0]);
+  ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(p[0]*s+Math.cos(ang)*s*.13,p[1]*s+Math.sin(ang)*s*.13);
+  ctx.lineTo(p[0]*s+Math.cos(ang+2.3)*s*.13,p[1]*s+Math.sin(ang+2.3)*s*.13); ctx.lineTo(p[0]*s+Math.cos(ang-2.3)*s*.13,p[1]*s+Math.sin(ang-2.3)*s*.13); ctx.fill() }
+function draw(now){
+  const Wd=side; if(!L||!Wd) return;
+  const n=L.n, s=Wd/n, pulse=.5+.5*Math.sin(now/160), occ=occupied();
+  ctx.clearRect(0,0,Wd,Wd); ctx.drawImage(bg,0,0,Wd,Wd);
+  ctx.save(); rr(ctx,0,0,Wd,Wd,18); ctx.clip();
+  // Weichen: der gestellte Weg kräftig, der andere blass, dazu ein oranger Pfeil
+  L.cells.forEach((c,i)=>{ if(c.kind!=="sw") return; const x=(i%n)*s, y=((i/n)|0)*s, cx=x+s/2, cy=y+s/2, busy=occ.has(i);
+    const on=[c.pd,c.exits[c.state]], off=[c.pd,c.exits[1-c.state]];
+    ctx.globalAlpha=.32; drawSleepers(ctx,i,...off,s); drawRails(ctx,i,...off,s); ctx.globalAlpha=1;
+    drawSleepers(ctx,i,...on,s); drawRails(ctx,i,...on,s);
+    const bad=nope&&nope.cell===i;
+    ctx.strokeStyle=bad?col.accent:busy?col.muted:col.accent; ctx.globalAlpha=bad?1:busy?.5:.55+.2*pulse; ctx.lineWidth=Math.max(2,s*.05);
+    ctx.beginPath(); ctx.arc(cx,cy,s*.47,0,7); ctx.stroke(); ctx.globalAlpha=1;
+    if(c.anim){ c.anim*=.8; if(c.anim<.02) c.anim=0 }
+    if(c.pend!=null){ arrow(i,c.exits[c.pend],col.accent,s,.62,true); arrow(i,c.exits[c.state],col.muted,s,.45,false) }
+    else arrow(i,c.exits[c.state],busy?col.muted:col.accent,s,.62-.3*(c.anim||0),false) });
+  // Züge: Lok vorn, ein Wagen dahinter
+  for(const tr of trains){
+    ctx.globalAlpha=tr.state==="run"?1:Math.max(0,tr.fade/500);
+    for(const [b,lng,loco] of [[.82,.52,false],[.28,.5,true]]){
+      const p=at(tr,b), f=at(tr,Math.max(0,b-.2)), k=at(tr,b+.2), ang=Math.atan2(f.y-k.y,f.x-k.x);
+      ctx.save(); ctx.translate(p.x*s,p.y*s); ctx.rotate(ang);
+      const w=lng*s, h=s*.4;
+      ctx.shadowColor="#0007"; ctx.shadowBlur=s*.12; ctx.fillStyle=COLORS[tr.col].c; rr(ctx,-w/2,-h/2,w,h,s*.09); ctx.fill(); ctx.shadowBlur=0;
+      ctx.strokeStyle="#0005"; ctx.lineWidth=Math.max(1,s*.025); ctx.stroke();
+      if(loco){ ctx.fillStyle="#00000055"; rr(ctx,w/2-s*.15,-h/2+s*.05,s*.1,h-s*.1,s*.04); ctx.fill(); ctx.fillStyle="#FFF6C8"; ctx.beginPath(); ctx.arc(w/2-s*.02,-h*.28,s*.035,0,7); ctx.arc(w/2-s*.02,h*.28,s*.035,0,7); ctx.fill() }
+      ctx.rotate(-ang); sym(ctx,tr.col,loco?-Math.cos(ang)*s*.05:0,loco?-Math.sin(ang)*s*.05:0,s*.27);
+      ctx.restore() }
+    ctx.globalAlpha=1 }
+  // Vorgemerkte Stellung über dem Zug zeigen
+  L.cells.forEach((c,i)=>{ if(c.kind==="sw"&&c.pend!=null) arrow(i,c.exits[c.pend],col.accent,s,.62,true) });
+  // Tunnel mit Ankündigung des nächsten Zugs
+  L.roots.forEach((o,j)=>{ const i=o.cell, x=(i%n)*s, y=((i/n)|0)*s, horiz=o.out===W||o.out===E;
+    const w=horiz?s*.3:s*.98, h=horiz?s*.98:s*.3, bx=o.out===E?x+s-w:o.out===W?x:x+s*.01, by=o.out===S?y+s-h:o.out===N?y:y+s*.01;
+    ctx.fillStyle=col.stone; rr(ctx,bx,by,w,h,s*.08); ctx.fill();
+    let nx=null; for(let k=si;k<L.sched.length;k++) if(L.sched[k].tree===j){nx=L.sched[k];break}
+    if(nx&&phase!=="intro"){ const soon=nx.at-wc; if(soon<2.2){ ctx.strokeStyle=COLORS[nx.col].c; ctx.globalAlpha=.5+.5*pulse; ctx.lineWidth=Math.max(2,s*.07); rr(ctx,bx,by,w,h,s*.08); ctx.stroke(); ctx.globalAlpha=1 } }
+    if(L.roots.length>1){ ctx.fillStyle="#fff"; ctx.font=`800 ${Math.round(s*.26)}px Barlow,system-ui,sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("AB"[j],bx+w/2,by+h/2) } });
+  // Rückmeldung am Bahnhof
+  for(const f of flashes){ const cx=(f.cell%n)*s+s/2, cy=((f.cell/n)|0)*s+s/2, a=Math.min(1,f.t/400), r=s*(.55-.2*f.t/1000);
+    ctx.globalAlpha=a; ctx.strokeStyle=f.ok?col.good:col.danger; ctx.lineWidth=Math.max(3,s*.09); ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.stroke();
+    if(!f.ok){ ctx.beginPath(); ctx.moveTo(cx-s*.2,cy-s*.2); ctx.lineTo(cx+s*.2,cy+s*.2); ctx.moveTo(cx+s*.2,cy-s*.2); ctx.lineTo(cx-s*.2,cy+s*.2); ctx.stroke() }
+    ctx.globalAlpha=1 }
+  ctx.restore();
+}
+
+let uiT=0;
+function frame(now){
+  const dt=Math.min(100,now-(last||now)); last=now;
+  if(L&&!document.hidden){ step(dt); uiT+=dt; if(uiT>200){uiT=0; ui()} draw(now) }
+  requestAnimationFrame(frame);
+}
+
+// ---- Bestenliste: pro Level die 10 besten auf diesem Gerät. Weniger Fehler zuerst, dann schneller, dann weniger Weichenstellungen. ----
+function loadBest(i){ try{ const a=JSON.parse(localStorage.getItem("gleisweichen-rank-"+i)||"[]"); return Array.isArray(a)?a:[] }catch(e){ return [] } }
+function saveBest(i,list){ try{ localStorage.setItem("gleisweichen-rank-"+i,JSON.stringify(list)) }catch(e){} }
+const better=(a,b)=>(a.miss-b.miss)||(a.ms-b.ms)||(a.sw-b.sw)||(a.at-b.at);
+function myName(){ try{ return localStorage.getItem("gleisweichen-name")||"Ich" }catch(e){ return "Ich" } }
+function rankRow(ol,k,e,me){ const li=document.createElement("li"); if(me) li.className="me";
+  for(const [c,t] of [["pos",(k+1)+"."],["nm",e.name],["tm",`${fmt(e.ms)} · ${e.miss} Fehler · ${e.sw}× Weiche`]]){ const sp=document.createElement("span"); sp.className=c; sp.textContent=t; li.append(sp) }
+  ol.append(li) }
+function rankMsg(ol,t){ ol.innerHTML=""; const li=document.createElement("li"); li.className="empty"; li.textContent=t; ol.append(li) }
+function showRank(i,mine){ const list=loadBest(i), ol=$("ovRank"); ol.hidden=false; ol.innerHTML="";
+  if(!list.length) return rankMsg(ol,"Noch keine Einträge. Schaff das Level, dann stehst du hier.");
+  list.forEach((e,k)=>rankRow(ol,k,e,mine&&e.at===mine.at)) }
+function recordWin(){ const e={name:myName(),ms:Math.round(elapsed),miss:misses,sw:swCount,at:Date.now()};
+  const list=loadBest(lv); list.push(e); list.sort(better); const place=list.indexOf(e)+1; saveBest(lv,list.slice(0,10));
+  return {e,place:place<=10?place:0} }
+// ---- Online-Bestenliste (Supabase aus challenge-config.js). Hochgeladen wird nur nach ausdrücklicher Bestätigung. ----
+const CFG=window.HS_CHALLENGE||{}, ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+async function rpc(fn,args){
+  const h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
+  if(/^eyJ/.test(CFG.supabaseKey)) h.Authorization="Bearer "+CFG.supabaseKey;
+  let r; try{ r=await fetch(CFG.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args),cache:"no-store"}) }
+  catch(e){ throw "Keine Verbindung. Für die Online-Bestenliste brauchst du Internet." }
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){ const m=j&&j.message||"";
+    if((j&&j.code)==="PGRST202"||/could not find the function/i.test(m)) throw "Die Online-Bestenliste ist auf dem Server noch nicht eingerichtet.";
+    if(m==="busy") throw "Gerade ist online sehr viel los. Versuch es gleich nochmal.";
+    if(m==="name") throw "Bitte gib einen Namen mit 1 bis 16 Zeichen ein.";
+    throw "Das Hochladen hat nicht geklappt. Versuch es gleich nochmal." }
+  return j }
+function note(t){ $("ovNote").hidden=!t; $("ovNote").textContent=t||"" }
+function offerUpload(i,entry,after){ const b=$("ovBtn3");
+  if(!ONLINE||!entry||entry.up){ b.hidden=true; return }
+  b.hidden=false; b.disabled=false; b.textContent="Online hochladen";
+  b.onclick=()=>{ note(`Dein Name „${myName()}“ und dieses Ergebnis (${fmt(entry.ms)}, ${entry.miss} Fehler, ${entry.sw} Weichenstellungen) erscheinen dann öffentlich in der Online-Bestenliste. Sonst wird nichts gesendet.`);
+    $("ovName").hidden=false; if(!$("nameIn").value) $("nameIn").value=myName();
+    b.textContent="Ja, öffentlich hochladen";
+    b.onclick=async()=>{ b.disabled=true; b.textContent="Lädt hoch …";
+      try{ const place=await rpc("gleisweichen_submit",{p_level:i,p_name:myName(),p_ms:Math.round(entry.ms),p_miss:entry.miss,p_sw:entry.sw});
+        const list=loadBest(i), mine=list.find(x=>x.at===entry.at); if(mine){mine.up=true; mine.name=myName(); saveBest(i,list)}
+        entry.up=true; b.hidden=true; note(`Hochgeladen! Online bist du auf Platz ${place}.`); after&&after() }
+      catch(err){ b.disabled=false; b.textContent="Nochmal versuchen"; note(String(err)) } } } }
+async function showOnline(i){ const ol=$("ovRank"); ol.hidden=false; rankMsg(ol,"Lädt …");
+  try{ const rows=await rpc("gleisweichen_top",{p_level:i}); ol.innerHTML="";
+    if(!rows.length) return rankMsg(ol,"Online noch keine Einträge. Sei die oder der Erste!");
+    rows.forEach((e,k)=>rankRow(ol,k,e,false)) }
+  catch(err){ rankMsg(ol,String(err)) } }
+// Bestenliste ansehen hält die Züge an
+function showBest(){
+  if(!$("overlay").hidden) return;
+  pausedPhase=phase; if(phase==="run") phase="pause";
+  const i=lv, txt=`Level ${i+1} auf diesem Gerät. Weniger Fehler zählen zuerst, dann die Zeit.`;
+  show("Bestenliste",txt,"Weiter spielen",()=>{ hide(); phase=pausedPhase; ui() });
+  showRank(i);
+  if(!ONLINE) return;
+  let online=false; const b2=$("ovBtn2"); b2.hidden=false; b2.textContent="Online ansehen";
+  const bestLocal=()=>loadBest(i).find(e=>!e.up);
+  const relabel=()=>{ if(!$("ovBtn3").hidden) $("ovBtn3").textContent="Meinen Bestwert hochladen" };
+  b2.onclick=()=>{ online=!online; note("");
+    $("ovText").textContent=online?`Level ${i+1}: die Besten online, von allen Geräten.`:txt;
+    b2.textContent=online?"Dieses Gerät":"Online ansehen";
+    if(online) showOnline(i); else showRank(i);
+    offerUpload(i,online?null:bestLocal()); relabel() };
+  offerUpload(i,bestLocal(),()=>{ if(online) showOnline(i) }); relabel();
+}
+$("bestBtn").onclick=showBest;
+// ---- Vollbild: das Brett nimmt die ganze Bildschirmhöhe ----
+const app=document.querySelector(".app"); let apiFull=false;
+function setFull(on,fromUser){
+  app.classList.toggle("full",on); document.body.classList.toggle("full-on",on);
+  $("fsToggle").textContent=on?"Normal":"Vollbild"; $("fsToggle").setAttribute("aria-pressed",String(on));
+  try{ localStorage.setItem("gleisweichen-full",on?"1":"0") }catch(e){}
+  const de=document.documentElement;
+  if(fromUser&&on&&de.requestFullscreen&&!document.fullscreenElement) de.requestFullscreen().then(()=>apiFull=true).catch(()=>{});
+  if(fromUser&&!on&&document.fullscreenElement&&document.exitFullscreen){ apiFull=false; document.exitFullscreen().catch(()=>{}) }
+  requestAnimationFrame(size);
+}
+document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement&&apiFull){ apiFull=false; setFull(false) } });
+$("fsToggle").onclick=()=>setFull(!app.classList.contains("full"),true);
+{ let fp=false; try{ fp=localStorage.getItem("gleisweichen-full")==="1" }catch(e){} setFull(fp) }
+$("pause").onclick=()=>{ if(phase==="run"){ phase="pause"; $("pause").textContent="Weiter" } else if(phase==="pause"){ phase="run"; $("pause").textContent="Pause" } ui() };
+$("fast").onclick=()=>{ speed=speed===1?2:1; $("fast").classList.toggle("on",speed>1); $("fast").setAttribute("aria-pressed",String(speed>1)) };
+$("restart").onclick=()=>load(lv);
+$("prev").onclick=()=>load(lv-1);
+$("next").onclick=()=>load(lv+1);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&phase==="run"){ phase="pause"; $("pause").textContent="Weiter"; ui() } });
+
+resolve(); size(); load(lv); requestAnimationFrame(frame);
+}
+</script>
+<script src="../hs-update.js"></script>
+</body>
+</html>

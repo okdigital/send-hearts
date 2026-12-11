@@ -1,0 +1,42 @@
+# Tauscht einmal am Tag das Vorschaubild für WhatsApp & Co. (og-image.jpg):
+# Läuft gerade eine Challenge, kommt das Bild mit dem Friedrichstadt-Störer, sonst das allgemeine.
+# Fragt dafür nur die öffentliche Funktion challenge_info bei Supabase (Adresse und öffentlicher Schlüssel aus challenge-config.js).
+# Von Hand starten: GitHub > Actions > Link-Vorschau > Run workflow.
+name: Link-Vorschau
+on:
+  schedule:
+    - cron: "17 5 * * *"   # täglich ca. 6:17 Uhr (Winterzeit)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  vorschau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Challenge abfragen und Bild wählen
+        run: |
+          URL=$(grep -o 'supabaseUrl: *"[^"]*"' challenge-config.js | sed 's/.*"\(.*\)"/\1/')
+          KEY=$(grep -o 'supabaseKey: *"[^"]*"' challenge-config.js | sed 's/.*"\(.*\)"/\1/')
+          BILD=og-image-allgemein.jpg
+          if [ -n "$URL" ] && [ -n "$KEY" ]; then
+            if ! INFO=$(curl -fsS -X POST "$URL/rest/v1/rpc/challenge_info" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'); then
+              echo "Supabase nicht erreichbar, Bild bleibt wie es ist."; exit 0
+            fi
+            echo "Antwort: $INFO"
+            if echo "$INFO" | jq -e '.active == true and ((.ends_at // "") | sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdateiso8601? // 0) > now' >/dev/null; then
+              BILD=og-image-challenge.jpg
+            fi
+          fi
+          echo "Gewählt: $BILD"
+          if cmp -s "$BILD" og-image.jpg; then echo "Schon richtig, nichts zu tun."; exit 0; fi
+          cp "$BILD" og-image.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add og-image.jpg
+          git commit -m "Link-Vorschau: $BILD"
+          git push
+          # Sicherheitshalber die Seite neu bauen lassen (schadet nicht, falls sie es schon tut).
+          curl -fsS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true

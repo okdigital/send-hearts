@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1a24">
+<title>Challenge: Verwaltung</title>
+<style>
+:root{--bg:#0f1a24;--panel:#16232f;--line:#24384a;--ink:#e8eef3;--muted:#9fb0bf;--hull:#c9b68d;--flare:#ff4f7b;--ok:#7fd49b;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:28px 0 8px;color:var(--hull)}
+a{color:#8fc9ff}.muted{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input{width:100%;font:inherit;color:var(--ink);background:#0b141c;border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=number]{width:120px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--flare);color:#fff;margin:12px 8px 0 0}
+button.alt{background:#263b4e}button.warn{background:#6b2c2c}
+button:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.5em;margin:8px 0}.msg.err{color:#ff9aa8}.msg.ok{color:var(--ok)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;margin-left:6px;background:#263b4e}
+.tag.on{background:#1f5136;color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1 1 180px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../hearts/index.html#challenge">← Zur Challenge</a></p>
+<h1>Challenge-Verwaltung</h1>
+<p class="muted">Nur für den Veranstalter. Das Admin-Passwort wird nirgends gespeichert und beim Schließen der Seite vergessen.</p>
+
+<section id="login" class="card">
+  <form id="loginForm">
+    <label for="tok">Admin-Passwort</label>
+    <input id="tok" type="password" autocomplete="current-password" required minlength="16" maxlength="200">
+    <button type="submit">Anmelden</button>
+  </form>
+  <p class="msg" id="loginMsg" role="status"></p>
+</section>
+
+<div id="admin" hidden>
+  <h2>Neue Challenge anlegen</h2>
+  <form id="newForm" class="card">
+    <label for="nTitle">Titel</label>
+    <input id="nTitle" required maxlength="80" value="Challenge accepted: Friedrichstadt">
+    <div class="row">
+      <div><label for="nEnd">Ende (deine Uhrzeit)</label><input id="nEnd" type="datetime-local" required></div>
+      <div><label for="nFleets">Anzahl Flotten</label><input id="nFleets" type="number" min="1" max="50" value="1" required></div>
+    </div>
+    <label for="nPrize">Gewinn (leer = aus challenge-config.js)</label>
+    <input id="nPrize" maxlength="120" placeholder="z. B. eine Grachtenfahrt für 2 Personen">
+    <p class="muted">Die neue Challenge startet sofort. Eine laufende wird dabei beendet, ihre Ergebnisse bleiben gespeichert.
+      1 Flotte: alle suchen dieselben Boote. Mehr Flotten: jede Person bekommt zufällig eine davon.</p>
+    <button type="submit" id="newBtn">Challenge anlegen</button>
+    <p class="msg" id="newMsg" role="status"></p>
+  </form>
+
+  <h2>Alle Runden</h2>
+  <p class="msg" id="listMsg" role="status"></p>
+  <div id="rounds"></div>
+  <button type="button" class="alt" id="reload">Liste neu laden</button>
+  <button type="button" class="alt" id="logout">Abmelden</button>
+</div>
+</main>
+<script src="../challenge-config.js"></script>
+<script>
+(function () {
+  var CH = window.HS_CHALLENGE || {}, token = "";
+  var $ = function (id) { return document.getElementById(id); };
+  var ERR = {
+    wrong: "Das Admin-Passwort stimmt nicht. Jeder Fehlversuch dauert eine Sekunde.",
+    locked: "Zu viele falsche Versuche. Der Admin-Zugang ist für 15 Minuten gesperrt.",
+    unset: "Auf dem Server ist noch kein Admin-Passwort gesetzt (siehe challenge/ANLEITUNG.md, Punkt 7).",
+    title: "Bitte gib einen Titel mit 1 bis 80 Zeichen an.",
+    prize: "Der Gewinn darf höchstens 120 Zeichen lang sein.",
+    ends_at: "Das Ende muss mindestens 5 Minuten in der Zukunft liegen und höchstens 2 Jahre.",
+    fleets: "Bitte 1 bis 50 Flotten wählen.",
+    round: "Diese Runde gibt es nicht."
+  };
+  function show(id, text, ok) { var n = $(id); n.textContent = text || ""; n.className = "msg" + (text ? (ok ? " ok" : " err") : ""); }
+  async function admin(action, data) {
+    if (!CH.supabaseUrl || !CH.supabaseKey) throw new Error("In challenge-config.js fehlen supabaseUrl und supabaseKey.");
+    var h = { "Content-Type": "application/json", apikey: CH.supabaseKey };
+    if (/^eyJ/.test(CH.supabaseKey)) h.Authorization = "Bearer " + CH.supabaseKey;
+    var r;
+    try { r = await fetch(CH.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/challenge_admin",
+      { method: "POST", headers: h, cache: "no-store", body: JSON.stringify({ p_token: token, p_action: action, p_data: data || {} }) }); }
+    catch (e) { throw new Error("Keine Verbindung zum Server."); }
+    var j = await r.json().catch(function () { return null; });
+    if (!r.ok) throw new Error(j && j.code === "PGRST202" ? "Auf dem Server fehlt noch challenge/admin.sql." : "Fehler vom Server (" + r.status + ").");
+    if (!j || !j.ok) { var e = new Error(ERR[j && j.error] || "Das hat nicht geklappt."); e.code = j && j.error; throw e; }
+    return j;
+  }
+  function fmt(iso) { return new Date(iso).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }); }
+  // datetime-local <-> ISO mit Zeitzone des Geräts
+  function toLocalInput(d) { var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function fromLocalInput(v) { var d = new Date(v); return isNaN(d) ? "" : d.toISOString(); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function renderRounds(list) {
+    var box = $("rounds"); box.textContent = "";
+    if (!list.length) { box.append(el("p", "muted", "Noch keine Runde angelegt.")); return; }
+    list.forEach(function (r) {
+      var c = el("div", "card"), h = el("strong", null, "#" + r.id + " " + r.title);
+      h.append(el("span", "tag" + (r.active ? " on" : ""), r.active ? "läuft" : "beendet"));
+      c.append(h,
+        el("p", "muted", "Bis " + fmt(r.ends_at) + " · Gewinn: " + (r.prize || CH.prize || "–") + " · " +
+          r.players + " angemeldet, " + r.finished + " fertig · " + r.fleets + (r.fleets === 1 ? " Flotte" : " Flotten")));
+      if (r.active) {
+        var f = el("form"), msg = el("p", "msg");
+        var lt = el("label", null, "Titel"), it = el("input"); it.value = r.title; it.maxLength = 80; it.required = true;
+        var le = el("label", null, "Ende"), ie = el("input"); ie.type = "datetime-local"; ie.value = toLocalInput(new Date(r.ends_at)); ie.required = true;
+        var lp = el("label", null, "Gewinn"), ip = el("input"); ip.value = r.prize || ""; ip.maxLength = 120;
+        var save = el("button", null, "Änderungen speichern"); save.type = "submit";
+        var stop = el("button", "warn", "Jetzt beenden"); stop.type = "button";
+        f.append(lt, it, le, ie, lp, ip, save, stop, msg);
+        f.onsubmit = async function (ev) { ev.preventDefault(); save.disabled = true; msg.textContent = "";
+          try { await admin("edit", { id: r.id, title: it.value, ends_at: fromLocalInput(ie.value), prize: ip.value }); await load("Gespeichert."); }
+          catch (e) { msg.textContent = e.message; msg.className = "msg err"; save.disabled = false; } };
+        var armed = false;
+        stop.onclick = async function () {
+          if (!armed) { armed = true; stop.textContent = "Wirklich beenden? Nochmal tippen"; return; }
+          stop.disabled = true;
+          try { await admin("end", { id: r.id }); await load("Runde beendet."); }
+          catch (e) { msg.textContent = e.message; msg.className = "msg err"; stop.disabled = false; } };
+        c.append(f);
+      }
+      box.append(c);
+    });
+  }
+  async function load(okText) {
+    show("listMsg", "Lade …", true);
+    try { var j = await admin("list"); renderRounds(j.rounds || []); show("listMsg", okText || "", true); return true; }
+    catch (e) { show("listMsg", e.message); if (e.code === "wrong" || e.code === "locked") logout(e.message); return false; }
+  }
+  function logout(text) { token = ""; $("tok").value = ""; $("admin").hidden = true; $("login").hidden = false; show("loginMsg", text || ""); }
+
+  $("loginForm").onsubmit = async function (ev) {
+    ev.preventDefault(); var b = ev.target.querySelector("button"); b.disabled = true; show("loginMsg", "Prüfe …", true);
+    token = $("tok").value;
+    try { var j = await admin("list"); $("login").hidden = true; $("admin").hidden = false; show("loginMsg", ""); renderRounds(j.rounds || []); show("listMsg", ""); }
+    catch (e) { token = ""; show("loginMsg", e.message); }
+    b.disabled = false;
+  };
+  $("newForm").onsubmit = async function (ev) {
+    ev.preventDefault(); var b = $("newBtn"); b.disabled = true; show("newMsg", "Lege an … (das kann ein paar Sekunden dauern)", true);
+    try {
+      var j = await admin("new", { title: $("nTitle").value, ends_at: fromLocalInput($("nEnd").value), prize: $("nPrize").value, fleets: +$("nFleets").value || 1 });
+      show("newMsg", "Runde #" + j.id + " läuft ab sofort.", true); await load();
+    } catch (e) { show("newMsg", e.message); }
+    b.disabled = false;
+  };
+  $("reload").onclick = function () { load(); };
+  $("logout").onclick = function () { logout(""); };
+  var d = new Date(Date.now() + 30 * 864e5); d.setHours(23, 59, 0, 0); $("nEnd").value = toLocalInput(d);
+  if (!CH.supabaseUrl || !CH.supabaseKey) show("loginMsg", "In challenge-config.js fehlen supabaseUrl und supabaseKey.");
+})();
+</script>
+</body>
+</html>
