@@ -106,6 +106,7 @@ details[open] > summary{margin-bottom:6px}
     <a href="#computer">🤖 Mit dem Computer</a>
     <a href="#challenge">🏆 Challenge accepted</a>
     <a href="#bestenliste">⏱️ Bestenlisten</a>
+    <a href="#marktplatz">🛍️ Marketplace</a>
     <a href="#probleme">🛠️ Wenn es nicht klappt</a>
     <a href="#datenschutz">🔒 Datenschutz</a>
     <a href="#impressum">📄 Impressum und Kontakt</a>
@@ -140,7 +141,7 @@ details[open] > summary{margin-bottom:6px}
     <li><b>iPhone (Safari):</b> Teilen-Symbol tippen, dann <b class="ui">Zum Home-Bildschirm</b>.<br><b>Android (Chrome):</b> Menü ⋮ tippen, dann <b class="ui">App installieren</b> oder <b class="ui">Zum Startbildschirm hinzufügen</b>.</li>
     <li>Ab jetzt startest du die Spiele über das Herz-Symbol. Alle Spiele laufen dann auch im Flugmodus.</li>
   </ol>
-  <p>Ohne Internet geht: alle Spiele allein, gegen den Computer und mit Handys im selben WLAN. Internet brauchst du nur für Einladungen per Link, für die Challenge, für die Online-Bestenlisten und für Updates.</p>
+  <p>Ohne Internet geht: alle Spiele allein, gegen den Computer und mit Handys im selben WLAN. Internet brauchst du nur für Einladungen per Link, für die Challenge, für die Online-Bestenlisten, für neue Spiele aus dem Marketplace und für Updates.</p>
   <h3>Updates</h3>
   <p>Wenn du Internet hast, schaut die App im Hintergrund nach einer neuen Version. Gibt es eine, erscheint unten <b class="ui">Neue Version verfügbar</b>. Mit <b class="ui">Jetzt aktualisieren</b> lädt sie neu, mit <b class="ui">Später</b> spielst du erst weiter. Ein laufendes Mehrspieler-Spiel wird beim Aktualisieren beendet, also lieber nach der Runde. Auf der Startseite kannst du mit <b class="ui">Nach Updates suchen</b> auch selbst nachsehen.</p>
 
@@ -247,6 +248,19 @@ details[open] > summary{margin-bottom:6px}
   <p>Zusätzlich gibt es eine <b>Online-Bestenliste</b>. Dein Ergebnis wird dort nur eingetragen, wenn du es nach einem geschafften Level ausdrücklich hochlädst und bestätigst. Gesendet werden dann nur dein Spitzname, das Level und das Ergebnis (Zeit, Züge oder Leben). Keine E-Mail, kein Konto.</p>
 
   <!-- ===================================================================== -->
+  <h2 id="marktplatz"><span class="em">🛍️</span>Marketplace: Spiele von anderen</h2>
+  <p>Im <a href="../marktplatz/index.html">Marketplace</a> findest du Memory, Schiebepuzzles und Kartenspiele (Solitär, Mau-Mau, Poker mit Spielgeld, Skat) mit eigenen Bildern, die andere mit dem <a href="https://spiele.ok-digital.net/" target="_blank" rel="noopener">[micr|ok] Spiele-Ersteller</a> gebaut haben. Spielen ist kostenlos und ohne Anmeldung.</p>
+  <ul>
+    <li><b class="ui">Spielen</b> lädt das Spiel aus dem Internet und startet es.</li>
+    <li><b class="ui">Offline merken</b> speichert das Spiel auf deinem Handy. Unter <b class="ui">Gemerkt</b> läuft es dann auch im Flugmodus.</li>
+    <li>Bist du online, gleicht die App gemerkte Spiele ab: Neue Fassungen werden nachgeladen, Spiele, die nicht mehr angeboten werden, verschwinden.</li>
+    <li>Bei Kartenspielen mit Mitspielern verbinden sich die Handys wie in den anderen Herzensspielen per QR-Code im WLAN oder per Link über das Internet.</li>
+    <li>Mit <b class="ui">Melden</b> im Spiel kannst du Inhalte melden, die dort nicht hingehören.</li>
+  </ul>
+  <p>Die Spiele laufen in einem abgeschotteten Rahmen. Sie kommen nicht an deine anderen Herzensspiele-Daten heran.</p>
+  <p>Selbst ein Spiel anbieten: Spiel im Ersteller bauen, Pro holen und dort unter <b class="ui">Marketplace</b> Text und Kategorien eintragen.</p>
+
+  <!-- ===================================================================== -->
   <h2 id="probleme"><span class="em">🛠️</span>Wenn es nicht klappt</h2>
   <details>
     <summary>„Die Handys finden sich nicht“ (WLAN)</summary>
@@ -315,17 +329,21 @@ details[open] > summary{margin-bottom:6px}
   <h3>6. Online-Bestenlisten</h3>
   <p>Nur wenn du ein Ergebnis ausdrücklich hochlädst: Spitzname, Level und Ergebnis gehen an Supabase (EU, Frankfurt) und sind dann öffentlich in der Bestenliste zu sehen. Keine E-Mail, kein Konto. Möchtest du einen Eintrag löschen lassen, schreib uns.</p>
 
-  <h3>7. Was auf deinem Handy gespeichert wird</h3>
+  <h3>7. Marketplace</h3>
+  <p>Öffnest du den Marketplace, lädt die App die Liste der Spiele und beim Spielen das Spiel selbst von <b>spiele.ok-digital.net</b> (Server der ok-digital UG in Deutschland). Dabei sieht der Server wie bei jedem Abruf einer Webseite deine IP-Adresse; sie wird nur kurzzeitig für den Schutz vor Missbrauch verwendet. Du brauchst kein Konto, und es werden keine Spielstände übertragen. Meldest du ein Spiel, öffnet sich das Meldeformular auf spiele.ok-digital.net. Spielst du ein Kartenspiel mit anderen, verbinden sich die Handys direkt; dafür gilt dasselbe wie unter 3. und 4.</p>
+
+  <h3>8. Was auf deinem Handy gespeichert wird</h3>
   <p>Im Speicher des Browsers (Local Storage) merkt sich die App:</p>
   <ul>
     <li>deinen Spielernamen, Ton an oder aus, die gewählte Karte und Spielart,</li>
     <li>deine zuletzt versteckten Boote und Kugeln (damit sie in der nächsten Runde schon bereitliegen),</li>
     <li>dein Level, deine Bestzeiten pro Level und ob du im Vollbild spielst,</li>
-    <li>bei der Challenge deine Teilnahme-Nummer und einen Schlüssel, damit du weiterspielen kannst.</li>
+    <li>bei der Challenge deine Teilnahme-Nummer und einen Schlüssel, damit du weiterspielen kannst,</li>
+    <li>im Marketplace die letzte Spieleliste und die Spiele, die du offline gemerkt hast (IndexedDB).</li>
   </ul>
   <p>Dazu kommen die Dateien der App selbst (für den Offline-Betrieb). Diese Daten verlassen dein Handy nicht. Du löschst alles, indem du die App vom Startbildschirm entfernst oder in den Browser-Einstellungen die Website-Daten für diese Seite löschst.</p>
 
-  <h3>8. Deine Rechte</h3>
+  <h3>9. Deine Rechte</h3>
   <p>Du kannst Auskunft über deine Daten verlangen, sie berichtigen oder löschen lassen, die Verarbeitung einschränken lassen, widersprechen und deine Daten in einem gängigen Format bekommen. Eine Mail an <a data-mail href="mailto:dev@ok-digital.net">dev@ok-digital.net</a> genügt. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, in Schleswig-Holstein beim Unabhängigen Landeszentrum für Datenschutz (ULD).</p>
 
   <!-- ===================================================================== -->
