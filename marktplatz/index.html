@@ -13,13 +13,13 @@
 <meta name="theme-color" content="#1a1020">
 <title>Marketplace · Herzensspiele</title>
 <!-- Link-Vorschau (WhatsApp, Signal, Facebook, X …) -->
-<meta name="description" content="Memory, Schiebepuzzles und Kartenspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
+<meta name="description" content="Memory, Schiebepuzzles, Karten- und Brettspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
 <link rel="canonical" href="https://herzensspiele.ok-digital.net/marktplatz/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Herzensspiele">
 <meta property="og:title" content="Marketplace · Herzensspiele">
-<meta property="og:description" content="Memory, Schiebepuzzles und Kartenspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
+<meta property="og:description" content="Memory, Schiebepuzzles, Karten- und Brettspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
 <meta property="og:url" content="https://herzensspiele.ok-digital.net/marktplatz/">
 <meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
 <meta property="og:image:secure_url" content="https://herzensspiele.ok-digital.net/og-image.jpg">
@@ -29,7 +29,7 @@
 <meta property="og:image:alt" content="Logo Herzensspiele mit den Spielen Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Marketplace · Herzensspiele">
-<meta name="twitter:description" content="Memory, Schiebepuzzles und Kartenspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
+<meta name="twitter:description" content="Memory, Schiebepuzzles, Karten- und Brettspiele mit eigenen Bildern, gebaut mit dem [micr|ok] Spiele-Ersteller. Kostenlos spielen und für unterwegs offline merken.">
 <meta name="twitter:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
 <!-- /Link-Vorschau -->
 <style>
@@ -99,7 +99,7 @@ a{color:var(--gold)}
       <h1>Marketplace <span>♥</span></h1>
     </div>
   </div>
-  <p class="lead">Memory, Schiebepuzzles und Kartenspiele (Solitär, Mau-Mau, Poker mit Spielgeld, Skat) mit eigenen Bildern, gebaut mit dem <a href="https://spiele.ok-digital.net/?ref=herzensspiele" target="_blank" rel="noopener">[micr|ok] Spiele-Ersteller</a>. Kostenlos spielen. Mit „Offline merken“ läuft ein Spiel auch ohne Netz.</p>
+  <p class="lead">Memory, Schiebepuzzles, Kartenspiele (Solitär, Mau-Mau, Skat …) und Brettspiele (Schach, Mühle, Dame …) mit eigenen Bildern, gebaut mit dem <a href="https://spiele.ok-digital.net/?ref=herzensspiele" target="_blank" rel="noopener">[micr|ok] Spiele-Ersteller</a>. Kostenlos spielen. Mit „Offline merken“ läuft ein Spiel auch ohne Netz.</p>
 
   <div class="bar">
     <div class="tabs" role="group" aria-label="Ansicht">
@@ -134,8 +134,8 @@ a{color:var(--gold)}
 (function () {
   "use strict";
   var API = "https://spiele.ok-digital.net/api/marktplatz";
-  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel" };
-  var GAMES = { klondike: "Solitär", maumau: "Mau-Mau", poker: "Poker (Spielgeld)", skat: "Skat", wirbel: "Wirbel", schwimmen: "Schwimmen (31)", elfer: "Elfer raus", romme: "Rommé", durak: "Durak", doko: "Doppelkopf", hearts: "Hearts" };
+  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel", brettok: "Brettspiel" };
+  var GAMES = { klondike: "Solitär", maumau: "Mau-Mau", poker: "Poker (Spielgeld)", skat: "Skat", wirbel: "Wirbel", schwimmen: "Schwimmen (31)", elfer: "Elfer raus", romme: "Rommé", durak: "Durak", doko: "Doppelkopf", hearts: "Hearts", schach: "Schach", dame: "Dame", muehle: "Mühle", halma: "Halma", backgammon: "Backgammon", reversi: "Reversi", vier: "Vier in einer Reihe", rauswurf: "Rauswurf" };
   var kind = function (g) { return (g.game && GAMES[g.game]) || TYPES[g.type] || "Spiel"; };
   var LS_CAT = "hs-markt-katalog";
 
