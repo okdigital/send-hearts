@@ -87,6 +87,22 @@ a{color:var(--gold)}
 .player .pbar strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .player .pbar .btn{padding:8px 11px;font-size:13.5px}
 .player iframe{flex:1;width:100%;border:0;background:#151F33}
+/* Handy: kompakte Karte – Bild links (nur der Fototeil des Vorschaubilds), alles andere daneben */
+@media (max-width:640px){
+  .grid{gap:10px}
+  .card{flex-direction:row;align-items:stretch;border-radius:16px}
+  .card .pic{aspect-ratio:auto;width:112px;min-height:112px;flex:0 0 112px}
+  .card .pic img{object-position:0 50%;position:absolute;inset:0;width:calc(100% * 1200 / 630);max-width:none;height:100%}
+  .card .pic{overflow:hidden}
+  .card .pic .type{left:6px;top:auto;bottom:6px;right:6px;font-size:9.5px;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .card .pic .saved{right:6px;top:6px;font-size:9.5px;padding:4px 5px}
+  .card .body{padding:9px 10px 10px;gap:4px;min-width:0}
+  .card h2{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card p{font-size:13px;-webkit-line-clamp:2;line-height:1.35}
+  .tags b{font-size:10px;padding:4px 6px}
+  .acts{gap:6px;padding-top:4px;flex-wrap:nowrap}
+  .acts .btn{padding:8px 10px;font-size:13px;white-space:nowrap}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -134,7 +150,7 @@ a{color:var(--gold)}
 (function () {
   "use strict";
   var API = "https://spiele.ok-digital.net/api/marktplatz";
-  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel", brettok: "Brettspiel", springok: "Lauf- und Sprungspiel" };
+  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel", brettok: "Brettspiel", springok: "Sprungspiel" };
   var GAMES = { klondike: "Solitär", maumau: "Mau-Mau", poker: "Poker (Spielgeld)", skat: "Skat", wirbel: "Wirbel", schwimmen: "Schwimmen (31)", elfer: "Elfer raus", romme: "Rommé", durak: "Durak", doko: "Doppelkopf", hearts: "Hearts", schach: "Schach", dame: "Dame", muehle: "Mühle", halma: "Halma", backgammon: "Backgammon", reversi: "Reversi", vier: "Vier in einer Reihe", rauswurf: "Rauswurf" };
   var kind = function (g) { return (g.game && GAMES[g.game]) || TYPES[g.type] || "Spiel"; };
   var LS_CAT = "hs-markt-katalog";
@@ -279,7 +295,7 @@ a{color:var(--gold)}
       var play = el("button", "btn p", "Spielen"); play.type = "button";
       if (!saved && !state.online) { play.disabled = true; play.title = "Braucht Internet, oder vorher offline merken"; }
       play.addEventListener("click", function () { open(g.id, g.title); });
-      var keep = el("button", "btn", saved ? "Gemerkt ✓ · entfernen" : "Offline merken"); keep.type = "button";
+      var keep = el("button", "btn", saved ? "Entfernen" : "Offline merken"); keep.type = "button";
       if (!saved && !state.online) keep.disabled = true;
       keep.addEventListener("click", function () {
         keep.disabled = true;

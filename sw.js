@@ -1,7 +1,7 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.27";
-const NOTES = "Neu in der Community: Lauf- und Sprungspiele ([spring|ok]) aus dem Spiele-Ersteller.";
+const VERSION = "3.28";
+const NOTES = "Community auf dem Handy kompakter: Bild links, Titel, Text und Knöpfe daneben.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "vendor/qrcode.js", "vendor/jsQR.js", "challenge-config.js", "challenge/bedingungen.html", "challenge/admin.html", "hilfe/", "hilfe/index.html", "hearts/", "hearts/index.html", "domino/", "domino/index.html", "pfeilwerk/", "pfeilwerk/index.html", "leitwerk/", "leitwerk/index.html", "gleisweichen/", "gleisweichen/index.html", "marktplatz/", "marktplatz/index.html",
