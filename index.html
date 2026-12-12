@@ -97,6 +97,9 @@ h1 span{color:var(--heart)}
 .feat a.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .feat .close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff3a;background:#0f2330cc;color:#f6eaf0;font:400 22px/1 var(--font);cursor:pointer;display:grid;place-items:center;padding:0}
 .feat[hidden]{display:none}
+.news{background:linear-gradient(150deg,#3a1f33 0%,#1d1626 75%);border-color:var(--heart);gap:10px;padding-right:56px}
+.news p{white-space:pre-line;max-width:none;font-size:15.5px;opacity:1}
+.news .acts[hidden]{display:none}
 .feat .close:hover{background:#ffffff2a}
 .feat .close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.feat a.btn{transition:none}}
@@ -119,6 +122,44 @@ h1 span{color:var(--heart)}
     <h1>Herzens<span>♥</span>spiele</h1>
   </div>
   <p class="lead">Spiele für dich und deine Liebsten. Die Mehrspieler-Spiele laufen im selben WLAN ganz ohne Internet, oder mit einer Einladung per Link auch über das Internet.</p>
+  <section class="feat news" id="news" aria-label="Neuigkeit" hidden>
+    <button type="button" class="close" id="newsClose" aria-label="Neuigkeit ausblenden" title="Ausblenden">×</button>
+    <span class="badge">Neuigkeit</span>
+    <p id="newsBody"></p>
+    <div class="acts" id="newsActs" hidden><a class="btn" id="newsLink" href="#"></a></div>
+  </section>
+  <script>(function () { const n = document.getElementById("news"), c = window.HS_CHALLENGE || {};
+    /* Nachricht an alle aus der Verwaltung. Offline gilt die zuletzt geladene.
+       × blendet genau diese Nachricht dauerhaft aus, erst eine neue erscheint wieder. */
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+    function apply() {
+      let m = null; try { m = JSON.parse(get("hs-news") || "null"); } catch (e) {}
+      const end = m && m.ends_at ? Date.parse(m.ends_at) : 0;
+      if (!m || !m.id || !m.body || (end && Date.now() >= end) || get("hs-news-zu") === m.id) { n.hidden = true; return; }
+      document.getElementById("newsBody").textContent = m.body;
+      const a = document.getElementById("newsLink"), acts = document.getElementById("newsActs");
+      let u = null; try { u = m.link_url ? new URL(m.link_url) : null; } catch (e) {}
+      if (u && u.protocol === "https:") {
+        a.href = u.href; a.textContent = m.link_text || "Ansehen";
+        if (u.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); }
+        acts.hidden = false;
+      } else acts.hidden = true;
+      n.hidden = false;
+    }
+    apply();
+    document.getElementById("newsClose").onclick = () => {
+      let m = null; try { m = JSON.parse(get("hs-news") || "null"); } catch (e) {}
+      if (m && m.id) put("hs-news-zu", m.id);
+      n.hidden = true; document.querySelector(".games a").focus(); };
+    if (c.supabaseUrl && c.supabaseKey) {
+      const h = { "Content-Type": "application/json", apikey: c.supabaseKey };
+      if (/^eyJ/.test(c.supabaseKey)) h.Authorization = "Bearer " + c.supabaseKey;
+      fetch(c.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/news_info", { method: "POST", headers: h, body: "{}", cache: "no-store" })
+        .then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
+          put("hs-news", j.active ? JSON.stringify({ id: j.id, body: j.body, link_url: j.link_url || null, link_text: j.link_text || null, ends_at: j.ends_at || null }) : null);
+          apply(); }).catch(() => {});
+    } })();</script>
   <section class="feat" id="feat" aria-labelledby="featTitle">
     <button type="button" class="close" id="featClose" aria-label="Friedrichstadt-Hinweis ausblenden" title="Ausblenden">×</button>
     <svg class="fart" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

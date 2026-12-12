@@ -1,6 +1,6 @@
 // Herzensspiele: hält alle Spiele offline bereit.
 // Neue Version veröffentlichen: VERSION hier UND in hs-update.js gleich hochzählen, NOTES kurz beschreiben.
-const VERSION = "3.24";
+const VERSION = "3.25";
 const NOTES = "Marketplace kennt jetzt Brettspiele: Schach, Dame, Mühle, Halma, Backgammon, Reversi, Vier in einer Reihe und Rauswurf.";
 const CACHE = "herzensspiele-" + VERSION;
 const FILES = ["./", "index.html", "hs-update.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",

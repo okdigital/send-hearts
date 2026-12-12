@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f1a24">
-<title>Challenge: Verwaltung</title>
+<title>Herzensspiele: Verwaltung</title>
 <style>
 :root{--bg:#0f1a24;--panel:#16232f;--line:#24384a;--ink:#e8eef3;--muted:#9fb0bf;--hull:#c9b68d;--flare:#ff4f7b;--ok:#7fd49b;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
@@ -17,8 +17,9 @@ h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:28px 0 8px;color:var
 a{color:#8fc9ff}.muted{color:var(--muted);font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-input{width:100%;font:inherit;color:var(--ink);background:#0b141c;border:1px solid var(--line);border-radius:10px;padding:10px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#0b141c;border:1px solid var(--line);border-radius:10px;padding:10px}
 input[type=number]{width:120px}
+textarea{resize:vertical;min-height:84px}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--flare);color:#fff;margin:12px 8px 0 0}
 button.alt{background:#263b4e}button.warn{background:#6b2c2c}
 button:disabled{opacity:.5;cursor:default}
@@ -31,7 +32,7 @@ button:disabled{opacity:.5;cursor:default}
 <body>
 <main>
 <p><a href="../hearts/index.html#challenge">← Zur Challenge</a></p>
-<h1>Challenge-Verwaltung</h1>
+<h1>Verwaltung</h1>
 <p class="muted">Nur für den Veranstalter. Das Admin-Passwort wird nirgends gespeichert und beim Schließen der Seite vergessen.</p>
 
 <section id="login" class="card">
@@ -44,6 +45,24 @@ button:disabled{opacity:.5;cursor:default}
 </section>
 
 <div id="admin" hidden>
+  <h2>Nachricht an alle</h2>
+  <p class="muted" id="newsNow">Lade aktuelle Nachricht …</p>
+  <form id="newsForm" class="card">
+    <label for="wBody">Text (max. 280 Zeichen)</label>
+    <textarea id="wBody" required maxlength="280" placeholder="z. B. Neues Spiel: Domino ist da!"></textarea>
+    <div class="row">
+      <div><label for="wUrl">Link (optional, mit https://)</label><input id="wUrl" type="url" maxlength="300" placeholder="https://herzensspiele.ok-digital.net/domino/"></div>
+      <div><label for="wText">Knopftext (optional)</label><input id="wText" maxlength="40" placeholder="Ansehen"></div>
+    </div>
+    <label for="wEnd">Automatisch ausblenden ab (optional, deine Uhrzeit)</label>
+    <input id="wEnd" type="datetime-local">
+    <p class="muted">Erscheint beim nächsten Öffnen der App oben auf der Startseite. Wer sie wegtippt, sieht sie nicht wieder.
+      Eine neue Nachricht ersetzt die alte und erscheint bei allen neu.</p>
+    <button type="submit" id="newsBtn">Veröffentlichen</button>
+    <button type="button" class="warn" id="newsClear">Zurückziehen</button>
+    <p class="msg" id="newsMsg" role="status"></p>
+  </form>
+
   <h2>Neue Challenge anlegen</h2>
   <form id="newForm" class="card">
     <label for="nTitle">Titel</label>
@@ -80,19 +99,23 @@ button:disabled{opacity:.5;cursor:default}
     prize: "Der Gewinn darf höchstens 120 Zeichen lang sein.",
     ends_at: "Das Ende muss mindestens 5 Minuten in der Zukunft liegen und höchstens 2 Jahre.",
     fleets: "Bitte 1 bis 50 Flotten wählen.",
-    round: "Diese Runde gibt es nicht."
+    round: "Diese Runde gibt es nicht.",
+    body: "Bitte gib einen Text mit 1 bis 280 Zeichen ein.",
+    link_url: "Der Link muss mit https:// beginnen und darf keine Leerzeichen enthalten.",
+    link_text: "Der Knopftext darf höchstens 40 Zeichen lang sein.",
+    action: "Diese Aktion kennt der Server nicht."
   };
   function show(id, text, ok) { var n = $(id); n.textContent = text || ""; n.className = "msg" + (text ? (ok ? " ok" : " err") : ""); }
-  async function admin(action, data) {
+  async function admin(action, data, fn) {
     if (!CH.supabaseUrl || !CH.supabaseKey) throw new Error("In challenge-config.js fehlen supabaseUrl und supabaseKey.");
     var h = { "Content-Type": "application/json", apikey: CH.supabaseKey };
     if (/^eyJ/.test(CH.supabaseKey)) h.Authorization = "Bearer " + CH.supabaseKey;
     var r;
-    try { r = await fetch(CH.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/challenge_admin",
+    try { r = await fetch(CH.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + (fn || "challenge_admin"),
       { method: "POST", headers: h, cache: "no-store", body: JSON.stringify({ p_token: token, p_action: action, p_data: data || {} }) }); }
     catch (e) { throw new Error("Keine Verbindung zum Server."); }
     var j = await r.json().catch(function () { return null; });
-    if (!r.ok) throw new Error(j && j.code === "PGRST202" ? "Auf dem Server fehlt noch challenge/admin.sql." : "Fehler vom Server (" + r.status + ").");
+    if (!r.ok) throw new Error(j && j.code === "PGRST202" ? "Auf dem Server fehlt noch challenge/" + (fn === "news_admin" ? "news.sql." : "admin.sql.") : "Fehler vom Server (" + r.status + ").");
     if (!j || !j.ok) { var e = new Error(ERR[j && j.error] || "Das hat nicht geklappt."); e.code = j && j.error; throw e; }
     return j;
   }
@@ -139,12 +162,41 @@ button:disabled{opacity:.5;cursor:default}
     try { var j = await admin("list"); renderRounds(j.rounds || []); show("listMsg", okText || "", true); return true; }
     catch (e) { show("listMsg", e.message); if (e.code === "wrong" || e.code === "locked") logout(e.message); return false; }
   }
+  function news(action, data) { return admin(action, data, "news_admin"); }
+  function renderNews(n) {
+    var t = $("newsNow");
+    if (!n) { t.textContent = "Zurzeit keine Nachricht."; return; }
+    t.textContent = (n.active ? "Aktiv seit " + fmt(n.created_at) + (n.ends_at ? " bis " + fmt(n.ends_at) : "") : "Zurzeit keine aktive Nachricht. Zuletzt:") + " »" + n.body + "«";
+    $("wBody").value = n.body; $("wUrl").value = n.link_url || ""; $("wText").value = n.link_text || "";
+    $("wEnd").value = n.ends_at && n.active ? toLocalInput(new Date(n.ends_at)) : "";
+  }
+  async function loadNews() {
+    try { var j = await news("get"); renderNews(j.news); }
+    catch (e) { $("newsNow").textContent = e.message; }
+  }
+  $("newsForm").onsubmit = async function (ev) {
+    ev.preventDefault(); var b = $("newsBtn"); b.disabled = true; show("newsMsg", "Veröffentliche …", true);
+    try {
+      await news("set", { body: $("wBody").value, link_url: $("wUrl").value, link_text: $("wText").value, ends_at: $("wEnd").value ? fromLocalInput($("wEnd").value) : "" });
+      show("newsMsg", "Veröffentlicht. Erscheint beim nächsten Öffnen der App.", true); await loadNews();
+    } catch (e) { show("newsMsg", e.message); }
+    b.disabled = false;
+  };
+  var clearArmed = false;
+  $("newsClear").onclick = async function () {
+    var b = $("newsClear");
+    if (!clearArmed) { clearArmed = true; b.textContent = "Wirklich zurückziehen? Nochmal tippen"; return; }
+    clearArmed = false; b.textContent = "Zurückziehen"; b.disabled = true;
+    try { await news("clear"); show("newsMsg", "Zurückgezogen. Die App blendet sie beim nächsten Öffnen mit Internet aus.", true); await loadNews(); }
+    catch (e) { show("newsMsg", e.message); }
+    b.disabled = false;
+  };
   function logout(text) { token = ""; $("tok").value = ""; $("admin").hidden = true; $("login").hidden = false; show("loginMsg", text || ""); }
 
   $("loginForm").onsubmit = async function (ev) {
     ev.preventDefault(); var b = ev.target.querySelector("button"); b.disabled = true; show("loginMsg", "Prüfe …", true);
     token = $("tok").value;
-    try { var j = await admin("list"); $("login").hidden = true; $("admin").hidden = false; show("loginMsg", ""); renderRounds(j.rounds || []); show("listMsg", ""); }
+    try { var j = await admin("list"); $("login").hidden = true; $("admin").hidden = false; show("loginMsg", ""); renderRounds(j.rounds || []); show("listMsg", ""); loadNews(); }
     catch (e) { token = ""; show("loginMsg", e.message); }
     b.disabled = false;
   };

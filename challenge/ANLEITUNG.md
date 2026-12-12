@@ -163,3 +163,11 @@ Einträge löschen:
 ```sql
 delete from gleisweichen_private.score where name = 'Spitzname';
 ```
+
+## 12. Nachricht an alle (Banner auf der Startseite)
+
+1. In Supabase **SQL Editor → New query** öffnen, den ganzen Inhalt von `challenge/news.sql` einfügen und **Run** drücken (einmalig, mehrfaches Ausführen schadet nicht). Voraussetzung: Punkt 7 (`admin.sql`) ist erledigt.
+2. `challenge/admin.html` öffnen und mit dem Admin-Passwort anmelden. Ganz oben steht „Nachricht an alle“.
+3. Text eingeben, optional Link (mit `https://`), Knopftext und Ablaufdatum, dann **Veröffentlichen**.
+4. Die App zeigt die Nachricht beim nächsten Öffnen mit Internet oben auf der Startseite, über dem Friedrichstadt-Banner. Wer sie mit × wegtippt, sieht sie nicht wieder. Eine neue Nachricht erscheint bei allen neu.
+5. **Zurückziehen** blendet sie beim nächsten Öffnen mit Internet überall aus.
