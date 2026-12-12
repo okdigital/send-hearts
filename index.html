@@ -108,6 +108,22 @@ h1 span{color:var(--heart)}
 .sharebtn{appearance:none;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);font:700 14px/1 var(--font);cursor:pointer}
 .sharebtn:hover{background:#ffffff1a}
 .sharebtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.topbtns{display:flex;gap:8px;flex:none}
+.inboxbtn{position:relative;padding:8px 10px}
+.inboxbtn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--heart);border:2px solid var(--bg)}
+.inboxbtn .dot[hidden]{display:none}
+#inbox{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--bg-2);color:var(--ink);box-shadow:0 20px 60px #000a}
+#inbox::backdrop{background:#0009}
+#inbox .ihead{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:var(--bg-2);border-bottom:1px solid var(--line)}
+#inbox h2{margin:0;font-size:20px}
+#inbox .ilist{display:grid;gap:10px;padding:14px 16px 18px}
+#inbox .item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#ffffff08;display:grid;gap:8px}
+#inbox .item.cur{border-color:var(--heart)}
+#inbox .item time{font:600 11.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+#inbox .item p{margin:0;white-space:pre-line}
+#inbox .item a{justify-self:start;color:#fff;background:var(--heart);font-weight:700;text-decoration:none;padding:8px 12px;border-radius:10px}
+#inbox .empty{color:var(--muted);margin:0}
+#inbox .iclose{appearance:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);font:400 22px/1 var(--font);cursor:pointer;padding:0}
 </style>
 <!--CUT-->
 </head>
@@ -117,7 +133,10 @@ h1 span{color:var(--heart)}
   <div>
     <div class="toprow">
       <div class="kicker">Spielesammlung</div>
-      <button type="button" class="sharebtn" data-hs-share title="App teilen" aria-label="App teilen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Teilen</span></button>
+      <div class="topbtns">
+        <button type="button" class="sharebtn inboxbtn" id="inboxBtn" title="Nachrichten" aria-label="Nachrichten" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="dot" id="inboxDot" hidden></span></button>
+        <button type="button" class="sharebtn" data-hs-share title="App teilen" aria-label="App teilen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Teilen</span></button>
+      </div>
     </div>
     <h1>Herzens<span>♥</span>spiele</h1>
   </div>
@@ -130,33 +149,59 @@ h1 span{color:var(--heart)}
   </section>
   <script>(function () { const n = document.getElementById("news"), c = window.HS_CHALLENGE || {};
     /* Nachricht an alle aus der Verwaltung. Offline gilt die zuletzt geladene.
-       × blendet genau diese Nachricht dauerhaft aus, erst eine neue erscheint wieder. */
+       × blendet genau diese Nachricht im Banner aus, erst eine neue erscheint wieder.
+       Das Postfach (hs-news-log) merkt sich die letzten 10 Nachrichten; zurückgezogene fliegen raus, abgelaufene bleiben. */
+    const $ = id => document.getElementById(id);
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+    const json = k => { try { return JSON.parse(get(k) || "null"); } catch (e) { return null; } };
+    const cur = () => { const m = json("hs-news"); return m && m.id && m.body ? m : null; };
+    const log = () => { const l = json("hs-news-log"); return Array.isArray(l) ? l : []; };
+    const live = m => m && !(m.ends_at && Date.now() >= Date.parse(m.ends_at));
+    function safeUrl(m) { let u = null; try { u = m.link_url ? new URL(m.link_url) : null; } catch (e) {} return u && u.protocol === "https:" ? u : null; }
+    function setLink(a, m) { const u = safeUrl(m); if (!u) return false;
+      a.href = u.href; a.textContent = m.link_text || "Ansehen";
+      if (u.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); }
+      return true; }
+    function remember(m) { const l = log(), i = l.findIndex(x => x.id === m.id);
+      const e = { id: m.id, body: m.body, link_url: m.link_url || null, link_text: m.link_text || null, ends_at: m.ends_at || null, at: i >= 0 ? l[i].at : Date.now(), read: i >= 0 ? !!l[i].read : false };
+      if (i >= 0) l.splice(i, 1); l.unshift(e); put("hs-news-log", JSON.stringify(l.slice(0, 10))); }
+    function markRead(id) { const l = log(); let ch = false; l.forEach(x => { if ((!id || x.id === id) && !x.read) { x.read = true; ch = true; } }); if (ch) put("hs-news-log", JSON.stringify(l)); }
     function apply() {
-      let m = null; try { m = JSON.parse(get("hs-news") || "null"); } catch (e) {}
-      const end = m && m.ends_at ? Date.parse(m.ends_at) : 0;
-      if (!m || !m.id || !m.body || (end && Date.now() >= end) || get("hs-news-zu") === m.id) { n.hidden = true; return; }
-      document.getElementById("newsBody").textContent = m.body;
-      const a = document.getElementById("newsLink"), acts = document.getElementById("newsActs");
-      let u = null; try { u = m.link_url ? new URL(m.link_url) : null; } catch (e) {}
-      if (u && u.protocol === "https:") {
-        a.href = u.href; a.textContent = m.link_text || "Ansehen";
-        if (u.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); }
-        acts.hidden = false;
-      } else acts.hidden = true;
+      const m = cur();
+      if (live(m)) remember(m);
+      $("inboxDot").hidden = !log().some(x => !x.read);
+      if (!live(m) || get("hs-news-zu") === m.id) { n.hidden = true; return; }
+      $("newsBody").textContent = m.body;
+      $("newsActs").hidden = !setLink($("newsLink"), m);
       n.hidden = false;
     }
+    function openInbox() {
+      const box = $("inboxList"), l = log(), m = cur(); box.textContent = "";
+      if (!l.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = "Noch keine Nachrichten. Neuigkeiten erscheinen hier und oben auf der Startseite."; box.append(p); }
+      l.forEach(x => { const it = document.createElement("article"); it.className = "item" + (m && live(m) && x.id === m.id ? " cur" : "");
+        const t = document.createElement("time"); t.dateTime = new Date(x.at).toISOString();
+        t.textContent = new Date(x.at).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) + (x.read ? "" : " · neu");
+        const p = document.createElement("p"); p.textContent = x.body; it.append(t, p);
+        const a = document.createElement("a"); if (setLink(a, x)) it.append(a);
+        box.append(it); });
+      markRead(); $("inboxDot").hidden = true;
+      const d = $("inbox"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    }
     apply();
-    document.getElementById("newsClose").onclick = () => {
-      let m = null; try { m = JSON.parse(get("hs-news") || "null"); } catch (e) {}
-      if (m && m.id) put("hs-news-zu", m.id);
-      n.hidden = true; document.querySelector(".games a").focus(); };
+    $("newsClose").onclick = () => { const m = cur(); if (m) { put("hs-news-zu", m.id); markRead(m.id); }
+      $("inboxDot").hidden = !log().some(x => !x.read); n.hidden = true; document.querySelector(".games a").focus(); };
+    document.addEventListener("DOMContentLoaded", () => {
+      $("inboxClose").onclick = () => { const d = $("inbox"); d.close ? d.close() : d.removeAttribute("open"); };
+      $("inbox").addEventListener("click", e => { if (e.target === e.currentTarget) $("inboxClose").click(); }); });
+    document.addEventListener("click", e => { if (e.target.closest("#inboxBtn, #inboxLink")) openInbox(); });
     if (c.supabaseUrl && c.supabaseKey) {
       const h = { "Content-Type": "application/json", apikey: c.supabaseKey };
       if (/^eyJ/.test(c.supabaseKey)) h.Authorization = "Bearer " + c.supabaseKey;
       fetch(c.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/news_info", { method: "POST", headers: h, body: "{}", cache: "no-store" })
         .then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
+          const old = cur();
+          if (!j.active && old && live(old)) put("hs-news-log", JSON.stringify(log().filter(x => x.id !== old.id)));
           put("hs-news", j.active ? JSON.stringify({ id: j.id, body: j.body, link_url: j.link_url || null, link_text: j.link_text || null, ends_at: j.ends_at || null }) : null);
           apply(); }).catch(() => {});
     } })();</script>
@@ -256,8 +301,8 @@ h1 span{color:var(--heart)}
         <svg viewBox="0 0 88 88" width="88" height="88"><rect x="14" y="16" width="26" height="26" rx="5" fill="#FF9F3F"/><rect x="48" y="16" width="26" height="26" rx="5" fill="#06344B" stroke="#FF9F3F" stroke-width="2"/><rect x="14" y="48" width="26" height="26" rx="5" fill="#06344B" stroke="#FF9F3F" stroke-width="2"/><rect x="48" y="48" width="26" height="26" rx="5" fill="#ff4f7b"/><text x="27" y="35" font-size="15" font-weight="700" text-anchor="middle" fill="#151F33">?</text><text x="61" y="67" font-size="15" text-anchor="middle" fill="#fff">♥</text></svg>
       </span>
       <span>
-        <h2>Marketplace</h2>
-        <p>Memory, Schiebepuzzles, Karten- und Brettspiele mit eigenen Bildern, gebaut von anderen mit dem [micr|ok] Spiele-Ersteller. Spielen und offline merken.</p>
+        <h2>Community</h2>
+        <p>Memory, Schiebepuzzles, Karten- und Brettspiele mit eigenen Bildern, gebaut von anderen und auch von dir selbst mit dem [micr|ok] Spiele-Ersteller. Spielen und offline merken.</p>
         <span class="tags"><b>allein</b><b>neue Spiele</b><b>offline merken</b></span>
       </span>
     </a>
@@ -265,10 +310,14 @@ h1 span{color:var(--heart)}
   <div class="note">
     <span>Tipp: Öffne die Seite einmal mit Internet und füge sie zum Startbildschirm hinzu. Danach laufen alle Spiele offline.</span>
     <span>Für ein Mehrspieler-Spiel erstellt ein Handy das Spiel, die anderen tippen „Spiel beitreten“ und scannen den QR-Code.</span>
-    <span>Wie verbinde ich Handys, wie lade ich per Link ein, und welche Daten gehen wohin? <a class="hl" href="hilfe/index.html">Hilfe und Datenschutz</a> · <a class="hl" href="hilfe/index.html#impressum">Impressum</a></span>
+    <span>Wie verbinde ich Handys, wie lade ich per Link ein, und welche Daten gehen wohin? <a class="hl" href="hilfe/index.html">Hilfe und Datenschutz</a> · <a class="hl" href="hilfe/index.html#impressum">Impressum</a> · <button type="button" class="linkbtn" id="inboxLink">Nachrichten</button></span>
     <span class="ver"><span data-hs-version>Version</span> · <button type="button" id="checkUpdate" class="linkbtn">Nach Updates suchen</button> <span id="updMsg" role="status"></span></span>
   </div>
 </main>
+<dialog id="inbox" aria-labelledby="inboxTitle">
+  <div class="ihead"><h2 id="inboxTitle">Nachrichten</h2><button type="button" class="iclose" id="inboxClose" aria-label="Schließen">×</button></div>
+  <div class="ilist" id="inboxList"></div>
+</dialog>
 <script>
 (function () { const f = document.getElementById("feat"); if (!f) return;
   /* × blendet den Hinweis nur bis zum nächsten Öffnen der App aus. */
