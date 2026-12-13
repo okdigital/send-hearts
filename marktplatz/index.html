@@ -150,7 +150,7 @@ a{color:var(--gold)}
 (function () {
   "use strict";
   var API = "https://spiele.ok-digital.net/api/marktplatz";
-  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel", brettok: "Brettspiel", springok: "Sprungspiel" };
+  var TYPES = { memok: "Memory", slidok: "Schiebepuzzle", soliok: "Kartenspiel", brettok: "Brettspiel", springok: "Sprungspiel", klettok: "Kletterspiel" };
   var GAMES = { klondike: "Solitär", maumau: "Mau-Mau", poker: "Poker (Spielgeld)", skat: "Skat", wirbel: "Wirbel", schwimmen: "Schwimmen (31)", elfer: "Elfer raus", romme: "Rommé", durak: "Durak", doko: "Doppelkopf", hearts: "Hearts", schach: "Schach", dame: "Dame", muehle: "Mühle", halma: "Halma", backgammon: "Backgammon", reversi: "Reversi", vier: "Vier in einer Reihe", rauswurf: "Rauswurf" };
   var kind = function (g) { return (g.game && GAMES[g.game]) || TYPES[g.type] || "Spiel"; };
   var LS_CAT = "hs-markt-katalog";

@@ -1,6 +1,6 @@
 # Herzensspiele
 
-Spielesammlung für Handys: Send Hearts, Domino, Pfeilwerk, Leitwerk und Gleisweichen. Die Mehrspieler-Spiele (2–4 Spieler) laufen im selben WLAN ganz ohne Internet. Die Handys verbinden sich, indem sie einen QR-Code scannen.
+Spielesammlung für Handys: Send Hearts, Domino, Pfeilwerk, Leitwerk, Gleisweichen und Kletterwerk. Die Mehrspieler-Spiele (2–4 Spieler) laufen im selben WLAN ganz ohne Internet. Die Handys verbinden sich, indem sie einen QR-Code scannen.
 
 Spielen: https://herzensspiele.ok-digital.net/ (eigene Domain, Datei `CNAME`; die alte Adresse okdigital.github.io/send-hearts leitet automatisch weiter)
 - Link-Vorschau beim Teilen (WhatsApp & Co.): Die Seiten zeigen immer auf `og-image.jpg` (1200×630). Davon gibt es zwei Fassungen: `og-image-allgemein.jpg` und `og-image-challenge.jpg` (mit Friedrichstadt-Störer). Die GitHub-Action `.github/workflows/link-vorschau.yml` fragt einmal am Tag bei Supabase, ob eine Challenge läuft, und kopiert das passende Bild auf `og-image.jpg`. Von Hand: GitHub > Actions > Link-Vorschau > Run workflow, oder die passende Datei selbst auf `og-image.jpg` kopieren. Die Texte stehen im Kopf jeder Seite zwischen `<!-- Link-Vorschau -->` und `<!-- /Link-Vorschau -->`.
