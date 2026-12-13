@@ -335,6 +335,8 @@ h1 span{color:var(--heart)}
   /* × blendet den Hinweis nur bis zum nächsten Öffnen der App aus. */
   document.getElementById("featClose").onclick = () => { f.hidden = true; try { sessionStorage.setItem("hs-feat-fried", "zu"); } catch (e) {} document.querySelector(".games a").focus(); }; })();
 </script>
+<script src="bewerten/rate.js"></script>
+<script src="bewerten/start.js"></script>
 <script src="hs-update.js"></script>
 <script>
 document.getElementById("checkUpdate").onclick = () => { const out = document.getElementById("updMsg"); window.hsCheckUpdate ? hsCheckUpdate(t => out.textContent = t) : (out.textContent = "Updates gibt es nur in der installierten Web-App."); };

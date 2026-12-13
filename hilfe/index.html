@@ -298,7 +298,7 @@ details[open] > summary{margin-bottom:6px}
 
   <h3>1. Die App laden und aktualisieren</h3>
   <p>Die App liegt bei <span data-host>GitHub Pages (GitHub Inc., USA)</span>. Wenn du sie öffnest oder nach Updates gesucht wird, bekommt der Anbieter technisch deine IP-Adresse, die Uhrzeit und welche Datei geladen wird. Das passiert bei jedem Aufruf einer Webseite. Alle Schriftarten liegen in der App selbst. Es werden keine Schriften oder anderen Inhalte von Google Fonts oder anderen fremden Servern nachgeladen.</p>
-  <p>Beim Öffnen der Startseite fragt die App bei Supabase (Supabase Inc., Server in der EU, Frankfurt) nach, ob es eine Neuigkeit vom Herausgeber oder eine laufende Challenge gibt. Dabei wird nichts über dich gesendet, kein Name, keine Kennung. Der Server-Anbieter sieht technisch nur deine IP-Adresse. Ohne Internet zeigt die App den zuletzt geladenen Stand.</p>
+  <p>Beim Öffnen der Startseite fragt die App bei Supabase (Supabase Inc., Server in der EU, Frankfurt) nach, ob es eine Neuigkeit vom Herausgeber oder eine laufende Challenge gibt, und lädt die Durchschnittswerte der Herzen-Bewertungen. Dabei wird nichts über dich gesendet, kein Name, keine Kennung. Der Server-Anbieter sieht technisch nur deine IP-Adresse. Ohne Internet zeigt die App den zuletzt geladenen Stand.</p>
 
   <h3>2. Allein und gegen den Computer</h3>
   <p>Es wird nichts gesendet. Alles passiert auf deinem Handy.</p>
@@ -333,19 +333,28 @@ details[open] > summary{margin-bottom:6px}
   <h3>7. Marketplace</h3>
   <p>Öffnest du den Marketplace, lädt die App die Liste der Spiele und beim Spielen das Spiel selbst von <b>spiele.ok-digital.net</b> (Server der ok-digital UG in Deutschland). Dabei sieht der Server wie bei jedem Abruf einer Webseite deine IP-Adresse; sie wird nur kurzzeitig für den Schutz vor Missbrauch verwendet. Du brauchst kein Konto, und es werden keine Spielstände übertragen. Meldest du ein Spiel, öffnet sich das Meldeformular auf spiele.ok-digital.net. Spielst du ein Karten- oder Brettspiel mit anderen, verbinden sich die Handys direkt; dafür gilt dasselbe wie unter 3. und 4.</p>
 
-  <h3>8. Was auf deinem Handy gespeichert wird</h3>
+  <h3 id="bewerten">8. Herzen und Kommentare</h3>
+  <ul>
+    <li>Nur wenn du selbst eine Bewertung absendest: deine Herzen (0 bis 5), für welches Spiel oder die App, und, wenn du einen Kommentar schreibst, dein Name und dein Kommentar gehen an Supabase (EU, Frankfurt).</li>
+    <li>Damit du deine Bewertung später ändern kannst, erzeugt die App einen zufälligen Geräteschlüssel. Der Server speichert davon nur einen Prüfwert, keine E-Mail, kein Konto. Der Server-Anbieter verarbeitet technisch deine IP-Adresse; sie wird nicht mit der Bewertung gespeichert.</li>
+    <li>Der erste Kommentar eines Geräts wird vor dem Erscheinen vom Herausgeber geprüft. Freigegebene Kommentare sind mit Name, Herzen und Datum öffentlich zu sehen. Die Herzen fließen ohne Namen in den Durchschnitt ein.</li>
+    <li>Du kannst Bewertung und Kommentar jederzeit ändern. Möchtest du sie löschen lassen, schreib uns. Rechtsgrundlage ist deine Einwilligung durch das Absenden.</li>
+  </ul>
+
+  <h3>9. Was auf deinem Handy gespeichert wird</h3>
   <p>Im Speicher des Browsers (Local Storage) merkt sich die App:</p>
   <ul>
     <li>deinen Spielernamen, Ton an oder aus, die gewählte Karte und Spielart,</li>
     <li>deine zuletzt versteckten Boote und Kugeln (damit sie in der nächsten Runde schon bereitliegen),</li>
     <li>dein Level, deine Bestzeiten pro Level und ob du im Vollbild spielst,</li>
     <li>die letzten 10 Neuigkeiten für das Postfach und ob du sie gelesen oder weggetippt hast,</li>
+    <li>für Herzen und Kommentare deinen Geräteschlüssel, deinen Namen, deine eigenen Bewertungen, noch nicht gesendete Bewertungen und die zuletzt geladenen Durchschnittswerte,</li>
     <li>bei der Challenge deine Teilnahme-Nummer und einen Schlüssel, damit du weiterspielen kannst,</li>
     <li>im Marketplace die letzte Spieleliste und die Spiele, die du offline gemerkt hast (IndexedDB).</li>
   </ul>
   <p>Dazu kommen die Dateien der App selbst (für den Offline-Betrieb). Diese Daten verlassen dein Handy nicht. Du löschst alles, indem du die App vom Startbildschirm entfernst oder in den Browser-Einstellungen die Website-Daten für diese Seite löschst.</p>
 
-  <h3>9. Deine Rechte</h3>
+  <h3>10. Deine Rechte</h3>
   <p>Du kannst Auskunft über deine Daten verlangen, sie berichtigen oder löschen lassen, die Verarbeitung einschränken lassen, widersprechen und deine Daten in einem gängigen Format bekommen. Eine Mail an <a data-mail href="mailto:dev@ok-digital.net">dev@ok-digital.net</a> genügt. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, in Schleswig-Holstein beim Unabhängigen Landeszentrum für Datenschutz (ULD).</p>
 
   <!-- ===================================================================== -->

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#1a1020">
+<title>Herzen und Kommentare · Herzensspiele</title>
+<meta name="description" content="Wie gefallen dir die Herzensspiele? Vergib 0 bis 5 Herzen und schreib einen Kommentar, für die App oder für jedes einzelne Spiel.">
+<link rel="canonical" href="https://herzensspiele.ok-digital.net/bewerten/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Herzensspiele">
+<meta property="og:title" content="Herzen und Kommentare · Herzensspiele">
+<meta property="og:description" content="Wie gefallen dir die Herzensspiele? Vergib 0 bis 5 Herzen und schreib einen Kommentar.">
+<meta property="og:url" content="https://herzensspiele.ok-digital.net/bewerten/">
+<meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image-allgemein.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../challenge-config.js"></script>
+<style>
+:root{--bg:#1a1020;--bg-2:#26172e;--ink:#f6eaf0;--muted:#b9a3b5;--line:#3b2643;--heart:#ff4f7b;--gold:#e8c36a;--ok:#7fd49b;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#3a1838 0%,var(--bg) 65%) fixed;color:var(--ink);font:15px/1.45 var(--font)}
+main{max-width:560px;margin:0 auto;display:grid;gap:16px;padding-block:22px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px}
+.home{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:18px;flex:none;background:none}
+.home:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{margin:4px 0 0;font-size:30px;line-height:1.05;font-weight:900;letter-spacing:-.01em}
+h1 span{color:var(--heart)}
+h2{margin:0;font-size:19px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.tabs a{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:#ffffff0a;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--heart);border-color:var(--heart);color:#fff}
+.tabs a small{font:600 11px/1 var(--mono);opacity:.8;margin-left:4px}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.sum{grid-template-columns:auto 1fr;align-items:center;gap:16px}
+.big{font-size:40px;font-weight:900;line-height:1;color:var(--heart);text-align:center}
+.big small{display:block;font:600 12px/1.4 var(--mono);color:var(--muted);margin-top:6px}
+.dist{display:grid;gap:4px}
+.dist div{display:grid;grid-template-columns:44px 1fr 28px;gap:8px;align-items:center;font:600 12px/1 var(--mono);color:var(--muted)}
+.dist i{display:block;height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}
+.dist i b{display:block;height:100%;background:var(--heart);border-radius:4px}
+.hearts{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.hearts button{appearance:none;border:0;background:none;padding:2px;font-size:36px;line-height:1;cursor:pointer;color:#ffffff30;transition:transform .1s}
+.hearts button.on{color:var(--heart)}
+.hearts button:active{transform:scale(.9)}
+.hearts .zero{font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin-left:6px}
+.hearts .zero.on{color:#fff;background:#ffffff1f;border-color:#ffffff60}
+.stxt{font-size:14px;color:var(--muted);min-height:1.4em}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#140b18;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{resize:vertical;min-height:96px}
+.cnt{font:600 11px/1 var(--mono);color:var(--muted);text-align:right;margin-top:4px}
+.btn{appearance:none;justify-self:start;border:0;border-radius:12px;padding:12px 16px;font:700 15px/1 var(--font);cursor:pointer;background:var(--heart);color:#fff}
+.btn.alt{background:#ffffff14;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted);font-size:13.5px;margin:0}
+.msg{margin:0;min-height:1.4em;font-size:14px;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.err{color:#ff9aa8}.msg.wait{color:var(--gold)}
+.list{display:grid;gap:10px}
+.cm{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#ffffff08;display:grid;gap:4px}
+.cm .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.cm strong{font-size:15px}
+.cm .st{color:var(--heart);letter-spacing:1px}
+.cm .st .off{color:#ffffff30}
+.cm time{font:600 11px/1 var(--mono);color:var(--muted)}
+.cm p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.mine{border-color:var(--gold)}
+[hidden]{display:none!important}
+a.hl{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.hearts button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="home" href="../index.html" aria-label="Zur Spielesammlung" title="Zur Spielesammlung">⌂</a>
+    <div>
+      <div class="kicker">Herzensspiele</div>
+      <h1>Herzen <span>♥</span> Kommentare</h1>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Was bewerten?"></nav>
+
+  <section class="card sum" aria-live="polite">
+    <div class="big" id="avg">–<small id="cnt">noch keine</small></div>
+    <div class="dist" id="dist"></div>
+  </section>
+
+  <form class="card" id="form" novalidate>
+    <h2 id="formTitle">Deine Bewertung</h2>
+    <div>
+      <div class="hearts" id="hearts" role="radiogroup" aria-labelledby="formTitle"></div>
+      <p class="stxt" id="stxt">Tippe auf die Herzen: 1 bis 5, oder „0 Herzen“.</p>
+    </div>
+    <div>
+      <label for="name">Dein Name (wird beim Kommentar angezeigt)</label>
+      <input id="name" maxlength="40" autocomplete="nickname" placeholder="z. B. Olaf aus Friedrichstadt">
+    </div>
+    <div>
+      <label for="body">Kommentar (freiwillig)</label>
+      <textarea id="body" maxlength="500" placeholder="Was gefällt dir, was fehlt dir?"></textarea>
+      <div class="cnt" id="bcnt">0 / 500</div>
+    </div>
+    <p class="muted">Dein erster Kommentar wird vor dem Erscheinen kurz geprüft. Danach erscheinen deine Kommentare sofort.
+      Herzen zählen gleich. Pro Gerät gibt es eine Bewertung je Spiel, du kannst sie jederzeit ändern.
+      <a class="hl" href="../hilfe/index.html#bewerten">Datenschutz</a></p>
+    <button type="submit" class="btn" id="send" disabled>Absenden</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+
+  <section class="card">
+    <h2>Kommentare</h2>
+    <div class="list" id="list"><p class="muted">Lade …</p></div>
+    <button type="button" class="btn alt" id="more" hidden>Mehr laden</button>
+  </section>
+</main>
+<script src="rate.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R = window.HSRate, $ = function (id) { return document.getElementById(id); };
+  var NAMES = {}; R.TARGETS.forEach(function (t) { NAMES[t[0]] = t[1]; });
+  var cur = "app", stars = null, offset = 0, gen = 0;
+  var ERR = {
+    target: "Dieses Spiel gibt es nicht.", device: "Dein Gerät hat keinen gültigen Schlüssel. Lade die Seite neu.",
+    stars: "Bitte wähle 0 bis 5 Herzen.", name: "Für einen Kommentar brauchen wir deinen Namen (höchstens 40 Zeichen).",
+    body: "Der Kommentar darf höchstens 500 Zeichen lang sein.", blocked: "Von diesem Gerät können keine Bewertungen mehr abgegeben werden.",
+    slow: "Das waren viele Bewertungen auf einmal. Bitte versuch es in einer Stunde wieder.",
+    busy: "Gerade kommen sehr viele Bewertungen an. Bitte versuch es später noch einmal."
+  };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function msg(text, cls) { var m = $("msg"); m.textContent = text || ""; m.className = "msg" + (cls ? " " + cls : ""); }
+  function heartWord(n) { return n === 1 ? "1 Herz" : n + " Herzen"; }
+  function stRow(n) { var s = el("span", "st"); s.setAttribute("aria-label", heartWord(n) + " von 5");
+    s.append(document.createTextNode("♥".repeat(n))); s.append(el("span", "off", "♥".repeat(5 - n))); return s; }
+  function date(iso) { try { return new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
+
+  // Reiter
+  function tabs() {
+    var box = $("tabs"), inf = R.info(); box.textContent = "";
+    R.TARGETS.forEach(function (t) {
+      var a = el("a", null, t[1]); a.href = "#" + t[0]; if (t[0] === cur) a.setAttribute("aria-current", "page");
+      var s = inf[t[0]]; if (s && s.n) a.append(el("small", null, "♥ " + R.fmt(+s.avg)));
+      box.append(a);
+    });
+    var on = box.querySelector("[aria-current]"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  // Herzen wählen
+  function heartsUi() {
+    var box = $("hearts"); box.textContent = "";
+    for (var i = 1; i <= 5; i++) (function (i) {
+      var b = el("button", stars != null && i <= stars ? "on" : "", "♥"); b.type = "button";
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(stars === i)); b.setAttribute("aria-label", heartWord(i));
+      b.onclick = function () { stars = i; heartsUi(); };
+      box.append(b);
+    })(i);
+    var z = el("button", "zero" + (stars === 0 ? " on" : ""), "0 Herzen"); z.type = "button";
+    z.setAttribute("role", "radio"); z.setAttribute("aria-checked", String(stars === 0));
+    z.onclick = function () { stars = 0; heartsUi(); };
+    box.append(z);
+    $("stxt").textContent = stars == null ? "Tippe auf die Herzen: 1 bis 5, oder „0 Herzen“." : "Deine Wahl: " + heartWord(stars) + " von 5.";
+    $("send").disabled = stars == null || !R.ready;
+  }
+  function showSum(s) {
+    var n = s && s.n ? +s.n : 0;
+    $("avg").firstChild.textContent = n ? "♥ " + R.fmt(+s.avg) : "–";
+    $("cnt").textContent = n ? (n === 1 ? "1 Bewertung" : n + " Bewertungen") : "noch keine Bewertung";
+    var d = $("dist"); d.textContent = "";
+    var dist = s && s.dist ? s.dist : null;
+    for (var i = 5; i >= 0; i--) {
+      var row = el("div"), bar = el("i"), fill = el("b"), c = dist ? +dist[i] : 0;
+      fill.style.width = (n && dist ? Math.round(c / n * 100) : 0) + "%"; bar.append(fill);
+      row.append(el("span", null, i + " ♥"), bar, el("span", null, dist ? String(c) : "")); d.append(row);
+    }
+    if (!dist) d.hidden = !n; else d.hidden = false;
+  }
+  function showMine(m) {
+    if (!m) { msg(""); return; }
+    stars = +m.stars; $("body").value = m.body || ""; if (m.name) $("name").value = m.name; count(); heartsUi();
+    $("send").textContent = "Bewertung ändern";
+    if (m.status === "out") msg("Gemerkt. Wird gesendet, sobald du wieder Internet hast.", "wait");
+    else if (m.status === "pending") msg("Dein Kommentar wartet auf Freigabe. Deine Herzen zählen schon.", "wait");
+    else if (m.status === "hidden") msg("Dein Kommentar wurde nicht freigegeben. Deine Herzen zählen weiter.", "err");
+    else if (m.status === "ok") msg("Dein Kommentar ist veröffentlicht. Danke!", "ok");
+    else msg("Deine Herzen sind gezählt. Danke!", "ok");
+  }
+  function comment(c, isMine) {
+    var d = el("div", "cm" + (isMine ? " mine" : "")), h = el("div", "h"), l = el("div");
+    l.append(el("strong", null, c.name || "Ohne Namen"), document.createTextNode(" "), stRow(+c.stars));
+    var t = el("time", null, date(c.at) + (c.edited ? " · geändert" : "")); if (c.at) t.dateTime = c.at;
+    h.append(l, t); d.append(h, el("p", null, c.body)); return d;
+  }
+  function load(more) {
+    var my = ++gen;
+    if (!more) { offset = 0; $("list").textContent = ""; $("list").append(el("p", "muted", "Lade …")); }
+    if (!R.ready) { $("list").textContent = ""; $("list").append(el("p", "muted", "Bewertungen sind noch nicht eingerichtet.")); msg("Bewertungen sind noch nicht eingerichtet.", "err"); return; }
+    R.rpc("rating_list", { p_target: cur, p_device: R.dev(), p_offset: offset }).then(function (j) {
+      if (my !== gen) return;
+      if (!j || !j.ok) throw {};
+      if (!more) {
+        showSum(j.sum); $("list").textContent = "";
+        var local = R.mine()[cur];
+        if (local && local.status === "out") showMine(local);
+        else { R.setMine(cur, j.mine || null); showMine(j.mine); }
+      }
+      var cs = j.comments || [], mm = j.mine;
+      if (!more && mm && mm.body && mm.status === "pending") {
+        var own = comment({ name: mm.name, stars: mm.stars, body: mm.body, at: mm.updated_at }, true);
+        own.querySelector("time").textContent = "nur für dich sichtbar · wartet auf Freigabe"; $("list").append(own);
+      }
+      if (!more && !cs.length && !(mm && mm.body && mm.status === "pending")) $("list").append(el("p", "muted", "Noch keine Kommentare. Schreib den ersten!"));
+      cs.forEach(function (c) { $("list").append(comment(c)); });
+      offset += cs.length; $("more").hidden = cs.length < 30;
+    }).catch(function (e) {
+      if (my !== gen) return;
+      $("list").textContent = "";
+      $("list").append(el("p", "muted", e && e.missing ? "Bewertungen sind auf dem Server noch nicht eingerichtet." :
+        e && e.net ? "Ohne Internet. Kommentare siehst du, sobald du wieder online bist." : "Das hat nicht geklappt. Bitte später noch einmal."));
+      var s = R.info()[cur]; if (!more) { showSum(s ? { avg: s.avg, n: s.n } : null); showMine(R.mine()[cur]); }
+    });
+  }
+  function count() { $("bcnt").textContent = $("body").value.length + " / 500"; }
+  function pick() {
+    var h = (location.hash || "").slice(1); cur = NAMES[h] ? h : "app";
+    stars = null; $("body").value = ""; $("name").value = R.get("hs-rate-name") || ""; count();
+    $("send").textContent = "Absenden"; msg("");
+    $("formTitle").textContent = cur === "app" ? "Wie gefällt dir die App?" : "Wie gefällt dir " + NAMES[cur] + "?";
+    document.title = (cur === "app" ? "Herzensspiele" : NAMES[cur]) + " bewerten · Herzensspiele";
+    heartsUi(); tabs(); showSum(null); load(false);
+  }
+  $("body").oninput = count;
+  $("more").onclick = function () { load(true); };
+  $("form").onsubmit = function (ev) {
+    ev.preventDefault();
+    if (stars == null) return;
+    var name = $("name").value.trim(), body = $("body").value.trim();
+    if (body && !name) { msg(ERR.name, "err"); $("name").focus(); return; }
+    $("send").disabled = true; msg("Sende …", "wait");
+    R.submit(cur, stars, name, body).then(function (j) {
+      if (j && j.queued) { showMine(R.mine()[cur]); return; }
+      if (!j || !j.ok) { msg(ERR[j && j.error] || "Das hat nicht geklappt.", "err"); return; }
+      R.loadInfo().then(tabs, function () {});
+      load(false);
+    }).catch(function (e) {
+      msg(e && e.missing ? "Bewertungen sind auf dem Server noch nicht eingerichtet." : "Das hat nicht geklappt. Bitte später noch einmal.", "err");
+    }).then(function () { $("send").disabled = stars == null; });
+  };
+  window.addEventListener("hashchange", pick);
+  pick();
+  if (R.ready) R.flush().then(function () { return R.loadInfo(); }).then(tabs, function () {});
+})();
+</script>
+<script src="../hs-update.js"></script>
+</body>
+</html>

@@ -27,6 +27,11 @@ button:disabled{opacity:.5;cursor:default}
 .tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;margin-left:6px;background:#263b4e}
 .tag.on{background:#1f5136;color:var(--ok)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1 1 180px}
+h3.sub{font-size:15px;margin:18px 0 6px;color:var(--muted)}
+.rc p.body{white-space:pre-line;overflow-wrap:anywhere;margin:6px 0 0}
+.rc .st{color:var(--flare)}
+.rc button{padding:7px 11px;font-size:14px;margin:10px 6px 0 0}
+.tag.wait{background:#5a4a1d;color:#ffd98a}.tag.off{background:#4a2330;color:#ff9aa8}
 </style>
 </head>
 <body>
@@ -62,6 +67,16 @@ button:disabled{opacity:.5;cursor:default}
     <button type="button" class="warn" id="newsClear">Zurückziehen</button>
     <p class="msg" id="newsMsg" role="status"></p>
   </form>
+
+  <h2>Herzen &amp; Kommentare</h2>
+  <p class="muted" id="rateSum">Lade Bewertungen …</p>
+  <h3 class="sub">Warten auf Freigabe</h3>
+  <p class="muted">„Freigeben“ schaltet das Gerät frei: seine nächsten Kommentare erscheinen dann sofort. „Sperren“ nimmt alle Bewertungen dieses Geräts heraus.</p>
+  <p class="msg" id="rateMsg" role="status"></p>
+  <div id="ratePending"></div>
+  <h3 class="sub">Zuletzt veröffentlicht oder ausgeblendet</h3>
+  <div id="rateRecent"></div>
+  <button type="button" class="alt" id="rateReload">Bewertungen neu laden</button>
 
   <h2>Neue Challenge anlegen</h2>
   <form id="newForm" class="card">
@@ -115,7 +130,7 @@ button:disabled{opacity:.5;cursor:default}
       { method: "POST", headers: h, cache: "no-store", body: JSON.stringify({ p_token: token, p_action: action, p_data: data || {} }) }); }
     catch (e) { throw new Error("Keine Verbindung zum Server."); }
     var j = await r.json().catch(function () { return null; });
-    if (!r.ok) throw new Error(j && j.code === "PGRST202" ? "Auf dem Server fehlt noch challenge/" + (fn === "news_admin" ? "news.sql." : "admin.sql.") : "Fehler vom Server (" + r.status + ").");
+    if (!r.ok) throw new Error(j && j.code === "PGRST202" ? "Auf dem Server fehlt noch challenge/" + (fn === "news_admin" ? "news.sql." : fn === "rating_admin" ? "bewertungen.sql." : "admin.sql.") : "Fehler vom Server (" + r.status + ").");
     if (!j || !j.ok) { var e = new Error(ERR[j && j.error] || "Das hat nicht geklappt."); e.code = j && j.error; throw e; }
     return j;
   }
@@ -191,12 +206,60 @@ button:disabled{opacity:.5;cursor:default}
     catch (e) { show("newsMsg", e.message); }
     b.disabled = false;
   };
+  // Herzen & Kommentare (challenge/bewertungen.sql)
+  var TNAME = { app: "App allgemein", hearts: "Send Hearts", domino: "Domino", pfeilwerk: "Pfeilwerk", leitwerk: "Leitwerk",
+    gleisweichen: "Gleisweichen", kletterwerk: "Kletterwerk", community: "Community" };
+  ERR.rating = "Diese Bewertung gibt es nicht mehr.";
+  function rate(action, data) { return admin(action, data, "rating_admin"); }
+  function rateCard(r, pending) {
+    var c = el("div", "card rc"), h = el("div");
+    h.append(el("strong", null, r.name || "Ohne Namen"), document.createTextNode(" · " + (TNAME[r.target] || r.target) + " · "),
+      el("span", "st", "♥".repeat(r.stars) || "0 Herzen"));
+    if (r.blocked) h.append(el("span", "tag off", "Gerät gesperrt"));
+    else if (r.status === "hidden") h.append(el("span", "tag off", "ausgeblendet"));
+    else if (pending) h.append(el("span", "tag wait", "wartet"));
+    else h.append(el("span", "tag on", "sichtbar"));
+    c.append(h, el("p", "muted", fmt(r.at)), el("p", "body", r.body || ""));
+    function act(label, cls, action, confirmText) {
+      var b = el("button", cls, label), armed = false; b.type = "button";
+      b.onclick = async function () {
+        if (confirmText && !armed) { armed = true; b.textContent = confirmText; return; }
+        b.disabled = true;
+        try { await rate(action, { id: r.id }); await loadRatings(label + ": erledigt."); }
+        catch (e) { show("rateMsg", e.message); b.disabled = false; }
+      };
+      c.append(b);
+    }
+    if (r.blocked) { act("Sperre aufheben", "alt", "unblock"); act("Löschen", "warn", "delete", "Wirklich löschen?"); return c; }
+    if (pending || r.status === "hidden") act("Freigeben", null, "approve");
+    if (!pending && r.status !== "hidden") act("Ausblenden", "alt", "hide");
+    if (pending) act("Ablehnen", "alt", "hide");
+    act("Löschen", "warn", "delete", "Wirklich löschen?");
+    act("Gerät sperren", "warn", "block", "Wirklich sperren?");
+    return c;
+  }
+  async function loadRatings(okText) {
+    try {
+      var j = await rate("list"), p = $("ratePending"), rr = $("rateRecent"), inf = j.info || {}, parts = [];
+      Object.keys(TNAME).forEach(function (k) { var s = inf[k]; if (s && s.n) parts.push(TNAME[k] + " ♥ " + String(s.avg).replace(".", ",") + " (" + s.n + ")"); });
+      $("rateSum").textContent = parts.length ? parts.join(" · ") : "Noch keine Bewertungen.";
+      p.textContent = ""; rr.textContent = "";
+      if (!j.pending.length) p.append(el("p", "muted", "Nichts zu tun."));
+      j.pending.forEach(function (r) { p.append(rateCard(r, true)); });
+      if (!j.recent.length) rr.append(el("p", "muted", "Noch nichts."));
+      j.recent.forEach(function (r) { rr.append(rateCard(r, false)); });
+      show("rateMsg", okText || "", true);
+    } catch (e) {
+      $("rateSum").textContent = /fehlt noch/.test(e.message) ? "Auf dem Server fehlt noch challenge/bewertungen.sql." : e.message;
+    }
+  }
+  $("rateReload").onclick = function () { loadRatings(); };
   function logout(text) { token = ""; $("tok").value = ""; $("admin").hidden = true; $("login").hidden = false; show("loginMsg", text || ""); }
 
   $("loginForm").onsubmit = async function (ev) {
     ev.preventDefault(); var b = ev.target.querySelector("button"); b.disabled = true; show("loginMsg", "Prüfe …", true);
     token = $("tok").value;
-    try { var j = await admin("list"); $("login").hidden = true; $("admin").hidden = false; show("loginMsg", ""); renderRounds(j.rounds || []); show("listMsg", ""); loadNews(); }
+    try { var j = await admin("list"); $("login").hidden = true; $("admin").hidden = false; show("loginMsg", ""); renderRounds(j.rounds || []); show("listMsg", ""); loadNews(); loadRatings(); }
     catch (e) { token = ""; show("loginMsg", e.message); }
     b.disabled = false;
   };

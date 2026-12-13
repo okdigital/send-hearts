@@ -171,3 +171,14 @@ delete from gleisweichen_private.score where name = 'Spitzname';
 3. Text eingeben, optional Link (mit `https://`), Knopftext und Ablaufdatum, dann **Veröffentlichen**.
 4. Die App zeigt die Nachricht beim nächsten Öffnen mit Internet oben auf der Startseite, über dem Friedrichstadt-Banner. Wer sie mit × wegtippt, sieht sie nicht wieder. Eine neue Nachricht erscheint bei allen neu.
 5. **Zurückziehen** blendet sie beim nächsten Öffnen mit Internet überall aus.
+
+## 13. Herzen & Kommentare (ab Version 3.33)
+
+1. In Supabase **SQL Editor → New query** öffnen, den ganzen Inhalt von `challenge/bewertungen.sql` einfügen und **Run** drücken (einmalig, mehrfaches Ausführen schadet nicht). Voraussetzung: Punkt 7 (`admin.sql`) ist erledigt.
+2. Ab dann zeigt die Startseite auf jeder Spielkarte „♥ Bewerten“ bzw. den Schnitt (z. B. „♥ 4,6 (23)“) und unter den Spielen die Zeile „Wie gefallen dir die Herzensspiele?“. Beides führt zur Seite `bewerten/`.
+3. Herzen zählen sofort. Der **erste Kommentar** eines Geräts wartet auf Freigabe: `challenge/admin.html` öffnen, anmelden, Abschnitt „Herzen & Kommentare“.
+   - **Freigeben**: Kommentar erscheint, und alle weiteren Kommentare dieses Geräts erscheinen künftig sofort.
+   - **Ablehnen / Ausblenden**: Kommentar ist weg, die Herzen zählen weiter.
+   - **Löschen**: Bewertung ganz entfernen.
+   - **Gerät sperren**: alle Bewertungen dieses Geräts zählen nicht mehr, neue werden abgelehnt (unter „Zuletzt …“ kannst du die Sperre wieder aufheben).
+4. Schutz vor Spam: pro Gerät höchstens 20 Abgaben pro Stunde, insgesamt 600 pro Stunde, höchstens 500 wartende Kommentare.

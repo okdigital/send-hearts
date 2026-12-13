@@ -61,15 +61,19 @@ button { font: inherit; }
 }
 .stage { flex: 1; min-height: 0; width: 100%; max-width: 1100px; position: relative; border-radius: 10px; overflow: hidden; background: #f3eefc; }
 #cv { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.pad { position: absolute; bottom: 10px; display: flex; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
-.pad--l { left: 10px; } .pad--r { right: 10px; }
-.pad button {
-  width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(59,51,85,.25); background: rgba(255,255,255,.55);
-  color: #3B3355; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.pad button.on { background: rgba(255,143,171,.75); }
-@media (hover: hover) and (pointer: fine) { .pad button { width: 52px; height: 52px; font-size: 1.2rem; opacity: .8; } }
+.ctrl { display: flex; gap: 8px; width: 100%; max-width: 1100px; height: clamp(100px, 18vh, 150px); margin-top: 8px; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ctrl > div { position: relative; border-radius: 16px; background: var(--panel); overflow: hidden; touch-action: none; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--soft); font-size: .8125rem; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+.ctrl__stick { flex: 1.25; border: 2px dashed rgba(59,51,85,.18); }
+.ctrl__jump { flex: 1; border: 2px solid rgba(59,51,85,.18); }
+.ctrl__jump b { font-size: 1.6rem; display: block; color: var(--ink); }
+.ctrl__jump.on { background: rgba(255,143,171,.55); }
+.ctrl__base, .ctrl__knob { position: absolute; border-radius: 50%; pointer-events: none; display: none; transform: translate(-50%, -50%); }
+.ctrl__base { width: 96px; height: 96px; border: 2px solid rgba(59,51,85,.25); background: rgba(255,255,255,.35); }
+.ctrl__knob { width: 46px; height: 46px; background: rgba(255,143,171,.85); box-shadow: 0 2px 6px rgba(59,51,85,.25); }
+.ctrl__stick.on .ctrl__base, .ctrl__stick.on .ctrl__knob { display: block; }
+.ctrl__stick.on .ctrl__lbl { opacity: .25; }
+@media (hover: hover) and (pointer: fine) { .ctrl { height: 84px; } }
+@media (pointer: coarse) { .hint { display: none; } }
 .overlay {
   position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
   background: rgba(59,51,85,.55); padding: 20px;
@@ -124,10 +128,12 @@ button { font: inherit; }
 </header>
 
 <main class="stage" id="stage">
-  <canvas id="cv" role="img" aria-label="Spielfeld: ein hoher Turm, die Kamera folgt der Figur. Mit den Knöpfen laufen, springen und klettern."></canvas>
-  <div class="pad pad--l"><button type="button" data-in="l" aria-label="Nach links">◀</button><button type="button" data-in="r" aria-label="Nach rechts">▶</button></div>
-  <div class="pad pad--r"><button type="button" data-in="d" aria-label="Runter">▼</button><button type="button" data-in="u" aria-label="Springen oder hochklettern">▲</button></div>
+  <canvas id="cv" role="img" aria-label="Spielfeld: ein hoher Turm, die Kamera folgt der Figur. Links im Steuerfeld ziehen zum Laufen und Klettern, rechts tippen zum Springen."></canvas>
 </main>
+<div class="ctrl" id="ctrl">
+  <div class="ctrl__stick" id="stick" aria-label="Steuerfeld: Daumen hinlegen und ziehen – links, rechts, hoch, runter"><span class="ctrl__lbl">Daumen hinlegen und ziehen<br>◀ ▶ laufen · ▲ ▼ klettern</span><i class="ctrl__base"></i><i class="ctrl__knob"></i></div>
+  <div class="ctrl__jump" id="jumpz" aria-label="Springen"><span><b>▲</b>Springen<br>halten = höher</span></div>
+</div>
 <p class="hint" id="hint">◀ ▶ laufen · ▲ springen, an Ranken hochklettern · ▼ runterklettern, durch Bretter fallen · Tasten: Pfeile/WASD, Leertaste, P = Pause</p>
 <p class="foot">Kletterwerk · Herzensspiele · © ok-digital UG (haftungsbeschränkt)</p>
 
@@ -185,8 +191,8 @@ button { font: inherit; }
   $("stat-time").hidden = !cfg.showTimer;
   $("sound").hidden = !cfg.sound;
   const howto = [
-    "◀ ▶ laufen, ▲ springen (länger halten = höher)",
-    "An Ranken ▲ hoch- und ▼ runterklettern, auf Brettern ▼ = durchfallen",
+    "Links im Steuerfeld Daumen hinlegen und ziehen: ◀ ▶ laufen, ▲ ▼ an Ranken klettern, ▼ auf Brettern = durchfallen",
+    "Rechts tippen = springen, länger halten = höher (am PC: Pfeiltasten, Leertaste)",
     "Pilze federn hoch, Seifenblasen tragen dich ein Stück nach oben",
     "Schnecken kannst du plattspringen, Igel nicht – und unter Regenwolken nass werden kostet ein Leben",
     COIN + ", Cupcakes und Herzen einsammeln",
@@ -398,7 +404,7 @@ button { font: inherit; }
   const START = Math.max(1, Math.min(ROUNDS || 99, Number(cfg.previewLevel) || 1));
   let round = 1, hearts = 3, coins = 0, points = 0, runTime = 0, roundTime = 0, parts = [], floats = [], shake = 0;
   let playing = false, paused = false, over = false, banner = null, camX = 0, camY = WH, diffMul = 1;
-  const P = { x: 48, y: WH - T, vx: 0, vy: 0, ground: false, coyote: 0, climb: false, bub: null, drop: 0, inv: 0, run: 0, face: 1, keys: 0, hold: 0, squash: 0 };
+  const P = { x: 48, y: WH - T, vx: 0, vy: 0, ground: false, coyote: 0, jbuf: 0, offVine: 0, climb: false, bub: null, drop: 0, inv: 0, run: 0, face: 1, keys: 0, hold: 0, squash: 0 };
   const isSolid = (ch) => KL.solid(ch, P.keys);
   const oneWay = (r, c) => { const ch = tile(r, c); return ch === "=" || (ch === "|" && tile(r - 1, c) !== "|"); };
 
@@ -641,7 +647,7 @@ button { font: inherit; }
   }
 
   // ── Spiellogik ────────────────────────────────────────────────
-  const inp = { l: false, r: false, u: false, d: false, uP: false, dP: false };
+  const inp = { l: false, r: false, u: false, d: false, uP: false, dP: false, c: false, jz: false };
   function burst(x, y, c, n) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 200, vy: -Math.random() * 200, life: 0.5 + Math.random() * 0.3, c }); }
   function float(s, c, x, y) { floats.push({ s, c: c || "#3B3355", x: x ?? P.x, y: y ?? P.y - 36, t: 1 }); }
   const hurtLog = [];
@@ -670,7 +676,7 @@ button { font: inherit; }
     } else if (P.climb) {
       const c = cellC(), vx = c * T + T / 2;
       P.x += (vx - P.x) * Math.min(1, dt * 14); P.vx = 0;
-      const vy = inp.u ? -CLIMB : inp.d ? CLIMB : 0; P.vy = 0; if (vy) P.run += dt;
+      const up = inp.u || inp.c, vy = up ? -CLIMB : inp.d ? CLIMB : 0; P.vy = 0; if (vy) P.run += dt;
       const ny = P.y + vy * dt;
       if (vy < 0) {
         const top = tile(Math.floor((ny - 1) / T), c) !== "|";
@@ -680,19 +686,23 @@ button { font: inherit; }
         if (isSolid(tile(Math.floor(ny / T), c)) || (tile(Math.floor(ny / T), c) !== "|" && tile(Math.floor((ny - 1) / T), c) !== "|")) { P.y = Math.floor(ny / T) * T; P.climb = false; P.ground = true; }
         else P.y = ny;
       }
-      if (mx && !inp.u && !inp.d) { P.climb = false; P.vx = mx * WALK * 0.6; }
-      if (inp.uP && mx) { P.climb = false; P.vy = JUMP * 0.8; P.hold = 0.12; }
+      if (mx && !up && !inp.d) { P.climb = false; P.vx = mx * WALK * 0.6; P.offVine = 0.3; }
+      if (inp.uP && (mx || inp.jz)) { P.climb = false; P.vy = JUMP * 0.8; P.hold = 0.12; P.offVine = 0.35; if (mx) P.vx = mx * WALK * 0.6; sfx.jump(); }
     } else {
       // Wind
       const wch = tile(Math.floor((P.y - PH / 2) / T), cellC()), wind = wch === ">" ? 1 : wch === "<" ? -1 : 0;
       const target = mx * WALK + wind * (85 + 35 * Math.sin(runTime * 3));
       P.vx += (target - P.vx) * Math.min(1, dt * (P.ground ? 14 : 6));
       // Klettern beginnen
-      if ((inp.u || inp.uP) && vineHere() && !(P.vy < -100 && !inp.uP)) { P.climb = true; P.vx = 0; P.vy = 0; P.ground = false; return afterMove(dt); }
+      if (inp.uP) P.jbuf = 0.15; else if (P.jbuf > 0) P.jbuf -= dt;
+      if (P.offVine > 0) P.offVine -= dt;
+      const wantVine = inp.c || ((inp.u || inp.uP) && !inp.jz && !(P.vy < -100 && !inp.uP));
+      const autoGrab = !P.ground && P.offVine <= 0 && P.vy > -60 && !inp.d;
+      if ((wantVine || autoGrab) && vineHere()) { P.climb = true; P.vx = 0; P.vy = 0; P.ground = false; return afterMove(dt); }
       if ((inp.d || inp.dP) && P.ground && tile(Math.floor(P.y / T), cellC()) === "|") { P.climb = true; P.y += 3; P.ground = false; return afterMove(dt); }
       if (inp.dP && P.ground && tile(Math.floor(P.y / T), cellC()) === "=") { P.drop = 0.25; P.ground = false; P.y += 2; }
       // Springen
-      if (inp.uP && (P.ground || P.coyote > 0)) { P.vy = JUMP; P.hold = 0.2; P.ground = false; P.coyote = 0; sfx.jump(); }
+      if (P.jbuf > 0 && (P.ground || P.coyote > 0)) { P.vy = JUMP; P.hold = 0.2; P.ground = false; P.coyote = 0; P.jbuf = 0; sfx.jump(); }
       let g = G; if (inp.u && P.vy < 0 && P.hold > 0) { g *= 0.45; P.hold -= dt; }
       P.vy = Math.min(700, P.vy + g * dt);
       // waagerecht
@@ -709,7 +719,7 @@ button { font: inherit; }
             if (isSolid(ch) || (P.drop <= 0 && !inp.d && oneWay(r, c) && py <= r * T + 0.5) || (P.drop <= 0 && ch === "=" && py <= r * T + 0.5)) { landed = true; }
           }
         }
-        if (landed) { P.y = r * T; if (P.vy > 300) burst(P.x, P.y, "#fff", 3); P.vy = 0; P.ground = true; P.coyote = 0.08; }
+        if (landed) { P.y = r * T; if (P.vy > 300) burst(P.x, P.y, "#fff", 3); P.vy = 0; P.ground = true; P.coyote = 0.12; }
         else { P.y = ny; P.ground = false; }
       } else if (P.vy < 0) {
         if (hitSolid(P.x - PW / 2 + 1, ny - PH, P.x + PW / 2 - 1, ny - PH + 1)) { P.y = (Math.floor((ny - PH) / T) + 1) * T + PH; P.vy = 0; }
@@ -858,15 +868,32 @@ button { font: inherit; }
     if (k === "d" && on && !inp.d) inp.dP = true;
     inp[k] = on;
   };
-  document.querySelectorAll(".pad button").forEach((b) => {
-    const k = b.dataset.in, ids = new Set();
-    const set = () => { b.classList.toggle("on", ids.size > 0); press(k, ids.size > 0); };
-    b.addEventListener("pointerdown", (e) => { e.preventDefault(); ids.add(e.pointerId); try { b.releasePointerCapture(e.pointerId); } catch (x) {} set(); });
-    b.addEventListener("pointerup", (e) => { ids.delete(e.pointerId); set(); });
-    b.addEventListener("pointercancel", (e) => { ids.delete(e.pointerId); set(); });
-    b.addEventListener("pointerleave", (e) => { ids.delete(e.pointerId); set(); });
-    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  // Daumen-Steuerung: links ziehen (Steuerfeld), rechts tippen (Springen). Finger bleibt gefangen, auch wenn er rausrutscht.
+  let touchMode = false;
+  const stick = $("stick"), jumpz = $("jumpz"), base = stick.querySelector(".ctrl__base"), knob = stick.querySelector(".ctrl__knob");
+  let sId = null, sx = 0, sy = 0;
+  const stickSet = (dx, dy) => {
+    const DZ = 14, ax = Math.abs(dx), ay = Math.abs(dy);
+    const hor = ax > DZ && ax >= ay * 0.7, ver = ay > 22 && ay > ax * 0.7;
+    press("l", hor && dx < 0); press("r", hor && dx > 0);
+    inp.c = ver && dy < 0; press("d", ver && dy > 0);
+    const m = Math.hypot(dx, dy) || 1, k = Math.min(1, 40 / m);
+    knob.style.left = sx + dx * k + "px"; knob.style.top = sy + dy * k + "px";
+  };
+  const stickEnd = () => { sId = null; stick.classList.remove("on"); press("l", false); press("r", false); press("d", false); inp.c = false; };
+  stick.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); touchMode = true; if (paused) { paused = false; }
+    if (sId !== null) return; sId = e.pointerId; try { stick.setPointerCapture(e.pointerId); } catch (x) {}
+    const r = stick.getBoundingClientRect(); sx = e.clientX - r.left; sy = e.clientY - r.top;
+    base.style.left = knob.style.left = sx + "px"; base.style.top = knob.style.top = sy + "px"; stick.classList.add("on");
   });
+  stick.addEventListener("pointermove", (e) => { if (e.pointerId !== sId) return; const r = stick.getBoundingClientRect(); stickSet(e.clientX - r.left - sx, e.clientY - r.top - sy); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => stick.addEventListener(t, (e) => { if (e.pointerId === sId) stickEnd(); }));
+  const jIds = new Set();
+  const jumpSet = () => { const on = jIds.size > 0; jumpz.classList.toggle("on", on); inp.jz = on || inp.jz; press("u", on); if (!on) setTimeout(() => { if (!jIds.size) inp.jz = false; }, 60); };
+  jumpz.addEventListener("pointerdown", (e) => { e.preventDefault(); touchMode = true; jIds.add(e.pointerId); try { jumpz.setPointerCapture(e.pointerId); } catch (x) {} jumpSet(); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => jumpz.addEventListener(t, (e) => { if (jIds.delete(e.pointerId)) jumpSet(); }));
+  [stick, jumpz].forEach((el) => el.addEventListener("contextmenu", (e) => e.preventDefault()));
   cv.addEventListener("pointerdown", () => { if (paused) paused = false; });
   const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowUp: "u", KeyW: "u", Space: "u", ArrowDown: "d", KeyS: "d" };
   // Schließen: mit backUrl zurück dorthin, sonst Fenster zu (Tippen aufs Spielfeld öffnet das Menü wieder)
@@ -889,7 +916,7 @@ button { font: inherit; }
     e.preventDefault(); if (e.repeat) return; press(k, true);
   });
   addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) press(k, false); });
-  addEventListener("blur", () => { inp.l = inp.r = inp.u = inp.d = false; });
+  addEventListener("blur", () => { inp.l = inp.r = inp.u = inp.d = inp.c = false; });
   $("pause").addEventListener("click", () => { if (playing) paused = !paused; else openMenu(); $("pause").blur(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && playing && !demo) paused = true; });
   $("start-btn").addEventListener("click", () => { if (!cfg.pick) begin(); });
