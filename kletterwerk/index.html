@@ -9,13 +9,13 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Kletter über Leitern und Brücken nach oben, spring über Käseräder, duck dich unter Regenwolken und find den Weg durchs Labyrinth. 12 Ebenen, offline spielbar.">
+<meta name="description" content="Kletter durch den Wolkenturm nach oben: Ranken, Trampolin-Pilze, Seifenblasen, bunte Türen und Schlüssel – und alles im Nebel. 12 Ebenen, offline spielbar.">
 <link rel="canonical" href="https://herzensspiele.ok-digital.net/kletterwerk/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Herzensspiele">
 <meta property="og:title" content="Kletterwerk · Herzensspiele">
-<meta property="og:description" content="Kletter über Leitern und Brücken nach oben, spring über Käseräder, duck dich unter Regenwolken und find den Weg durchs Labyrinth. 12 Ebenen, offline spielbar.">
+<meta property="og:description" content="Kletter durch den Wolkenturm nach oben: Ranken, Trampolin-Pilze, Seifenblasen, bunte Türen und Schlüssel – und alles im Nebel. 12 Ebenen, offline spielbar.">
 <meta property="og:url" content="https://herzensspiele.ok-digital.net/kletterwerk/">
 <meta property="og:image" content="https://herzensspiele.ok-digital.net/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <title>Kletterwerk</title>
 <!--
   Kletterwerk – Herzensspiele. Gleiche Spiel-Maschine wie [klett|ok] im [micr|ok] Spiele-Ersteller (templates/klettok.html),
-  12 feste Ebenen als Level-Codes (KL1:…) in der Einstellung "levels". Neu bauen: kletterwerk-werkzeug/mkhs.py aus der Vorlage.
+  12 feste Ebenen als Level-Codes (KL2:…) in der Einstellung "levels". Neu bauen: kletterwerk-werkzeug/mkhs.py aus der Vorlage.
   © ok-digital UG (haftungsbeschränkt). Alle Rechte vorbehalten.
 -->
 <style>
@@ -51,13 +51,25 @@ button { font: inherit; }
 .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .875rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .stats b { color: var(--ink); }
 .stats .hearts { color: #ff5a7e; letter-spacing: 1px; }
+.keys i { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-left: 2px; vertical-align: -1px; border: 2px solid currentColor; opacity: .35; }
+.keys i.on { opacity: 1; background: currentColor; }
 .tools { display: flex; gap: 8px; }
+.icon-btn[hidden] { display: none; }
 .icon-btn {
   min-width: 40px; height: 40px; border-radius: 20px; border: 2px solid var(--soft); background: transparent; color: var(--ink);
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;
 }
 .stage { flex: 1; min-height: 0; width: 100%; max-width: 1100px; position: relative; border-radius: 10px; overflow: hidden; background: #f3eefc; }
-#cv { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+#cv { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pad { position: absolute; bottom: 10px; display: flex; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad--l { left: 10px; } .pad--r { right: 10px; }
+.pad button {
+  width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(59,51,85,.25); background: rgba(255,255,255,.55);
+  color: #3B3355; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pad button.on { background: rgba(255,143,171,.75); }
+@media (hover: hover) and (pointer: fine) { .pad button { width: 52px; height: 52px; font-size: 1.2rem; opacity: .8; } }
 .overlay {
   position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
   background: rgba(59,51,85,.55); padding: 20px;
@@ -75,21 +87,19 @@ button { font: inherit; }
   border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink);
   font-weight: bold; padding: 14px 26px; min-height: 48px; cursor: pointer;
 }
-.btn--ghost { background: transparent; color: var(--ink); border: 2px solid var(--soft); }
 .mode-info { font-size: .8125rem; }
 .picks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; }
 .picks button { font-weight: bold; min-height: 40px; border-radius: 10px; border: 2px solid var(--soft); background: transparent; color: var(--ink); cursor: pointer; }
 .picks button.done { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .picks button:disabled { opacity: .4; cursor: default; }
 .howto { font-size: .8125rem; text-align: left; margin: 0; padding-left: 18px; color: var(--soft); line-height: 1.5; }
-.linkish { background: none; border: 0; color: var(--soft); text-decoration: underline; cursor: pointer; padding: 6px; font-size: .9375rem; }
 .hint { font-size: .75rem; color: var(--soft); margin: 6px 0 0; text-align: center; }
 .foot { text-align: center; font-size: .75rem; color: var(--soft); margin: 4px 0 0; opacity: .8; }
 .foot a { color: inherit; }
 </style>
 </head>
 <body>
-<script type="application/json" id="config">{"title": "Kletterwerk", "startTitle": "Kletterwerk", "intro": "Kletter über Leitern und Brücken ganz nach oben zu Kraki. Kraki schickt lustige Sachen durch die Röhren: Sterne und Cupcakes sammelst du, über Käseräder springst du, unter Regenwolken duckst du dich. Und nicht jede Leiter führt nach oben …", "level": "1", "levels": "KL1:=======H============/==========o====H====/=========o==H=======/===o==bb=H==========/===========H==bb====/======bb=H==========\nKL1:===H================/=========H===-o=====/======H========bb===/====-=======H=o=====/===H======o=========/======H=============\nKL1:========H===========/===H=?====xxx==H====/========HxxxH====o==/====H=o==xxx===H====/=======H==xxx?======/==bbo====H==========\nKL1:======?=H===========/===H==========o=H===/======H==xxx=H======/========H=xxx==H====/===H======xxx=======/========H===bb======\nKL1:================H===/==o===H===xxx=H=====/===?====H=xxx===H===/=====H===xxx==H=====/=======?==xxx===H===/=========H==========\nKL1:=====H=?============/===H=========o=H====/=====H=?=xxxH====o==/==o=====xxx===H=====/=======H=o=H=====-==/====bb===H==========\nKL1:=H========H=========/=====H=xxx==?==H====/===H===xxx==========/=====H==xxx=o-======/===?====H======H====/===========H========\nKL1:==========H==?======/==o===?=H======H====/====H====xxxH=======/======H==xxx==?=H===/====H==xxxH=?=======/========H=====o=====\nKL1:=H===========H======/===H===xxxH=========/======Hxxx==H===H===/===H=====xxx==o=====/=====H=H===?========/===o=====H==========\nKL1:=H=======H===H=?====/====H=o===xxx=======/======o=Hxxx==H=?===/==-===H==xxx========/===H=====Hxxx===?===/=======H====bbb=====\nKL1:===?===H============/=====o===H==H=-=?===/======H=======H=====/===H====xxx=o===H===/=======xxx=o-=H=====/===o====H===========\nKL1:=?=H=H====H=========/=======xxx==?=H=H===/===?==H===H=========/=======xxx==H=======/====H=?=xxx===H=====/========H=bb========", "pick": true, "backUrl": "../index.html", "scene": "pastell", "bgColor": "#EDE6FA", "accent": "#FF8FAB", "figurColor": "#7FB8F0", "figurShape": "kreis", "maze": true, "holes": true, "gaps": true, "collectName": "Sterne", "throwerName": "Kraki", "showTimer": false, "sound": true, "share": false, "thanksTitle": "Ganz oben – alle 12 Ebenen!", "thanksText": "Kraki ist schwer beeindruckt. Du hast das ganze Kletterwerk geschafft ♥", "thanksImage": "", "thanksAlt": ""}</script>
+<script type="application/json" id="config">{"title": "Kletterwerk", "startTitle": "Kletterwerk", "intro": "Ganz oben im Wolkenturm wartet Kraki. Find den Weg durch den Nebel – nicht jeder Weg führt nach oben …", "level": "1", "levels": "KL2:############/#..........#/#.........Z#/####|#######/#...|......#/#..k|......#/#...|......#/#|######|###/#|......|..#/#|...k..|..#/#|...s..|..#/##==########/#..........#/#..........#/#..b.......#/#########|##/#........|c#/#........|.#/#.k......|.#/######|#####/#.....|....#/#.....|....#/#.....|....#/####|#######/#...|......#/#...|......#/#v..|......#/##|######==#/#.|........#/#.|........#/#.|........#/####|#####^#/#...|......#/#...|k.....#/#...|......#/######|#####/#.....|....#/#.....|....#/#S....|....#/############\nKL2:############/#..........#/#.....Z....#/##|#########/#.|c...#...#/#*|....#...#/#.|s...#...#/#####==#####/#....#.....#/#...k#.....#/#....#..v..#/######^#==##/#...#..#...#/#...#..g...#/#.G.#..g.b.#/###|##|#####/#..|..|....#/#..|..|....#/#.s|.*|....#/#######==###/#......#...#/#......#.*.#/#......#...#/########^==#/#..#....#..#/#..#....r..#/#R.#....r.b#/##|####|####/#.|....|.c.#/#.|....|...#/#k|....|...#/####==######/#......#...#/#k.....#...#/#......#...#/##==#^######/#..........#/#..........#/#S.........#/###^########\nKL2:############/#..........#/#......Z...#/##########|#/#...#.....|#/#...#.....|#/#...#.....|#/######|==###/#....#|....#/#.*..#|....#/#.v..#|s...#/########^==#/#..#...#...#/#..#...g...#/#G.#...g.s.#/##|#|#####^#/#.|.|......#/#.|.|......#/#v|.|*.....#/######==####/#.....#....#/#.....#.*..#/#.s...#....#/#######^##|#/#...#...#.|#/#...#...r.|#/#R..#...r.|#/###|#|######/#..|.|.....#/#..|.|....k#/#..|.|.....#/#|##########/#|c..#.....#/#|...#.....#/#|...#.k..*#/###|#####|##/#..|.....|.#/#..|.....|.#/#S.|.....|.#/############\nKL2:############/#..........#/#.....Z....#/#|#|########/#|.|..#...c#/#|.|..#....#/#|s|..#k...#/####==##|###/#...#...|c.#/#...#...|..#/#...#...|..#/#####^####|#/#..#....#.|#/#..#....g.|#/#.G#s...g.|#/#|###|######/#|...|.....#/#|*..|.....#/#|...|.....#/##==########/#..........#/#..........#/#.k...v.s..#/###^#####|##/#..#....#|.#/#..#....r|.#/#R.#....r|.#/##|#|#######/#.|.|......#/#.|.|......#/#.|.|.....*#/#######|####/#....#.|...#/#....#.|...#/#...*#.|...#/####|####|##/#...|....|.#/#...|....|.#/#S..|....|.#/############\nKL2:############/#..........#/#...Z......#/##########|#/#......#..|#/#......#..|#/#....i.#..|#/########|###/#.......|..#/#.......|..#/#....*..|..#/##########|#/#...#...#.|#/#...#...g.|#/#..G#...gi|#/#|###|######/#|...|.....#/#|...|.....#/#|...|...s.#/######==####/#....#.....#/#....#.....#/#..*i#.b...#/#########|##/#..#....#|.#/#..#....r|.#/#.R#*..sr|.#/#|###|######/#|...|.....#/#|...|.....#/#|...|.ik..#/########==##/#.....#....#/#.....#....#/#...k.#.s..#/####|##|#^##/#...|..|...#/#...|..|...#/#S..|..|...#/############\nKL2:############/#..........#/#...Z......#/######|#####/#.....|#...#/#.*...|#...#/#.v...|#s..#/#==#########/#..........#/#..........#/#b....s....#/########==##/#...#...#..#/#...#...g..#/#*.G#.i.g..#/##|##|###^##/#.|..|.....#/#.|*.|.....#/#.|..|..s..#/#######|####/#.....#|...#/#.....#|...#/#.....#|...#/#########|##/#...#..#.|c#/#...#..r>|>#/#R..#..r>|>#/###|##|#####/#..|..|....#/#..|..|....#/#..|.k|....#/#|##########/#|c........#/#|.........#/#|.........#/#######|####/#......|...#/#......|...#/#S.....|...#/############\nKL2:############/#..........#/#...Z......#/##########|#/#..c.#....|#/#....#....|#/#....#..i.|#/######==####/#...#......#/#...#..\u003c\u003c\u003c.#/#...#s.\u003c\u003c\u003c.#/######^##==#/#..#....#..#/#..#....g..#/#G.#....g..#/##|#|#####^#/#.|.|......#/#.|.|......#/#.|.|......#/#####==#####/#..........#/#..........#/#..........#/######^###|#/#..#....#.|#/#..#....r.|#/#.R#....r.|#/#|#####|####/#|.....|...#/#|.....|...#/#|.v...|...#/####|#######/#...|......#/#..*|......#/#...|......#/#######|#|##/#......|.|.#/#......|.|.#/#S.....|.|.#/############\nKL2:############/#..........#/#.......Z..#/##########|#/#..#..c.#.|#/#..#....y.|#/#.Y#....y.|#/#|#####|####/#|c....|...#/#|.....|...#/#|.....|s..#/####==######/#...#......#/#...#.>....#/#...#b>....#/########|#|#/#..#c..#|.|#/#.\u003c#\u003c..g|.|#/#.G#\u003c..g|i|#/#|###|######/#|...|.....#/#|...|>.>..#/#|i..|>.>..#/######==####/#..........#/#.......\u003c.\u003c#/#....s..\u003c.\u003c#/#######^#|##/#..#...#.|.#/#..#...r.|.#/#.R#i..rv|.#/#|####|#####/#|....|....#/#|....|....#/#|*..i|....#/####|#######/#...|......#/#...|......#/#S..|......#/############\nKL2:############/#..........#/#..Z.......#/##########|#/#...#...#c|#/#...#...y>|#/#..Y#..sy>|#/#|####|#####/#|..c.|....#/#|....|*...#/#|....|....#/###|########/#..|.......#/#..|..*....#/#..|i......#/########==##/#..#...c#..#/#..#....g.\u003c#/#.G#..skg.\u003c#/#|###|###^##/#|...|....c#/#|\u003c\u003c\u003c|.....#/#|\u003c\u003ci|.....#/######==####/#c....#....#/#.....#....#/#...ik#b...#/########==##/#..#...#...#/#..#...r...#/#.R#...r.b.#/#|###|######/#|...|.....#/#|...|.....#/#|..i|.....#/#######==###/#..........#/#..........#/#S.........#/########^###\nKL2:############/#..........#/#.......Z..#/##########|#/#..#....#.|#/#..#..\u003c\u003cy.|#/#.Y#..\u003c\u003cys|#/#|###|######/#|...|.....#/#|..*|.....#/#|...|s....#/##==########/#..........#/#..........#/#..bi......#/##########|#/#...#...#.|#/#...#...g\u003c|#/#.G.#...gi|#/###|#|######/#..|.|....c#/#..|.|.*\u003c\u003c\u003c#/#..|.|..\u003c\u003c\u003c#/#|##########/#|.........#/#|........k#/#|.........#/########==##/#..#....#..#/#..#....r..#/#.R#vs..rb.#/#|####|#####/#|...c|....#/#|...\u003c|....#/#|...\u003c|....#/####|#####|#/#...|.....|#/#...|.....|#/#S..|.....|#/############\nKL2:############/#..........#/#Z.........#/#########|##/#c..#...#|.#/#...#...y|.#/#.Y.#s..y|.#/###|###|####/#..|...|.c.#/#..|*..|...#/#v.|...|.v.#/#####|######/#....|.....#/#....|.....#/#.ik.|.....#/########==##/#..#...#...#/#..#.>.g...#/#G.#.s.g.b.#/##|#|#######/#.|.|c.....#/#.|.|......#/#.|.|s.....#/######|#####/#....#|....#/#....#|>...#/#..i.#|>...#/#######==#|#/#...#..#.c|#/#...#..r..|#/#..R#..r.i|#/##|###|#^###/#c|...|....#/#.|...|k...#/#.|...|s...#/#########|##/#........|.#/#........|.#/#S.......|.#/############\nKL2:############/#..........#/#..Z.......#/#########|##/#...#..#c|.#/#...#..y.|.#/#Y..#..yi|.#/##|##|######/#c|..|.....#/#\u003c|\u003c.|.....#/#\u003c|\u003c.|.s...#/########|###/#.c....#|..#/#......#|>.#/#....vs#|>.#/#########==#/#..#..c#...#/#..#...g...#/#.G#..ig..b#/#|###|######/#|...|.....#/#|...|...*.#/#|..i|.....#/##==###|####/#......|...#/#......|k..#/#....s.|...#/###^####==##/#..#...#...#/#..#...r..*#/#R.#.s.r.b.#/##|#|#######/#.|.|.c....#/#.|.|......#/#.|.|.k....#/#########==#/#..........#/#..........#/#S........b#/############", "pick": true, "backUrl": "../index.html", "scene": "pastell", "bgColor": "#EDE6FA", "accent": "#FF8FAB", "figurColor": "#7FB8F0", "figurShape": "kreis", "maze": true, "fog": true, "rounds": "0", "collectName": "Sterne", "throwerName": "Kraki", "showTimer": false, "sound": true, "share": false, "thanksTitle": "Ganz oben – alle 12 Ebenen!", "thanksText": "Kraki ist schwer beeindruckt. Du hast das ganze Kletterwerk geschafft ♥", "thanksImage": "", "thanksAlt": ""}</script>
 
 <header class="bar">
   <h1 id="title">[klett|ok]</h1>
@@ -98,6 +108,7 @@ button { font: inherit; }
     <span>Leben <b class="hearts" id="hearts">♥♥♥</b></span>
     <span><span id="coin-name">Sterne</span> <b id="coins">0</b></span>
     <span>Punkte <b id="points">0</b></span>
+    <span class="keys" id="keys" hidden>Schlüssel<i style="color:#E5677F"></i><i style="color:#5DB98A"></i><i style="color:#E5B83F"></i></span>
     <span id="stat-time" hidden>Zeit <b id="time">0:00</b></span>
   </div>
   <div class="tools">
@@ -108,9 +119,11 @@ button { font: inherit; }
 </header>
 
 <main class="stage" id="stage">
-  <canvas id="cv" role="img" aria-label="Spielfeld: Die Figur läuft von selbst. Tippen zum Springen, an der Leiter hoch oder runter wischen, nach unten wischen zum Ducken, zur Seite wischen zum Umdrehen, halten zum Stehenbleiben."></canvas>
+  <canvas id="cv" role="img" aria-label="Spielfeld: ein hoher Turm, die Kamera folgt der Figur. Mit den Knöpfen laufen, springen und klettern."></canvas>
+  <div class="pad pad--l"><button type="button" data-in="l" aria-label="Nach links">◀</button><button type="button" data-in="r" aria-label="Nach rechts">▶</button></div>
+  <div class="pad pad--r"><button type="button" data-in="d" aria-label="Runter">▼</button><button type="button" data-in="u" aria-label="Springen oder hochklettern">▲</button></div>
 </main>
-<p class="hint" id="hint">Tippen = Sprung · Wisch hoch/runter = Leiter · Wisch runter = ducken · Wisch zur Seite = umdrehen · Halten = stehen · Tasten: ← → ↑ ↓, Leertaste</p>
+<p class="hint" id="hint">◀ ▶ laufen · ▲ springen, an Ranken hochklettern · ▼ runterklettern, durch Bretter fallen · Tasten: Pfeile/WASD, Leertaste, P = Pause</p>
 <p class="foot">Kletterwerk · Herzensspiele · © ok-digital UG (haftungsbeschränkt)</p>
 
 <div class="overlay" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
@@ -153,25 +166,26 @@ button { font: inherit; }
   $("title").textContent = cfg.title || "[klett|ok]";
   $("start-title").textContent = cfg.startTitle || "Los geht's!";
   const LEVEL = Math.max(1, Math.min(3, Number(cfg.level) || 2));
-  const OWN_N = (Array.isArray(cfg.levels) ? cfg.levels : String(cfg.levels || "").split(/\s+/)).filter((c) => /^KL1:/.test(String(c).trim())).length;
-  const ROUNDS = OWN_N || Math.max(0, Math.min(20, Number(cfg.rounds ?? 3) || 0));
-  const HOLES = cfg.holes !== false, GAPS = cfg.gaps !== false, MAZE = cfg.maze !== false;
+  const MAZE = cfg.maze !== false, FOG = cfg.fog !== false;
   const SCENE = cfg.scene === "schlicht" ? "schlicht" : "pastell";
   const COIN = (cfg.collectName || "").trim() || "Sterne";
   const BOSS = (cfg.throwerName || "").trim() || "Kraki";
-  $("start-text").textContent = cfg.intro || ("Klettere ganz nach oben zu " + BOSS + "! " + BOSS + " schickt lustige Sachen durch die Röhren – manche sammelst du, über andere springst du drüber.");
+  const OWN_CODES = (Array.isArray(cfg.levels) ? cfg.levels : String(cfg.levels || "").split(/\s+/)).filter((c) => /^KL2:/.test(String(c).trim()));
+  const ROUNDS = OWN_CODES.length || Math.max(0, Math.min(20, Number(cfg.rounds ?? 3) || 0));
+  $("start-text").textContent = cfg.intro || ("Ganz oben im Wolkenturm wartet " + BOSS + ". Finde den Weg nach oben – über Ranken, Trampoline und Seifenblasen. Nicht jeder Weg führt weiter, und manche Tür braucht erst ihren Schlüssel.");
   $("coin-name").textContent = COIN;
   $("stat-time").hidden = !cfg.showTimer;
   $("sound").hidden = !cfg.sound;
   const howto = [
-    "Die Figur läuft von selbst. Tippen: springen, halten: stehen bleiben",
-    "An der Leiter hoch oder runter wischen: klettern",
-    "Nach unten wischen: ducken – in einem Loch bist du ganz sicher",
-    "Zur Seite wischen: umdrehen",
-    COIN + " und Herzen einsammeln, über Rollendes springen, unter Wolken ducken",
+    "◀ ▶ laufen, ▲ springen (länger halten = höher)",
+    "An Ranken ▲ hoch- und ▼ runterklettern, auf Brettern ▼ = durchfallen",
+    "Pilze federn hoch, Seifenblasen tragen dich ein Stück nach oben",
+    "Schnecken kannst du plattspringen, Igel nicht – und unter Regenwolken nass werden kostet ein Leben",
+    COIN + ", Cupcakes und Herzen einsammeln",
   ];
-  if (MAZE) howto.push("Nicht jede Leiter führt nach oben – aus Sackgassen geht es zurück");
-  howto.push(ROUNDS ? ROUNDS + (ROUNDS === 1 ? " Ebene" : " Ebenen") + " – oben angekommen geht's zur nächsten" : "Endlos: jede Ebene wird schneller");
+  if (MAZE) howto.push("Sackgassen gibt es – farbige Türen öffnet der passende Schlüssel");
+  if (FOG) howto.push("Im Nebel siehst du nur, was du schon erkundet hast");
+  howto.push(ROUNDS ? ROUNDS + (ROUNDS === 1 ? " Ebene" : " Ebenen") + " – oben bei " + BOSS + " geht's zur nächsten" : "Endlos: jede Ebene wird kniffliger");
   howto.forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("howto").append(li); });
 
   // ── Bilder ────────────────────────────────────────────────────
@@ -196,10 +210,12 @@ button { font: inherit; }
   };
   const sfx = {
     jump: () => beep(360, 0.14, "triangle", 0.07, 640),
+    boing: () => beep(220, 0.3, "sine", 0.09, 880),
     coin: () => beep(988, 0.08, "square", 0.04, 1320),
-    over: () => beep(700, 0.1, "triangle", 0.05, 1100),
-    climb: () => beep(520, 0.05, "sine", 0.04),
-    pop: () => beep(240, 0.12, "sine", 0.06, 420),
+    key: () => [660, 880, 1100].forEach((f, i) => setTimeout(() => beep(f, 0.1, "triangle", 0.06), i * 70)),
+    door: () => beep(300, 0.25, "triangle", 0.06, 150),
+    stomp: () => beep(500, 0.12, "square", 0.05, 200),
+    pop: () => beep(900, 0.08, "sine", 0.06, 1400),
     hit: () => beep(160, 0.25, "sawtooth", 0.06, 70),
     heart: () => [523, 784].forEach((f, i) => setTimeout(() => beep(f, 0.14), i * 90)),
     level: () => [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.15, "triangle"), i * 100)),
@@ -210,11 +226,9 @@ button { font: inherit; }
     $("sound").setAttribute("aria-label", soundOn ? "Ton an" : "Ton aus"); $("sound").style.opacity = soundOn ? "1" : ".45";
   });
 
-  // ── Zufall mit Startwert ──────────────────────────────────────
   const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const gameKey = hashStr(String(cfg.shareUrl || cfg.title || "klettok")).toString(36);
-  const LS = "mk-klett:" + gameKey;
+  const LS = "mk-klett2:" + gameKey;
   const readBest = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
   const writeBest = (b) => { try { localStorage.setItem(LS, JSON.stringify(b)); } catch (e) {} };
   function showBests() {
@@ -223,7 +237,6 @@ button { font: inherit; }
   }
   showBests();
   if (cfg.backUrl) { $("back").hidden = false; $("back").href = cfg.backUrl; }
-  // Levelwahl (z. B. in der Herzensspiele-App): geschaffte Ebenen merken, freigeschaltete wählen
   function showPicks() {
     if (!cfg.pick || !ROUNDS) return;
     const b = readBest(), u = Math.min(ROUNDS, b.u || 1), box = $("picks");
@@ -239,165 +252,189 @@ button { font: inherit; }
     $("start-btn").onclick = () => begin(u);
   }
 
-  // ── LEVEL-KERN: Level-Code, Prüfung, Zufallslevel ─────────────
+  // ── LEVEL-KERN 2 (Wolkenturm): Level-Code, Wegsuche, Zufallslevel ──
   // Gleich halten in: templates/klettok.html, public/assets/editor/klett-editor.js, Herzensspiele kletterwerk/index.html
-  // Code: "KL1:" + 6 Zeilen à 20 Felder (Etage 0 = unten zuerst), getrennt mit "/".
-  // Felder: = Boden · H Leiter nach oben · ? kaputte Leiter (Sackgasse) · o Loch zum Abtauchen · - Lücke (springen) · b Hängebrücke · x Abgrund (Weg endet)
+  // Code: "KL2:" + 40 Zeilen à 12 Felder (oben zuerst), getrennt mit "/".
+  // . frei  # Block  = Brett (von unten durch)  | Ranke  ^ Trampolin  b Blasenblume  r g y Tür  R G Y Schlüssel
+  // s Schnecke  i Igel  c Regenwolke  < > Wind  * Stern  k Cupcake  v Herz  S Start  Z Ziel
   const KL = (() => {
-    const COLS = 20, NF = 6, TOPC = [4, 11], SOLID = "=H?";
+    const COLS = 12, ROWS = 40, CHARS = ".#=|^brgyRGYsic<>*kvSZ";
+    const KEY = { R: 1, G: 2, Y: 4 }, DOOR = { r: 1, g: 2, y: 4 };
+    const RX = new RegExp("^KL2:([.#=|^brgyRGYsic<>*kvSZ]{12}(?:/[.#=|^brgyRGYsic<>*kvSZ]{12}){39})$");
     const rngK = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const dirOf = (k) => (k === 0 ? -1 : k % 2 ? 1 : -1);
-    const span = (k) => (k === 0 ? [0, 19] : dirOf(k) > 0 ? [0, 16] : [3, 19]);
-    const empty = () => Array.from({ length: NF }, () => "=".repeat(COLS).split(""));
-    const encode = (rows) => "KL1:" + rows.map((r) => r.join("")).join("/");
-    function decode(code) {
-      const m = /^KL1:([=H?ob\-x]{20}(?:\/[=H?ob\-x]{20}){5})$/.exec(String(code || "").trim());
-      return m ? m[1].split("/").map((r) => r.split("")) : null;
-    }
-    function segs(rows, k) {
-      const [a, b] = span(k), out = []; let s = null;
-      for (let c = a; c <= b; c++) { if (rows[k][c] === "x") { if (s !== null) { out.push([s, c - 1]); s = null; } } else if (s === null) s = c; }
-      if (s !== null) out.push([s, b]);
-      return out;
-    }
-    function segOf(rows, k, c) { const s = segs(rows, k); for (let i = 0; i < s.length; i++) if (c >= s[i][0] && c <= s[i][1]) return i; return -1; }
-    function ladders(rows) {
-      const out = [];
-      for (let k = 0; k < NF; k++) {
-        const [a, b] = span(k);
-        for (let c = a; c <= b; c++) {
-          const ch = rows[k][c]; if (ch !== "H" && ch !== "?") continue;
-          if (k === NF - 1) { if (ch === "H" && c >= TOPC[0] && c <= TOPC[1]) out.push({ f: k, c, broken: false }); continue; }
-          const [a2, b2] = span(k + 1); if (c < a2 || c > b2) continue;
-          if (ch === "H" && !SOLID.includes(rows[k + 1][c])) continue;
-          out.push({ f: k, c, broken: ch === "?" });
+    const decode = (code) => { const m = RX.exec(String(code || "").trim()); return m ? m[1].split("/").map((r) => r.split("")) : null; };
+    const encode = (rows) => "KL2:" + rows.map((r) => r.join("")).join("/");
+    const at = (rows, r, c) => (r < 0 || r >= ROWS || c < 0 || c >= COLS ? "#" : rows[r][c]);
+    const find = (rows, ch) => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (rows[r][c] === ch) return [r, c]; return null; };
+    const solid = (ch, mask) => ch === "#" || ch === "^" || (DOOR[ch] !== undefined && !(mask & DOOR[ch]));
+    const sup = (rows, r, c, mask) => { const b = at(rows, r + 1, c); return solid(b, mask) || b === "=" || (b === "|" && at(rows, r, c) !== "|"); };
+    const stand = (rows, r, c, mask) => !solid(at(rows, r, c), mask) && (at(rows, r, c) === "|" || sup(rows, r, c, mask));
+    const standFall = (rows, r, c, mask) => !solid(at(rows, r, c), mask) && sup(rows, r, c, mask);
+    function fallTo(rows, r, c, mask) { for (let rr = r; rr < ROWS; rr++) { if (solid(at(rows, rr, c), mask)) return null; if (standFall(rows, rr, c, mask)) return rr; } return null; }
+    function rise(rows, r, c, n, mask) { let top = r; for (let i = 1; i <= n; i++) { if (solid(at(rows, r - i, c), mask)) break; top = r - i; } return fallTo(rows, top, c, mask); }
+    function moves(rows, r, c, mask) {
+      const out = [], cur = at(rows, r, c), clear = (rr, cc) => !solid(at(rows, rr, cc), mask);
+      for (const d of [-1, 1]) {
+        const c2 = c + d; if (!clear(r, c2)) continue;
+        if (stand(rows, r, c2, mask)) out.push([r, c2, "walk"]); else { const f = fallTo(rows, r, c2, mask); if (f !== null) out.push([f, c2, "fall"]); }
+      }
+      if (sup(rows, r, c, mask) && cur !== "|") {
+        for (let dr = 1; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          const r2 = r - dr, c2 = c + dc; let ok = true;
+          for (let k = 1; k <= dr; k++) ok = ok && clear(r - k, c);
+          for (let k = Math.min(c, c2); k <= Math.max(c, c2); k++) ok = ok && clear(r2, k);
+          if (ok && standFall(rows, r2, c2, mask)) out.push([r2, c2, "jump"]);
         }
       }
+      if (cur === "|") { if (clear(r - 1, c)) out.push([r - 1, c, "up"]); if (at(rows, r + 1, c) === "|") out.push([r + 1, c, "down"]); }
+      else if (at(rows, r + 1, c) === "|") out.push([r + 1, c, "down"]);
+      if (at(rows, r + 1, c) === "^") { const t = rise(rows, r, c, 7, mask); if (t !== null && t < r) out.push([t, c, "tramp"]); }
+      if (cur === "b") { const t = rise(rows, r, c, 7, mask); if (t !== null && t < r) out.push([t, c, "bubble"]); }
+      if (at(rows, r + 1, c) === "=") { const f = fallTo(rows, r + 2, c, mask); if (f !== null) out.push([f, c, "drop"]); }
       return out;
     }
-    function path(rows) { // gibt es einen Weg von unten links bis ganz nach oben?
-      const L = ladders(rows).filter((l) => !l.broken), key = (f, s) => f * 10 + s, start = key(0, segOf(rows, 0, 1));
-      const seen = new Set([start]), q = [start];
+    function path(rows, sr, sc, sm) { // kürzester Weg von S (oder sr/sc mit Schlüsseln sm) zu Z, sonst null
+      const s = sr != null ? [sr, sc] : find(rows, "S") || [ROWS - 2, 1], m0 = sm || 0, key = (r, c, m) => (m * ROWS + r) * COLS + c;
+      const prev = new Map([[key(s[0], s[1], m0), null]]), q = [[s[0], s[1], m0]];
       while (q.length) {
-        const n = q.shift(), f = Math.floor(n / 10), s = n % 10;
-        for (const l of L) {
-          let t = null;
-          if (l.f === f && segOf(rows, f, l.c) === s) { if (l.f === NF - 1) return true; t = key(f + 1, segOf(rows, f + 1, l.c)); }
-          else if (l.f + 1 === f && segOf(rows, f, l.c) === s) t = key(l.f, segOf(rows, l.f, l.c));
-          if (t !== null && t % 10 >= 0 && !seen.has(t)) { seen.add(t); q.push(t); }
+        const [r, c, m] = q.shift();
+        if (rows[r][c] === "Z") { const out = []; let k = key(r, c, m); while (prev.get(k)) { const p = prev.get(k); out.unshift(p.step); k = p.from; } return out; }
+        for (const [r2, c2, t] of moves(rows, r, c, m)) {
+          const m2 = m | (KEY[rows[r2][c2]] || 0), k2 = key(r2, c2, m2);
+          if (!prev.has(k2)) { prev.set(k2, { from: key(r, c, m), step: { r: r2, c: c2, t, m: m2 } }); q.push([r2, c2, m2]); }
         }
       }
-      return false;
+      return null;
     }
+    const FR = (b) => 39 - 4 * b; // Boden-Zeile von Stockwerk b (0 = unten, 9 = oben)
     function generate(seed, opt) {
       opt = opt || {};
-      for (let tries = 0; tries < 8; tries++) {
-        const R = rngK(seed + tries * 7919), rows = empty();
-        const isL = (k, c) => rows[k] && (rows[k][c] === "H" || rows[k][c] === "?");
-        const busy = (k, c) => { for (let d = -1; d <= 1; d++) if (isL(k, c + d) || (k > 0 && isL(k - 1, c + d))) return true; return false; };
-        if (opt.maze !== false) {
-          let n = 0;
-          for (let k = 1; k <= 4; k++) if (R() < 0.62) { const s = 7 + Math.floor(R() * 4); for (let c = s; c < s + 3; c++) rows[k][c] = "x"; n++; }
-          for (const k of [2, 4, 3, 1]) { if (n >= 2) break; if (!rows[k].includes("x")) { for (let c = 8; c < 11; c++) rows[k][c] = "x"; n++; } }
-        }
-        const place = (k, into, broken) => {
-          const [a, b] = span(k), [a2, b2] = span(k + 1), cands = [];
-          for (let c = Math.max(a, a2, 1); c <= Math.min(b, b2, 18); c++)
-            if (rows[k][c] === "=" && rows[k + 1][c] === "=" && segOf(rows, k + 1, c) === into && !busy(k, c) && !busy(k + 1, c) && !isL(k + 1, c)) cands.push(c);
-          if (!cands.length) return null;
-          const c = cands[Math.floor(R() * cands.length)]; rows[k][c] = broken ? "?" : "H"; return c;
+      const d = Math.max(0, Math.min(1, opt.diff || 0)), maze = opt.maze !== false;
+      for (let tries = 0; tries < 12; tries++) {
+        const R = rngK(seed + tries * 7919), pick = (a) => a[Math.floor(R() * a.length)];
+        const rows = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => (c === 0 || c === COLS - 1 || r === 0 || r === ROWS - 1 ? "#" : ".")));
+        for (let b = 1; b <= 9; b++) for (let c = 1; c <= 10; c++) rows[FR(b)][c] = "#";
+        const doorBands = maze ? (d > 0.6 ? [2, 5, 8] : [3, 6]) : [];
+        const split = []; for (let b = 0; b <= 9; b++) split[b] = maze && b > 0 && b < 9 && R() < 0.7;
+        doorBands.forEach((b) => { split[b - 1] = false; });
+        const used = Array.from({ length: 10 }, () => new Set()), keys = "RGY", doors = "rgy";
+        rows[38][1] = "S";
+        let ex = [1, 10], fail = false, di = 0;
+        const freeCol = (b, c) => { for (let k = 1; k <= 3; k++) if (rows[FR(b) - k][c] !== ".") return false; return true; };
+        const inter = (p, q, b, nb, wall) => { const out = []; for (let c = Math.max(p[0], q[0]); c <= Math.min(p[1], q[1]); c++) if (c !== wall && freeCol(b, c) && !used[b].has(c) && !used[b].has(c - 1) && !used[b].has(c + 1) && !(b === 0 && c <= 2) && !used[nb].has(c)) out.push(c); return out; };
+        const connect = (b, c, type) => {
+          const fb = FR(b), fn = FR(b + 1);
+          used[b].add(c); used[b + 1].add(c);
+          if (type === "vine") { for (let r = fn; r < fb; r++) rows[r][c] = "|"; return; }
+          if (type === "tramp") rows[fb][c] = "^"; else rows[fb - 1][c] = "b";
+          rows[fn][c] = "=";
+          for (const cc of [c - 1, c + 1]) if (cc >= 1 && cc <= 10 && rows[fn][cc] === "#" && rows[fn - 1][cc] === ".") { rows[fn][cc] = "="; break; }
         };
-        const topC = TOPC[0] + 2 + Math.floor(R() * (TOPC[1] - TOPC[0] - 1));
-        rows[NF - 1][topC] = "H";
-        let need = segOf(rows, NF - 1, topC);
-        for (let k = NF - 2; k >= 0; k--) { const c = place(k, need, false); need = c === null ? 0 : segOf(rows, k, c); }
-        if (opt.maze !== false) {
-          for (let k = 0; k <= NF - 2; k++) {
-            const ss = segs(rows, k + 1);
-            ss.forEach((s, i) => { if (!ladders(rows).some((l) => l.f === k && segOf(rows, k + 1, l.c) === i) && R() < 0.9) place(k, i, false); });
-            if (R() < 0.4) place(k, Math.floor(R() * ss.length), false);
-            if (R() < 0.45) place(k, Math.floor(R() * ss.length), true);
+        for (let nb = 1; nb <= 9 && !fail; nb++) {
+          const b = nb - 1, fn = FR(nb);
+          if (doorBands.includes(nb)) {
+            const w1 = 3 + Math.floor(R() * 2), w2 = 7 + Math.floor(R() * 2), A = [1, w1 - 1], B = [w1 + 1, w2 - 1], C = [w2 + 1, 10];
+            for (let r = fn - 3; r < fn; r++) rows[r][w1] = "#";
+            rows[fn - 3][w2] = "#"; rows[fn - 2][w2] = rows[fn - 1][w2] = doors[di];
+            const mi = inter(ex, B, b, nb, -1), ai = inter(ex, A, b, nb, -1);
+            if (!mi.length || !ai.length) { fail = true; break; }
+            connect(b, pick(mi), "vine"); const ac = pick(ai); connect(b, ac, "vine");
+            const kc = [1, 2, 3].filter((c) => c < w1 && c !== ac); rows[fn - 1][kc.length ? pick(kc) : ac] = keys[di];
+            if (!kc.length) rows[fn - 2][ac] = rows[fn - 2][ac] === "|" ? "|" : rows[fn - 2][ac];
+            di++; ex = C; continue;
           }
+          let rooms = [[1, 10]], wall = -1;
+          if (split[nb]) { wall = 4 + Math.floor(R() * 4); for (let r = fn - 3; r < fn; r++) rows[r][wall] = "#"; rooms = [[1, wall - 1], [wall + 1, 10]]; }
+          const opts = rooms.map((rm) => inter(ex, rm, b, nb, wall)).map((l, i) => ({ l, i })).filter((o) => o.l.length);
+          if (!opts.length) { fail = true; break; }
+          const main = pick(opts), type = R() < 0.5 ? "vine" : R() < 0.6 ? "tramp" : "bubble";
+          connect(b, pick(main.l), nb === 9 && type !== "vine" ? "vine" : type);
+          const other = opts.find((o) => o.i !== main.i);
+          if (other) { const l = inter(ex, rooms[other.i], b, nb, wall); if (l.length && R() < 0.85) { connect(b, pick(l), "vine"); const rm = rooms[other.i]; const cc = rm[0] + Math.floor(R() * (rm[1] - rm[0] + 1)); if (rows[fn - 1][cc] === ".") rows[fn - 1][cc] = R() < 0.5 ? "*" : "k"; } }
+          else if (R() < 0.3) { const l = inter(ex, rooms[main.i], b, nb, wall); if (l.length) connect(b, pick(l), "vine"); }
+          ex = rooms[main.i];
         }
-        const okCell = (k, c) => { const [a, b] = span(k); return c > a + 1 && c < b - 1 && rows[k][c] === "=" && rows[k][c - 1] !== "x" && rows[k][c + 1] !== "x" && !busy(k, c) && !(k < NF - 1 && isL(k, c)); };
-        for (let k = 1; k < NF; k++) {
-          if (opt.holes !== false && R() < (k === 1 ? 0.9 : 0.55)) for (let t = 0; t < 20; t++) { const c = Math.floor(R() * COLS); if (okCell(k, c)) { rows[k][c] = "o"; break; } }
-          if (R() < 0.45) {
-            const gap = opt.gaps !== false && R() < 0.55, w = gap ? 1 : 2 + Math.floor(R() * 2);
-            for (let t = 0; t < 20; t++) { const c = Math.floor(R() * COLS); let ok = true; for (let i = 0; i < w; i++) ok = ok && okCell(k, c + i); if (ok) { for (let i = 0; i < w; i++) rows[k][c + i] = gap ? "-" : "b"; break; } }
-          }
+        if (fail) continue;
+        { const zc = []; for (let c = ex[0]; c <= ex[1]; c++) if (rows[2][c] === "." && !used[9].has(c)) zc.push(c); rows[2][zc.length ? pick(zc) : ex[0]] = "Z"; }
+        // Gefahren und Sachen je nach Schwierigkeit
+        const okCell = (r, c) => rows[r][c] === "." && !used[Math.floor((39 - r) / 4)].has(c) && rows[r + 1][c] !== "|";
+        for (let b = 1; b <= 8; b++) {
+          const f = FR(b);
+          if (R() < 0.3 + 0.55 * d) { const cs = []; for (let c = 2; c <= 9; c++) if (okCell(f - 1, c) && rows[f][c] === "#" && rows[f][c - 1] !== "." && rows[f][c + 1] !== ".") cs.push(c); if (cs.length) rows[f - 1][pick(cs)] = d > 0.3 && R() < 0.45 ? "i" : "s"; }
+          if (R() < 0.12 + 0.4 * d) { const cs = []; for (let c = 1; c <= 10; c++) if (okCell(f - 3, c)) cs.push(c); if (cs.length) rows[f - 3][pick(cs)] = "c"; }
+          if (R() < 0.08 + 0.3 * d) { const c0 = 1 + Math.floor(R() * 8), ch = R() < 0.5 ? "<" : ">"; for (let c = c0; c < c0 + 3; c++) for (const r of [f - 1, f - 2]) if (okCell(r, c)) rows[r][c] = ch; }
+          if (R() < 0.7) { const c = 1 + Math.floor(R() * 10), r = f - 1 - Math.floor(R() * 2); if (okCell(r, c)) rows[r][c] = R() < 0.6 ? "*" : "k"; }
         }
+        for (let n = 0; n < 2; n++) { const b = 2 + Math.floor(R() * 7), c = 1 + Math.floor(R() * 10); if (okCell(FR(b) - 1, c)) rows[FR(b) - 1][c] = "v"; }
         if (path(rows)) return rows;
       }
-      const rows = empty(); rows[0][10] = "H"; rows[1][12] = "H"; rows[2][8] = "H"; rows[3][12] = "H"; rows[4][8] = "H"; rows[5][9] = "H"; return rows;
+      return simple();
     }
-    return { COLS, NF, TOPC, dirOf, span, empty, encode, decode, segs, segOf, ladders, path, generate };
+    function simple() { // leeres Level: ein Weg mit Ranken im Zickzack
+      const rows = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => (c === 0 || c === COLS - 1 || r === 0 || r === ROWS - 1 ? "#" : ".")));
+      for (let b = 1; b <= 9; b++) { for (let c = 1; c <= 10; c++) rows[FR(b)][c] = "#"; const c = b % 2 ? 9 : 3; for (let r = FR(b); r < FR(b - 1); r++) rows[r][c] = "|"; }
+      rows[38][1] = "S"; rows[2][6] = "Z"; return rows;
+    }
+    return { COLS, ROWS, CHARS, KEY, DOOR, decode, encode, at, find, solid, path, generate, simple };
   })();
 
-  // ── Welt: 400 × 640, sechs schräge Etagen, oben die Plattform ──
-  const W = 400, H = 640, NF = 6, TOPF = 6;
-  const G = 820, V0 = -290, WALK = 62, CLIMB = 58, R0 = 9;
-  const LV = { 1: { every: 2.7, speed: 60 }, 2: { every: 2.15, speed: 70 }, 3: { every: 1.7, speed: 82 } }[LEVEL];
-  const PLAT = { xl: 20, xr: 240, y: 96 };
-  // eigene Level aus dem Editor (eine Zeile pro Level), sonst Zufallslevel
-  const OWN = (Array.isArray(cfg.levels) ? cfg.levels : String(cfg.levels || "").split(/\s+/)).map((c) => KL.decode(c)).filter(Boolean);
-  let floors = [], ladders = [], pipes = [];
+  // ── Welt: 12 × 40 Felder à 32 ─────────────────────────────────
+  const T = 32, COLS = KL.COLS, ROWS = KL.ROWS, WW = COLS * T, WH = ROWS * T;
+  const G = 1300, JUMP = -470, WALK = 125, CLIMB = 95, TRAMP = -770, BUB = 78, PW = 20, PH = 26;
+  const OWN = OWN_CODES.map((c) => KL.decode(c)).filter(Boolean);
+  const KEYCOL = { R: "#E5677F", G: "#5DB98A", Y: "#E5B83F", r: "#E5677F", g: "#5DB98A", y: "#E5B83F" };
+  let grid = [], rev = new Uint8Array(COLS * ROWS), enemies = [], clouds = [], drops = [], bubbles = [], emitters = [], winds = 0;
+  const tile = (r, c) => (r < 0 || r >= ROWS || c < 0 || c >= COLS ? "#" : grid[r][c]);
+  const START = Math.max(1, Math.min(ROUNDS || 99, Number(cfg.previewLevel) || 1));
+  let round = 1, hearts = 3, coins = 0, points = 0, runTime = 0, roundTime = 0, parts = [], floats = [], shake = 0;
+  let playing = false, paused = false, over = false, banner = null, camX = 0, camY = WH, diffMul = 1;
+  const P = { x: 48, y: WH - T, vx: 0, vy: 0, ground: false, coyote: 0, climb: false, bub: null, drop: 0, inv: 0, run: 0, face: 1, keys: 0, hold: 0, squash: 0 };
+  const isSolid = (ch) => KL.solid(ch, P.keys);
+  const oneWay = (r, c) => { const ch = tile(r, c); return ch === "=" || (ch === "|" && tile(r - 1, c) !== "|"); };
 
-  const dirOf = KL.dirOf;
-  function floorY(k, x) {
-    if (k === TOPF) return PLAT.y;
-    const f = floors[k]; return f.yl + (Math.max(f.xl, Math.min(f.xr, x)) - f.xl) / (f.xr - f.xl) * (f.yr - f.yl);
+  function levelRows(n) {
+    if (OWN.length) return OWN[Math.min(n, OWN.length) - 1].map((r) => r.slice());
+    return KL.generate(hashStr(gameKey + "|" + n + "|" + LEVEL), { maze: MAZE, diff: Math.min(1, (n - 1) / 8 + (LEVEL - 1) * 0.2) });
   }
-  function holeAt(k, x) { const f = floors[k]; if (!f) return null; for (const h of f.holes) if (x > h.x && x < h.x + h.w) return h; return null; }
-  function solid(k, x) { // fester Boden? (Brücken tragen, Lücken und Abgründe nicht)
-    if (k === TOPF) return x >= PLAT.xl && x <= PLAT.xr;
-    const f = floors[k]; if (!f || x < f.xl || x > f.xr) return false;
-    for (const g of f.gaps) if (g.kind !== "bridge" && x > g.x && x < g.x + g.w) return false;
-    return true;
-  }
-  function segsOf(k) { // Abschnitte der Etage (durch Abgründe getrennt)
-    const f = floors[k]; const out = []; let a = f.xl;
-    for (const g of f.gaps.filter((g) => g.kind === "chasm")) { out.push([a, g.x]); a = g.x + g.w; }
-    out.push([a, f.xr]); return out;
-  }
-  function segIdx(k, x) { if (k === TOPF) return 0; const s = segsOf(k); for (let i = 0; i < s.length; i++) if (x >= s[i][0] - 2 && x <= s[i][1] + 2) return i; return -1; }
-
-  function levelRows(round) {
-    if (OWN.length) return OWN[Math.min(round, OWN.length) - 1];
-    return KL.generate(hashStr(gameKey + "|" + round + "|" + LEVEL), { maze: MAZE, holes: HOLES, gaps: GAPS });
-  }
-  function buildLevel(round) {
-    const rows = levelRows(round);
-    floors = [];
-    for (let k = 0; k < NF; k++) {
-      const yk = 596 - k * 84, d = dirOf(k), [a, b] = KL.span(k), xl = a * 20, xr = (b + 1) * 20;
-      const f = k === 0 ? { xl, xr, yl: yk, yr: yk } : d > 0 ? { xl, xr, yl: yk - 8, yr: yk + 8 } : { xl, xr, yl: yk + 8, yr: yk - 8 };
-      f.k = k; f.dir = d; f.gaps = []; f.holes = [];
-      for (let c = a; c <= b; c++) {
-        const ch = rows[k][c], kind = { x: "chasm", "-": "gap", b: "bridge" }[ch];
-        if (ch === "o") f.holes.push({ x: c * 20 + 2, w: 16 });
-        if (!kind) continue;
-        const prev = f.gaps[f.gaps.length - 1];
-        if (prev && prev.kind === kind && prev.x + prev.w === c * 20) prev.w += 20; else f.gaps.push({ x: c * 20, w: 20, kind });
-      }
-      floors.push(f);
+  function buildLevel(n) {
+    grid = levelRows(n); rev = new Uint8Array(COLS * ROWS);
+    enemies = []; clouds = []; drops = []; bubbles = []; emitters = [];
+    diffMul = (0.85 + 0.15 * LEVEL) * (1 + 0.05 * (n - 1));
+    let s = null;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const ch = grid[r][c], x = c * T + T / 2, y = (r + 1) * T;
+      if (ch === "s" || ch === "i") { enemies.push({ k: ch, x, y, dir: (r + c) % 2 ? 1 : -1, alive: true, ph: 0 }); grid[r][c] = "."; }
+      else if (ch === "c") { clouds.push({ x, y: r * T + T / 2, t: 0.5 + ((r * 7 + c) % 10) / 10 }); grid[r][c] = "."; }
+      else if (ch === "b") emitters.push({ r, c, t: 0.6 });
+      else if (ch === "S") { s = [r, c]; grid[r][c] = "."; }
     }
-    ladders = KL.ladders(rows).map((l) => ({ x: l.c * 20 + 10, f: l.f, broken: l.broken }));
-    const tl = (ladders.find((l) => l.f === NF - 1) || { x: 200 }).x; // Röhren oben nicht über die Ziel-Leiter
-    pipes = [74, 132, 176].filter((x) => Math.abs(x - tl) > 24).slice(0, 2).map((x) => ({ x, y: 128, top: true, f: 5 }));
-    for (let k = 1; k <= 4; k++) { const d = dirOf(k), x = d > 0 ? 0 : W; pipes.push({ x, y: floorY(k, d > 0 ? 10 : 390) - 30, top: false, f: k, side: d }); }
+    s = s || [ROWS - 2, 1];
+    Object.assign(P, { x: s[1] * T + T / 2, y: (s[0] + 1) * T, vx: 0, vy: 0, ground: true, climb: false, bub: null, drop: 0, inv: 0, keys: 0, hold: 0 });
+    camY = P.y - 300; camX = 0; revealAround();
+  }
+  function revealAround() {
+    const pr = (P.y - PH / 2) / T, pc = P.x / T, RR = 3.6;
+    for (let r = Math.max(0, Math.floor(pr - RR)); r <= Math.min(ROWS - 1, Math.ceil(pr + RR)); r++)
+      for (let c = 0; c < COLS; c++) if ((r + 0.5 - pr) ** 2 + (c + 0.5 - pc) ** 2 < RR * RR) rev[r * COLS + c] = 1;
   }
 
-  // ── Zeichnen: Hilfen ──────────────────────────────────────────
+  // ── Zeichnen ──────────────────────────────────────────────────
   const cv = $("cv"), ctx = cv.getContext("2d");
-  let cw = 0, ch = 0, dpr = 1, S = 1, ox = 0, oy = 0;
+  let cw = 0, ch = 0, dpr = 1, S = 1, viewW = WW, viewH = 400, offX = 0;
   function resize() {
     const r = $("stage").getBoundingClientRect();
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cw = Math.max(200, r.width); ch = Math.max(200, r.height);
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-    S = Math.min(cw / W, ch / H); ox = (cw - W * S) / 2; oy = (ch - H * S) / 2;
+    S = Math.min(cw / (8 * T), ch / (10 * T), Math.max(cw / WW, ch / (14 * T)));
+    viewW = cw / S; viewH = ch / S; offX = viewW > WW ? (viewW - WW) / 2 : 0;
   }
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+    return "rgb(" + r + "," + g + "," + b + ")"; };
+  const PAL = SCENE === "pastell"
+    ? { skyTop: "#CFE3FF", skyMid: "#E9E0FF", skyLow: "#FFE6DA", block: ["#C9B8F0", "#B6E3D4", "#FFD3C2", "#F7C6DC"], blockDark: "rgba(59,51,85,.16)", rim: "#FFFFFF", plank: "#F3DDB8", plankDark: "#D9B98C", vine: "#7CC79A", leaf: "#9FDCB2", fog: "#EEE8FA" }
+    : { skyTop: shade(BG, 0.5), skyMid: shade(BG, 0.35), skyLow: shade(BG, 0.6), block: [shade(ACC, 0.35), shade(ACC, 0.5), shade(BG, -0.1), shade(ACC, 0.2)], blockDark: "rgba(0,0,0,.18)", rim: shade(ACC, 0.8), plank: shade(ACC, 0.6), plankDark: shade(ACC, 0.2), vine: shade(ACC, -0.2), leaf: shade(ACC, 0.2), fog: shade(BG, 0.75) };
   function shapePath(c, shape, cx, cy, w, h) {
     c.beginPath();
     const rx = w / 2, ry = h / 2;
@@ -410,239 +447,177 @@ button { font: inherit; }
       c.bezierCurveTo(cx + rx * 0.9, cy - ry * 1.2, cx + rx * 1.3, cy + ry * 0.1, cx, cy + ry); c.closePath();
     } else c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   }
-  function drawImgFit(im, x, y, w, h) {
-    const k = Math.min(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
-    ctx.drawImage(im, x + (w - dw) / 2, y + h - dh, dw, dh);
-  }
   function drawImgCover(im, x, y, w, h) {
     const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k;
     ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
   }
-  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
-    return "rgb(" + r + "," + g + "," + b + ")"; };
-  // Farbwelt: freundliche Pastelltöne (oder „Schlicht“ aus den eigenen Farben)
-  const PAL = SCENE === "pastell"
-    ? { sky0: "#E6DEFF", sky1: "#FFE9DE", beam: "#9FDCC8", beamDark: "#6DB9A2", beamLight: "#C9F0E2", ladder: "#F6CF6B", ladderDark: "#D9AE45", pipe: "#9CC8F2", pipeDark: "#6FA5DA", hole: "#7D6FA8", wall: "#D8CFF2", plat: "#F7B5CB", platDark: "#E08CAB", rope: "#B98A6A", plank: "#F3DDB8" }
-    : { sky0: shade(BG, 0.35), sky1: shade(BG, 0.65), beam: shade(ACC, 0.25), beamDark: shade(ACC, -0.2), beamLight: shade(ACC, 0.55), ladder: shade(ACC, 0.45), ladderDark: shade(ACC, -0.1), pipe: shade(BG, -0.15), pipeDark: shade(BG, -0.35), hole: shade(BG, -0.5), wall: shade(BG, 0.2), plat: shade(ACC, 0.1), platDark: shade(ACC, -0.3), rope: shade(BG, -0.45), plank: shade(ACC, 0.6) };
-
-  // ── Spielzustand ──────────────────────────────────────────────
-  const START = Math.max(1, Math.min(ROUNDS || 99, Number(cfg.previewLevel) || 1));
-  let round = 1, hearts = 3, coins = 0, points = 0, runTime = 0, roundTime = 0, items = [], parts = [], floats = [], shake = 0;
-  let playing = false, paused = false, over = false, banner = null, spawnT = 0, tele = null, bossArm = 0;
-  const P = { f: 0, x: 40, y: 596, vy: 0, dir: 1, st: "walk", lad: null, ladDir: 0, duck: false, duckT: 0, hold: false, inv: 0, run: 0, upBuf: 0, fell: false, waitT: 0 };
-  const DIFF = () => ({ every: Math.max(0.75, LV.every * Math.pow(0.9, round - 1)), speed: Math.min(140, LV.speed * (1 + 0.07 * (round - 1))) });
-  function activePipes() { const n = Math.min(4, round - 1 + (LEVEL === 3 ? 1 : 0)); return pipes.filter((p) => p.top || p.f > 4 - n); }
-
-  // ── Zeichnen ──────────────────────────────────────────────────
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
   function drawBackground() {
+    const k = Math.max(0, Math.min(1, camY / Math.max(1, WH - viewH)));
     const g = ctx.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, PAL.sky0); g.addColorStop(1, PAL.sky1);
+    g.addColorStop(0, k < 0.5 ? PAL.skyTop : PAL.skyMid); g.addColorStop(1, k < 0.5 ? PAL.skyMid : PAL.skyLow);
     ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
-    if (imgs.panorama) { drawImgCover(imgs.panorama, 0, 0, cw, ch); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(0, 0, cw, ch); return; }
-    // weiche Wolken und Bonbon-Punkte
-    ctx.fillStyle = "rgba(255,255,255,.55)";
-    const t = runTime * 6;
-    for (let i = 0; i < 7; i++) {
-      const x = ((i * 173 + t * (0.4 + (i % 3) * 0.2)) % (cw + 160)) - 80, y = ch * (0.08 + (i * 0.13) % 0.8);
-      ctx.beginPath(); ctx.ellipse(x, y, 40, 13, 0, 0, Math.PI * 2); ctx.ellipse(x + 26, y - 9, 26, 13, 0, 0, Math.PI * 2); ctx.fill();
+    if (imgs.panorama) { ctx.globalAlpha = 0.6; drawImgCover(imgs.panorama, 0, 0, cw, ch); ctx.globalAlpha = 1; return; }
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    for (let i = 0; i < 9; i++) {
+      const x = ((i * 157 + runTime * (4 + i % 3 * 3)) % (cw + 200)) - 100, y = ((i * 263 - camY * S * 0.25) % (ch + 120) + ch + 120) % (ch + 120) - 60;
+      ctx.beginPath(); ctx.ellipse(x, y, 46, 14, 0, 0, Math.PI * 2); ctx.ellipse(x + 28, y - 10, 28, 14, 0, 0, Math.PI * 2); ctx.fill();
     }
-    const dots = ["#FFD6E5", "#D4F1E6", "#FFF1C2", "#D9E8FF"];
-    for (let i = 0; i < 14; i++) { ctx.fillStyle = dots[i % 4]; ctx.beginPath(); ctx.arc((i * 211) % cw, (i * 137) % ch, 5 + (i % 3) * 3, 0, Math.PI * 2); ctx.fill(); }
   }
-  function beamPart(k, a, b) {
-    if (b <= a) return;
-    const ya = floorY(k, a), yb = floorY(k, b);
-    ctx.fillStyle = PAL.beam; ctx.beginPath(); ctx.moveTo(a, ya); ctx.lineTo(b, yb); ctx.lineTo(b, yb + 10); ctx.lineTo(a, ya + 10); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = PAL.beamDark; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(a, ya + 10); ctx.lineTo(b, yb + 10); ctx.stroke();
-    for (let x = Math.ceil(a / 16) * 16; x < b; x += 16) { const y = floorY(k, x); ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x + 8, y + 9); ctx.stroke(); }
-    ctx.strokeStyle = PAL.beamLight; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a, ya + 1); ctx.lineTo(b, yb + 1); ctx.stroke();
-  }
-  function drawFloors() {
-    for (const f of floors) {
-      const cuts = [...f.gaps.filter((g) => g.kind !== "bridge"), ...f.holes].sort((p, q) => p.x - q.x);
-      let a = f.xl;
-      for (const c of cuts) { beamPart(f.k, a, c.x); a = c.x + c.w; }
-      beamPart(f.k, a, f.xr);
-      for (const h of f.holes) { // Mulde zum Abtauchen
-        const y = floorY(f.k, h.x + h.w / 2);
-        ctx.fillStyle = PAL.beam; ctx.beginPath(); ctx.moveTo(h.x - 2, y); ctx.lineTo(h.x + h.w + 2, y); ctx.lineTo(h.x + h.w + 2, y + 10); ctx.quadraticCurveTo(h.x + h.w / 2, y + 30, h.x - 2, y + 10); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = PAL.hole; ctx.beginPath(); ctx.moveTo(h.x, y + 1); ctx.lineTo(h.x + h.w, y + 1); ctx.quadraticCurveTo(h.x + h.w / 2, y + 26, h.x, y + 1); ctx.fill();
+  function drawTile(r, c) {
+    const ch = grid[r][c], x = c * T, y = r * T, t = runTime;
+    if (ch === "#") {
+      const col = PAL.block[(Math.floor(r / 4) + (c === 0 || c === COLS - 1 ? 1 : 0)) % PAL.block.length];
+      ctx.fillStyle = col; rr(x + 1, y + 1, T - 2, T - 2, 7); ctx.fill();
+      ctx.fillStyle = PAL.blockDark; rr(x + 1, y + T - 8, T - 2, 7, 4); ctx.fill();
+      if (!isSolid(tile(r - 1, c)) && tile(r - 1, c) !== "#") { ctx.fillStyle = PAL.rim; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 4 + i * 8, y + 3, 5, Math.PI, 0); ctx.fill(); } }
+    } else if (ch === "=") {
+      ctx.fillStyle = PAL.plank; rr(x, y, T, 9, 3); ctx.fill();
+      ctx.strokeStyle = PAL.plankDark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + T / 2, y + 1); ctx.lineTo(x + T / 2, y + 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(x + T, y + 9); ctx.stroke();
+    } else if (ch === "|") {
+      ctx.strokeStyle = PAL.vine; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x + T / 2 + Math.sin(r) * 3, y); ctx.quadraticCurveTo(x + T / 2 + 6 * Math.sin(r + 1), y + T / 2, x + T / 2 + Math.sin(r + 1) * 3, y + T); ctx.stroke();
+      ctx.fillStyle = PAL.leaf;
+      for (const [dx, dy, s] of [[-7, 8, -1], [7, 20, 1]]) { ctx.beginPath(); ctx.ellipse(x + T / 2 + dx, y + dy, 6, 3, s * 0.6, 0, Math.PI * 2); ctx.fill(); }
+      if (tile(r - 1, c) !== "|") { ctx.fillStyle = "#FFB8D2"; ctx.beginPath(); ctx.arc(x + T / 2, y + 2, 4, 0, Math.PI * 2); ctx.fill(); }
+    } else if (ch === "^") {
+      const sq = P.squash > 0 && Math.abs(P.x - (x + T / 2)) < T ? P.squash * 10 : 0;
+      ctx.fillStyle = "#F3EAD8"; rr(x + 10, y + 12, 12, T - 12, 4); ctx.fill();
+      ctx.fillStyle = "#FF9EBB"; ctx.beginPath(); ctx.ellipse(x + T / 2, y + 14 + sq * 0.4, 16, 12 - sq * 0.6, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = "#fff"; [[-7, 8], [2, 5], [8, 10]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + T / 2 + dx, y + dy + 2 + sq * 0.4, 2.4, 0, Math.PI * 2); ctx.fill(); });
+    } else if (ch === "b") {
+      ctx.fillStyle = "#9FDCB2"; ctx.fillRect(x + T / 2 - 2, y + 14, 4, 18);
+      ctx.fillStyle = "#A8D5FF"; for (let i = 0; i < 5; i++) { const a = i * 1.256 + t; ctx.beginPath(); ctx.ellipse(x + T / 2 + Math.cos(a) * 6, y + 14 + Math.sin(a) * 6, 5, 3, a, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = "#FFF1A8"; ctx.beginPath(); ctx.arc(x + T / 2, y + 14, 3.5, 0, Math.PI * 2); ctx.fill();
+    } else if (ch === "r" || ch === "g" || ch === "y") {
+      const open = P.keys & KL.DOOR[ch];
+      if (open) { ctx.strokeStyle = KEYCOL[ch]; ctx.globalAlpha = 0.35; ctx.lineWidth = 2; rr(x + 4, y + 1, T - 8, T - 2, 6); ctx.stroke(); ctx.globalAlpha = 1; }
+      else {
+        ctx.fillStyle = KEYCOL[ch]; rr(x + 3, y, T - 6, T, tile(r - 1, c) === ch ? 2 : 10); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x + 7, y + 4, 3, T - 8);
+        if (tile(r + 1, c) !== ch) { ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(x + T / 2, y + 10, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(x + T / 2 - 1.5, y + 11, 3, 8); }
       }
-      for (const g of f.gaps) {
-        if (g.kind === "bridge") { // Hängebrücke
-          const ya = floorY(f.k, g.x), yb = floorY(f.k, g.x + g.w), sag = 3 + Math.sin(runTime * 3 + g.x) * 0.8;
-          ctx.strokeStyle = PAL.rope; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(g.x, ya - 14); ctx.quadraticCurveTo(g.x + g.w / 2, (ya + yb) / 2 - 10 + sag, g.x + g.w, yb - 14); ctx.stroke();
-          for (let i = 0; i < 7; i++) { const x = g.x + (i + 0.5) * g.w / 7, y = ya + (yb - ya) * (i + 0.5) / 7 + Math.sin(Math.PI * (i + 0.5) / 7) * sag;
-            ctx.fillStyle = PAL.plank; ctx.fillRect(x - g.w / 16, y, g.w / 8 - 1, 5); ctx.strokeStyle = PAL.rope; ctx.lineWidth = 1; ctx.strokeRect(x - g.w / 16, y, g.w / 8 - 1, 5);
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 12 + sag * 0.3); ctx.stroke(); }
-        } else if (g.kind === "chasm") { // Abgrund mit Geländer: hier dreht die Figur um
-          for (const ex of [g.x - 4, g.x + g.w + 4]) {
-            const y = floorY(f.k, ex);
-            ctx.fillStyle = "#F48FA8"; ctx.fillRect(ex - 2, y - 22, 4, 22);
-            ctx.fillStyle = "#fff"; ctx.fillRect(ex - 2, y - 16, 4, 4); ctx.fillRect(ex - 2, y - 8, 4, 4);
-          }
-        }
+    } else if (ch === "R" || ch === "G" || ch === "Y") {
+      const b = Math.sin(t * 3 + c) * 3, cx = x + T / 2, cy = y + T / 2 + b;
+      ctx.strokeStyle = KEYCOL[ch]; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx - 6, cy, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx + 8, cy); ctx.lineTo(cx + 8, cy + 6); ctx.moveTo(cx + 12, cy); ctx.lineTo(cx + 12, cy + 5); ctx.stroke();
+    } else if (ch === "<" || ch === ">") {
+      const d = ch === ">" ? 1 : -1; ctx.strokeStyle = "rgba(140,170,220,.45)"; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { const p = ((t * 60 * d + i * 13 + c * 7) % T + T) % T; ctx.beginPath(); ctx.moveTo(x + p, y + 6 + i * 9); ctx.lineTo(x + p + 10 * d, y + 6 + i * 9); ctx.stroke(); }
+    } else if (ch === "*" || ch === "k" || ch === "v") {
+      const b = Math.sin(t * 3 + c + r) * 2.5, cx = x + T / 2, cy = y + T / 2 + b;
+      const img = ch === "*" ? imgs.good0Image : ch === "k" ? imgs.good1Image : null;
+      if (img) { ctx.drawImage(img, cx - 12, cy - 12, 24, 24); return; }
+      if (ch === "*") { ctx.fillStyle = "#FFE08A"; shapePath(ctx, "stern", cx, cy, 22, 22); ctx.fill(); ctx.strokeStyle = "#F2B84B"; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else if (ch === "v") { ctx.fillStyle = "#FF7E9D"; shapePath(ctx, "herz", cx, cy, 20, 18); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else {
+        ctx.fillStyle = "#C9A27E"; ctx.beginPath(); ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy); ctx.lineTo(cx + 5, cy + 9); ctx.lineTo(cx - 5, cy + 9); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFB8D2"; ctx.beginPath(); ctx.ellipse(cx, cy - 1, 9, 5, 0, Math.PI, 0); ctx.arc(cx, cy - 4, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FF6F91"; ctx.beginPath(); ctx.arc(cx, cy - 9, 2.2, 0, Math.PI * 2); ctx.fill();
       }
-    }
-    // Plattform oben
-    ctx.fillStyle = PAL.plat; ctx.fillRect(PLAT.xl, PLAT.y, PLAT.xr - PLAT.xl, 10);
-    ctx.fillStyle = PAL.platDark; for (let x = PLAT.xl; x < PLAT.xr; x += 14) ctx.fillRect(x, PLAT.y + 6, 7, 4);
-    // Ziel: Herzfahne
-    const fx = PLAT.xr - 14;
-    ctx.fillStyle = "#B88AA0"; ctx.fillRect(fx, PLAT.y - 44, 3, 44);
-    ctx.fillStyle = "#FF8FAB"; shapePath(ctx, "herz", fx + 14 + Math.sin(runTime * 4) * 1.5, PLAT.y - 36, 22, 20); ctx.fill();
+    } else if (ch === "Z") drawBoss(x + T / 2, y + T);
   }
-  function drawLadders() {
-    for (const l of ladders) {
-      const y0 = floorY(l.f, l.x), y1 = l.f + 1 === TOPF ? PLAT.y : floorY(l.f + 1, l.x), top = l.broken ? y1 + (y0 - y1) * 0.45 : y1;
-      ctx.strokeStyle = PAL.ladderDark; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(l.x - 8, y0); ctx.lineTo(l.x - 8, top); ctx.moveTo(l.x + 8, y0); ctx.lineTo(l.x + 8 - (l.broken ? 2 : 0), top + (l.broken ? 6 : 0)); ctx.stroke();
-      ctx.strokeStyle = PAL.ladder; ctx.lineWidth = 3;
-      for (let y = y0 - 7; y > top + 2; y -= 9) { ctx.beginPath(); ctx.moveTo(l.x - 7, y); ctx.lineTo(l.x + 7, y); ctx.stroke(); }
-      if (l.broken) { ctx.fillStyle = PAL.ladderDark; ctx.font = "bold 10px Verdana, sans-serif"; ctx.textAlign = "center"; ctx.fillText("?", l.x + 13, top + 6); }
-    }
-    // Hinweis: an der Leiter wischen
-    if (playing && P.st === "walk") {
-      for (const l of ladders) {
-        const up = l.f === P.f && Math.abs(l.x - P.x) < 26, dn = l.f + 1 === P.f && !l.broken && Math.abs(l.x - P.x) < 26;
-        if (!up && !dn) continue;
-        const y = floorY(P.f, l.x) - 44 + Math.sin(runTime * 8) * 2;
-        ctx.fillStyle = "rgba(59,51,85,.75)"; ctx.font = "bold 13px Verdana, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(up && dn ? "▲▼" : up ? "▲" : "▼", l.x, y);
-      }
-    }
-  }
-  function drawPipes() {
-    const act = new Set(activePipes());
-    for (const p of pipes) {
-      const glow = tele && tele.p === p ? 0.5 + 0.5 * Math.sin(runTime * 30) : 0, on = act.has(p);
-      ctx.globalAlpha = on ? 1 : 0.45;
-      if (p.top) {
-        ctx.fillStyle = PAL.pipe; ctx.fillRect(p.x - 9, PLAT.y + 10, 18, p.y - PLAT.y - 10);
-        ctx.fillStyle = glow ? "rgba(255,170,200," + (0.5 + glow * 0.5) + ")" : PAL.pipeDark; ctx.fillRect(p.x - 12, p.y - 6, 24, 8);
-      } else {
-        const x0 = p.side > 0 ? 0 : W - 22;
-        ctx.fillStyle = PAL.pipe; ctx.fillRect(x0, p.y - 8, 22, 16);
-        ctx.fillStyle = glow ? "rgba(255,170,200," + (0.5 + glow * 0.5) + ")" : PAL.pipeDark; ctx.fillRect(p.side > 0 ? 20 : W - 26, p.y - 11, 6, 22);
-      }
-      ctx.globalAlpha = 1;
-    }
-  }
-  function drawBoss() {
-    const x = 58, y = PLAT.y, wob = Math.sin(runTime * 3) * 2, arm = bossArm > 0 ? Math.sin(bossArm * 20) * 6 : 0;
+  function drawBoss(x, y) {
+    const wob = Math.sin(runTime * 3) * 2;
+    ctx.fillStyle = "#B88AA0"; ctx.fillRect(x + 20, y - 46, 3, 46);
+    ctx.fillStyle = "#FF8FAB"; shapePath(ctx, "herz", x + 33 + Math.sin(runTime * 4) * 1.5, y - 38, 20, 18); ctx.fill();
     if (imgs.throwerImage) {
-      ctx.save(); ctx.beginPath(); ctx.arc(x, y - 26 + wob, 24, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip();
-      drawImgCover(imgs.throwerImage, x - 24, y - 50 + wob, 48, 48); ctx.restore();
-      ctx.strokeStyle = PAL.platDark; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 26 + wob, 24, 0, Math.PI * 2); ctx.stroke();
-      return;
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y - 20 + wob, 18, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip();
+      drawImgCover(imgs.throwerImage, x - 18, y - 38 + wob, 36, 36); ctx.restore(); return;
     }
-    // Kraki: freundliche Pastell-Krake an den Röhren-Hebeln
-    ctx.strokeStyle = "#F4A3C0"; ctx.lineWidth = 5; ctx.lineCap = "round";
-    for (let i = 0; i < 4; i++) {
-      const a = -0.9 + i * 0.6, len = 18 + (i === 3 ? arm : 0);
-      ctx.beginPath(); ctx.moveTo(x - 12 + i * 8, y - 12); ctx.quadraticCurveTo(x - 16 + i * 10 + Math.sin(runTime * 5 + i) * 3, y - 2, x - 14 + i * 10 + Math.cos(a) * 4 + (i === 3 ? len * 0.6 : 0), y - 1); ctx.stroke();
-    }
-    ctx.fillStyle = "#F7B3CC"; ctx.beginPath(); ctx.ellipse(x, y - 26 + wob, 20, 18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - 7, y - 29 + wob, 6, 0, Math.PI * 2); ctx.arc(x + 7, y - 29 + wob, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(x - 6 + (bossArm > 0 ? 1.5 : 0), y - 28 + wob, 2.6, 0, Math.PI * 2); ctx.arc(x + 8 + (bossArm > 0 ? 1.5 : 0), y - 28 + wob, 2.6, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#3B3355"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y - 21 + wob, 5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    ctx.fillStyle = "rgba(255,120,150,.45)"; ctx.beginPath(); ctx.arc(x - 13, y - 21 + wob, 3, 0, Math.PI * 2); ctx.arc(x + 13, y - 21 + wob, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#9CC8F2"; ctx.beginPath(); ctx.ellipse(x, y - 43 + wob, 9, 4, 0, 0, Math.PI * 2); ctx.fill(); // Mützchen
-    ctx.fillStyle = "#FFF1A8"; ctx.beginPath(); ctx.arc(x, y - 48 + wob, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#F4A3C0"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x - 9 + i * 6, y - 10); ctx.quadraticCurveTo(x - 12 + i * 8 + Math.sin(runTime * 5 + i) * 3, y - 2, x - 11 + i * 8, y - 1); ctx.stroke(); }
+    ctx.fillStyle = "#F7B3CC"; ctx.beginPath(); ctx.ellipse(x, y - 22 + wob, 15, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - 5, y - 24 + wob, 4.5, 0, Math.PI * 2); ctx.arc(x + 5, y - 24 + wob, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(x - 4, y - 23 + wob, 2, 0, Math.PI * 2); ctx.arc(x + 6, y - 23 + wob, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#3B3355"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y - 18 + wob, 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "#9CC8F2"; ctx.beginPath(); ctx.ellipse(x, y - 35 + wob, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
   }
-  function itemPos(it) { const lift = it.k === "hop" ? Math.abs(Math.sin(it.ph)) * 40 : 0; return { x: it.x, y: it.y - R0 - lift }; }
-  function drawItem(it) {
-    const { x, y } = itemPos(it), rot = it.rot || 0;
-    if (it.k === "cloud") {
-      const cy = it.y - 28;
-      if (imgs.bad2Image) { drawImgFit(imgs.bad2Image, x - 18, cy - 14, 36, 26); return; }
-      ctx.fillStyle = "#C9C3DE"; ctx.beginPath(); ctx.ellipse(x, cy, 16, 8, 0, 0, Math.PI * 2); ctx.ellipse(x - 8, cy - 4, 8, 7, 0, 0, Math.PI * 2); ctx.ellipse(x + 6, cy - 6, 9, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#3B3355"; ctx.fillRect(x - 6, cy - 3, 3, 2); ctx.fillRect(x + 3, cy - 3, 3, 2);
-      ctx.strokeStyle = "#3B3355"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, cy + 4, 3, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-      ctx.strokeStyle = "#8FC3F0"; ctx.lineWidth = 1.5;
-      for (let i = 0; i < 3; i++) { const dx = -8 + i * 8, dy = (runTime * 60 + i * 7) % 12; ctx.beginPath(); ctx.moveTo(x + dx, cy + 8 + dy); ctx.lineTo(x + dx - 1, cy + 11 + dy); ctx.stroke(); }
-      return;
+  function drawEnemy(e) {
+    const img = e.k === "s" ? imgs.bad0Image : imgs.bad1Image;
+    ctx.save(); ctx.translate(e.x, e.y); if (e.dir < 0) ctx.scale(-1, 1);
+    if (img) { ctx.drawImage(img, -12, -22, 24, 22); ctx.restore(); return; }
+    if (e.k === "s") { // Schnecke
+      ctx.fillStyle = "#FFE3B8"; rr(-12, -7, 24, 7, 4); ctx.fill();
+      ctx.fillStyle = "#C9A7E8"; ctx.beginPath(); ctx.arc(-2, -11, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#9C7BC6"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-2, -11, 5, 0, Math.PI * 1.6); ctx.stroke();
+      ctx.strokeStyle = "#FFE3B8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, -6); ctx.lineTo(12, -14); ctx.stroke();
+      ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(12, -14, 1.6, 0, Math.PI * 2); ctx.fill();
+    } else { // Igel
+      ctx.fillStyle = "#B08A72"; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-10 + i * 3.5, -8); ctx.lineTo(-12 + i * 3.5, -17 - (i % 2) * 2); ctx.lineTo(-6 + i * 3.5, -9); ctx.fill(); }
+      ctx.fillStyle = "#D8B49A"; ctx.beginPath(); ctx.ellipse(0, -7, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#F2DCC8"; ctx.beginPath(); ctx.ellipse(9, -6, 5, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(13, -6, 1.6, 0, Math.PI * 2); ctx.arc(8, -8, 1.3, 0, Math.PI * 2); ctx.fill();
+      const l = Math.sin(e.ph * 14) * 2; ctx.fillRect(-6 + l, -1, 3, 2); ctx.fillRect(4 - l, -1, 3, 2);
     }
-    const img = { roll: imgs.bad0Image, hop: imgs.bad1Image, good: it.sub ? imgs.good1Image : imgs.good0Image }[it.k];
-    if (img) { ctx.save(); ctx.translate(x, y); if (it.k === "roll") ctx.rotate(rot); ctx.drawImage(img, -11, -11, 22, 22); ctx.restore(); return; }
-    ctx.save(); ctx.translate(x, y);
-    if (it.k === "roll") { // rollendes Käserad
-      ctx.rotate(rot);
-      ctx.fillStyle = "#FFD98A"; ctx.beginPath(); ctx.arc(0, 0, R0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#E3B65A"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "#F1C46A"; [[3, -3, 2.2], [-4, 1, 1.8], [1, 4, 1.5], [-2, -5, 1.2]].forEach((h) => { ctx.beginPath(); ctx.arc(h[0], h[1], h[2], 0, Math.PI * 2); ctx.fill(); });
-    } else if (it.k === "hop") { // hüpfende Gummiente
-      const d = it.vd || 1; ctx.scale(d, 1);
-      ctx.fillStyle = "#FFE57A"; ctx.beginPath(); ctx.ellipse(0, 3, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(4, -4, 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#FFAE6B"; ctx.beginPath(); ctx.moveTo(9, -4); ctx.lineTo(14, -2.5); ctx.lineTo(9, -1); ctx.fill();
-      ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(5.5, -5.5, 1.2, 0, Math.PI * 2); ctx.fill();
-    } else if (it.k === "good") {
-      if (!it.sub) { ctx.rotate(Math.sin(runTime * 4) * 0.3); ctx.fillStyle = "#FFE08A"; shapePath(ctx, "stern", 0, 0, 22, 22); ctx.fill(); ctx.strokeStyle = "#F2B84B"; ctx.lineWidth = 1.5; ctx.stroke(); }
-      else { // Cupcake
-        ctx.fillStyle = "#C9A27E"; ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.lineTo(5, 9); ctx.lineTo(-5, 9); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#FFB8D2"; ctx.beginPath(); ctx.ellipse(0, -1, 9, 5, 0, Math.PI, 0); ctx.arc(0, -4, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#FF6F91"; ctx.beginPath(); ctx.arc(0, -9, 2.2, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (it.k === "heart") { ctx.fillStyle = "#FF7E9D"; shapePath(ctx, "herz", 0, 0, 20, 18); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); }
     ctx.restore();
+  }
+  function drawCloud(cl) {
+    const x = cl.x, y = cl.y + Math.sin(runTime * 2 + x) * 2;
+    if (imgs.bad2Image) { ctx.drawImage(imgs.bad2Image, x - 18, y - 13, 36, 26); return; }
+    ctx.fillStyle = "#C9C3DE"; ctx.beginPath(); ctx.ellipse(x, y, 16, 8, 0, 0, Math.PI * 2); ctx.ellipse(x - 8, y - 4, 8, 7, 0, 0, Math.PI * 2); ctx.ellipse(x + 6, y - 6, 9, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3B3355"; ctx.fillRect(x - 6, y - 3, 3, 2); ctx.fillRect(x + 3, y - 3, 3, 2);
+    ctx.strokeStyle = "#3B3355"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y + 4, 3, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
   }
   function drawPlayer() {
     if (P.inv > 0 && Math.floor(P.inv * 12) % 2 === 0 && playing) return;
-    const x = P.x, y = P.y, hide = P.st === "hide", duck = P.duck || hide;
-    const w = duck ? 24 : 21, h = duck ? 13 : 20, cy = hide ? y + 11 : duck ? y - 7 : y - 17;
-    if (P.st === "climb" || P.st === "top") {
-      const a = Math.sin(P.run * 16) * 4;
-      ctx.strokeStyle = shade(FIG, -0.45); ctx.lineWidth = 3; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x - 4, y - 8); ctx.lineTo(x - 6, y - 2 + a); ctx.moveTo(x + 4, y - 8); ctx.lineTo(x + 6, y - 2 - a); ctx.stroke();
-    } else if (!duck) {
-      const a = P.st === "walk" && !P.hold ? Math.sin(P.run * 14) * 4 : 3;
-      ctx.strokeStyle = shade(FIG, -0.45); ctx.lineWidth = 3; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x - 3, y - 8); ctx.lineTo(x - 3 + a, y - 1); ctx.moveTo(x + 3, y - 8); ctx.lineTo(x + 3 - a, y - 1); ctx.stroke();
-    }
+    const x = P.x, y = P.y, w = 22, h = 22, cy = y - 15;
+    const climbing = P.climb, a = climbing ? Math.sin(P.run * 16) * 4 : P.ground && Math.abs(P.vx) > 10 ? Math.sin(P.run * 16) * 4 : 3;
+    ctx.strokeStyle = shade(FIG, -0.45); ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x - 3, y - 7); ctx.lineTo(x - 3 + a, y - 1); ctx.moveTo(x + 3, y - 7); ctx.lineTo(x + 3 - a, y - 1); ctx.stroke();
+    if (climbing) { ctx.beginPath(); ctx.moveTo(x - 9, cy - 2); ctx.lineTo(x - 7, cy - 12 - a); ctx.moveTo(x + 9, cy - 2); ctx.lineTo(x + 7, cy - 12 + a); ctx.stroke(); }
     const shape = cfg.figurShape || "kreis";
     ctx.save(); shapePath(ctx, shape, x, cy, w, h); ctx.fillStyle = FIG; ctx.fill();
     if (imgs.figurImage) { ctx.clip(); drawImgCover(imgs.figurImage, x - w / 2, cy - h / 2, w, h); }
     else {
-      const d = P.st === "climb" || P.st === "top" ? 0 : P.dir;
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + d * 3 - 3, cy - 2, 2.6, 0, Math.PI * 2); ctx.arc(x + d * 3 + 3, cy - 2, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(x + d * 4 - 3, cy - 2, 1.2, 0, Math.PI * 2); ctx.arc(x + d * 4 + 3, cy - 2, 1.2, 0, Math.PI * 2); ctx.fill();
+      const d = climbing ? 0 : P.face;
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + d * 3 - 3, cy - 2, 2.8, 0, Math.PI * 2); ctx.arc(x + d * 3 + 4, cy - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3B3355"; ctx.beginPath(); ctx.arc(x + d * 4 - 3, cy - 2, 1.3, 0, Math.PI * 2); ctx.arc(x + d * 4 + 4, cy - 2, 1.3, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
     shapePath(ctx, shape, x, cy, w, h); ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 1.6; ctx.stroke();
-    if (P.st === "top") { ctx.fillStyle = "#3B3355"; ctx.font = "bold 12px Verdana, sans-serif"; ctx.textAlign = "center"; ctx.fillText("?", x + 12, y - 22); }
   }
-
+  function drawFog(r0, r1, c0, c1) {
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      if (rev[r * COLS + c]) continue;
+      const x = c * T, y = r * T;
+      ctx.fillStyle = PAL.fog; ctx.fillRect(x - 0.5, y - 0.5, T + 1, T + 1);
+      const h = ((r * 31 + c * 17) % 7) / 7;
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(x + 10 + h * 12, y + 14 + Math.sin(runTime * 0.8 + r + c) * 2, 12 + h * 6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawBackground();
     const sx = shake > 0 ? (Math.random() - 0.5) * 6 : 0;
-    ctx.save(); ctx.translate(ox + sx, oy); ctx.scale(S, S);
-    // Turm-Wände
-    ctx.fillStyle = PAL.wall; ctx.globalAlpha = 0.6; ctx.fillRect(0, 60, 6, H - 60); ctx.fillRect(W - 6, 60, 6, H - 60); ctx.globalAlpha = 1;
-    drawLadders();
-    drawFloors();
-    drawPipes();
-    drawBoss();
-    for (const it of items) drawItem(it);
+    ctx.save(); ctx.scale(S, S); ctx.translate(offX - camX + sx, -camY);
+    const r0 = Math.max(0, Math.floor(camY / T) - 1), r1 = Math.min(ROWS - 1, Math.ceil((camY + viewH) / T) + 1);
+    const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(COLS - 1, Math.ceil((camX + viewW) / T) + 1);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (grid[r][c] !== "." && grid[r][c] !== "Z") drawTile(r, c);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (grid[r][c] === "Z") drawTile(r, c);
+    for (const b of bubbles) { ctx.strokeStyle = "rgba(140,190,255,.9)"; ctx.fillStyle = "rgba(200,230,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(b.x - 5, b.y - 6, 3, 0, Math.PI * 2); ctx.fill(); }
+    for (const e of enemies) if (e.alive) drawEnemy(e);
+    ctx.strokeStyle = "#8FC3F0"; ctx.lineWidth = 2.5; for (const d of drops) { ctx.beginPath(); ctx.moveTo(d.x, d.y - 6); ctx.lineTo(d.x, d.y); ctx.stroke(); }
+    for (const cl of clouds) drawCloud(cl);
     drawPlayer();
+    if (FOG) drawFog(r0, r1, c0, c1);
     for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
     ctx.globalAlpha = 1;
     ctx.textAlign = "center"; ctx.font = "bold 13px Verdana, sans-serif";
     for (const f of floats) { ctx.globalAlpha = Math.min(1, f.t * 2); ctx.fillStyle = "#fff"; ctx.fillText(f.s, f.x + 1, f.y + 1); ctx.fillStyle = f.c; ctx.fillText(f.s, f.x, f.y); }
     ctx.globalAlpha = 1;
-    // Korb unten links: dort verschwinden die Sachen
-    ctx.fillStyle = "#E7C9A9"; ctx.fillRect(-2, 600, 16, 20); ctx.strokeStyle = "#C79F79"; ctx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-2, 604 + i * 6); ctx.lineTo(14, 604 + i * 6); ctx.stroke(); }
+    ctx.restore();
+    // Höhe am Rand
+    const k = 1 - Math.max(0, Math.min(1, (P.y - T) / (WH - 2 * T)));
+    ctx.fillStyle = "rgba(59,51,85,.18)"; ctx.fillRect(cw - 10, 12, 4, ch - 24);
+    ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(cw - 8, 12 + (ch - 24) * (1 - k), 6, 0, Math.PI * 2); ctx.fill();
     if (banner) {
       const a = Math.min(1, banner.t * 3);
-      ctx.globalAlpha = a; ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(60, 280, 280, 70, 18) : ctx.rect(60, 280, 280, 70); ctx.fill();
-      ctx.fillStyle = "#3B3355"; ctx.font = "bold 20px Verdana, sans-serif"; ctx.fillText(banner.s, 200, 312);
-      ctx.font = "13px Verdana, sans-serif"; ctx.fillStyle = "#6B6385"; ctx.fillText(banner.s2 || "", 200, 335); ctx.globalAlpha = 1;
+      ctx.globalAlpha = a; ctx.fillStyle = "rgba(255,255,255,.92)"; const bw = Math.min(300, cw - 40); rr((cw - bw) / 2, ch / 2 - 40, bw, 72, 18); ctx.fill();
+      ctx.fillStyle = "#3B3355"; ctx.textAlign = "center"; ctx.font = "bold 20px Verdana, sans-serif"; ctx.fillText(banner.s, cw / 2, ch / 2 - 8);
+      ctx.font = "13px Verdana, sans-serif"; ctx.fillStyle = "#6B6385"; ctx.fillText(banner.s2 || "", cw / 2, ch / 2 + 16); ctx.globalAlpha = 1;
     }
-    ctx.restore();
     if (paused && playing) {
       ctx.fillStyle = "rgba(59,51,85,.5)"; ctx.fillRect(0, 0, cw, ch);
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 20px Verdana, sans-serif";
@@ -651,178 +626,147 @@ button { font: inherit; }
   }
 
   // ── Spiellogik ────────────────────────────────────────────────
+  const inp = { l: false, r: false, u: false, d: false, uP: false, dP: false };
   function burst(x, y, c, n) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 200, vy: -Math.random() * 200, life: 0.5 + Math.random() * 0.3, c }); }
-  function float(s, c, x, y) { floats.push({ s, c: c || "#3B3355", x: x ?? P.x, y: y ?? P.y - 34, t: 1 }); }
+  function float(s, c, x, y) { floats.push({ s, c: c || "#3B3355", x: x ?? P.x, y: y ?? P.y - 36, t: 1 }); }
   const hurtLog = [];
   function hurt(msg) {
     if (P.inv > 0 || !playing || banner) return;
     hearts--; P.inv = 1.6; shake = 0.25; sfx.hit(); float(msg || "Autsch!", "#E5486F");
-    hurtLog.push((msg || "Autsch!") + "@" + round + "/" + P.f);
+    hurtLog.push((msg || "Autsch!") + "@" + round + "/" + Math.floor(P.y / T));
+    if (!P.climb && !P.bub) P.vy = -260;
     if (navigator.vibrate && !demo) try { navigator.vibrate(60); } catch (e) {}
     if (hearts <= 0) end(false);
   }
-  function nearLadder(up) {
-    let best = null, bd = 13;
-    for (const l of ladders) {
-      if (up ? l.f !== P.f : (l.f + 1 !== P.f || l.broken)) continue;
-      const d = Math.abs(l.x - P.x); if (d < bd) { bd = d; best = l; }
-    }
-    return best;
+  const cellR = () => Math.floor((P.y - 1) / T), cellC = () => Math.floor(P.x / T);
+  const vineHere = () => tile(Math.floor((P.y - 8) / T), cellC()) === "|";
+  function hitSolid(x0, y0, x1, y1) { // berührt das Rechteck feste Felder?
+    for (let r = Math.floor(y0 / T); r <= Math.floor((y1 - 0.01) / T); r++) for (let c = Math.floor(x0 / T); c <= Math.floor((x1 - 0.01) / T); c++) if (isSolid(tile(r, c))) return true;
+    return false;
   }
-  function startClimb(l, dir) { P.st = "climb"; P.lad = l; P.ladDir = dir; P.x = l.x; P.duck = false; P.upBuf = 0; P.hold = false; sfx.climb(); }
-  function actionUp() {
-    if (!playing || paused || banner) return;
-    if (P.st === "climb") { P.ladDir = -1; return; }
-    if (P.st !== "walk" && P.st !== "hide") return;
-    const l = nearLadder(true);
-    if (l) { P.st = "walk"; startClimb(l, -1); } else P.upBuf = 0.5;
-  }
-  function actionDown(on) {
-    if (!playing || paused || banner) return;
-    if (!on) { P.duckHeld = false; return; }
-    if (P.st === "climb" || P.st === "top") { if (P.lad) { P.st = "climb"; P.ladDir = 1; } return; }
-    if (P.st !== "walk") return;
-    const l = nearLadder(false);
-    if (l) { startClimb(l, 1); return; }
-    P.duckHeld = true; P.duckT = 0.35;
-    const h = holeAt(P.f, P.x);
-    if (h) { P.st = "hide"; P.x = h.x + h.w / 2; P.duckT = 0.5; sfx.pop(); }
-  }
-  function jump() {
-    if (!playing || banner) return;
-    if (paused) { paused = false; return; }
-    if (P.st === "walk") { P.st = "air"; P.vy = V0; P.duck = false; P.fell = false; P.jumpF = P.f; sfx.jump(); }
-  }
-  function segBounds() {
-    if (P.f === TOPF) return [PLAT.xl, PLAT.xr];
-    const s = segsOf(P.f), i = segIdx(P.f, P.x); const b = s[Math.max(0, i)] || [floors[P.f].xl, floors[P.f].xr];
-    return [b[0] + 6, b[1] - 6];
-  }
-  function spawn() {
-    const act = activePipes(), p = act[Math.floor(Math.random() * act.length)], d = DIFF();
-    const kinds = [["roll", 46], ["hop", round >= 2 || LEVEL >= 2 ? 18 : 6], ["cloud", p.top ? 0 : 16], ["good", 22], ["heart", hearts < 3 ? 5 : 1.5]];
-    const sum = kinds.reduce((a, k) => a + k[1], 0); let r = Math.random() * sum, k = "roll";
-    for (const o of kinds) if ((r -= o[1]) < 0) { k = o[0]; break; }
-    const it = { k, sub: Math.random() < 0.4 ? 1 : 0, f: p.f, x: p.top ? p.x : p.x + p.side * 14, y: p.y, st: "fall", vy: 0, vx: p.top ? 0 : p.side * 40, sp: d.speed * (k === "good" || k === "heart" ? 0.8 : k === "cloud" ? 0.55 : 1) * (0.9 + Math.random() * 0.2), ph: 0, rot: 0, tried: new Set() };
-    if (k === "cloud") { it.st = "cloud"; it.y = floorY(p.f, it.x); }
-    else it.f = p.top ? 5 : p.f;
-    items.push(it);
-  }
-  function updateItem(it, dt) {
-    const f = floors[it.f];
-    if (it.st === "cloud") {
-      it.x += f.dir * it.sp * dt; it.y = floorY(it.f, it.x);
-      if (it.x < f.xl - 10 || it.x > f.xr + 10) it.gone = true;
-      return;
-    }
-    if (it.st === "lad") {
-      const ty = floorY(it.f - 1, it.x);
-      it.y += 70 * dt;
-      if (it.y >= ty) { it.f--; it.y = ty; it.st = "roll"; }
-      return;
-    }
-    if (it.st === "fall") {
-      it.vy += G * dt; it.y += it.vy * dt; it.x += it.vx * dt;
-      if (it.x < 4 || it.x > W - 4) it.vx = 0;
-      const sy = floorY(it.f, it.x);
-      if (it.vy > 0 && it.y >= sy && it.y <= sy + 14 && solid(it.f, it.x)) { it.y = sy; it.st = "roll"; it.vx = 0; if (it.vy > 160) burst(it.x, it.y, "#fff", 3); it.vy = 0; }
-      else if (it.y > sy + 14) { if (it.f > 0) it.f--; else it.gone = true; }
-      if (it.y > H + 30) it.gone = true;
-      return;
-    }
-    // rollen
-    const d = f.dir; it.vd = d;
-    it.x += d * it.sp * dt; it.rot += d * it.sp * dt / R0;
-    if (it.k === "hop") it.ph += dt * 5.5;
-    if (it.f === 0 && it.x < f.xl - 4) { it.gone = true; return; }
-    if (!solid(it.f, it.x)) { it.st = "fall"; it.vy = 0; it.vx = d * it.sp * 0.5; return; }
-    it.y = floorY(it.f, it.x);
-    // manchmal die Leiter hinunter
-    if ((it.k === "roll" || it.k === "hop") && it.f > 0) {
-      for (const l of ladders) {
-        if (l.f + 1 !== it.f || l.broken || it.tried.has(l) || Math.abs(l.x - it.x) > 3) continue;
-        it.tried.add(l);
-        if (Math.random() < 0.18 + 0.04 * Math.min(4, round) + 0.04 * LEVEL) { it.st = "lad"; it.x = l.x; it.ph = 0; }
-      }
-    }
-  }
-  const overlap = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-  function playerBox() {
-    const h = P.st === "hide" ? 0 : P.duck ? 12 : 24;
-    return [P.x - 7, P.y - h, 14, h];
-  }
-
   function update(dt) {
     runTime += dt; roundTime += dt;
-    if (banner) {
-      banner.t -= dt;
-      if (banner.t <= 0) { const b = banner; banner = null; if (b.next) b.next(); }
-      tickFx(dt); return;
-    }
-    const d = DIFF();
-    // Röhren
-    if (tele) { tele.t -= dt; if (tele.t <= 0) { spawn(); tele = null; bossArm = 0.4; } }
-    else { spawnT -= dt; if (spawnT <= 0) { const act = activePipes(); tele = { p: act[Math.floor(Math.random() * act.length)], t: 0.6 }; spawnT = d.every * (0.75 + Math.random() * 0.5); } }
-    if (bossArm > 0) bossArm -= dt;
-    // Figur
-    P.run += dt;
-    if (P.upBuf > 0) { P.upBuf -= dt; if (P.st === "walk") { const l = nearLadder(true); if (l) startClimb(l, -1); } }
-    if (P.duckT > 0) P.duckT -= dt;
-    if (P.st === "walk") {
-      P.duck = P.duckHeld || P.duckT > 0;
-      const sp = P.hold ? 0 : WALK * (P.duck ? 0.5 : 1);
-      let nx = P.x + P.dir * sp * dt;
-      const [a, b] = segBounds();
-      if (nx < a) { nx = a; P.dir = 1; } else if (nx > b) { nx = b; P.dir = -1; }
-      P.x = nx;
-      if (P.f !== TOPF && !solid(P.f, P.x)) { P.st = "air"; P.vy = 0; P.fell = true; P.jumpF = P.f; }
-      else P.y = floorY(P.f, P.x);
-    } else if (P.st === "hide") {
-      P.duck = true;
-      if (!P.duckHeld && P.duckT <= 0) { P.st = "walk"; P.duck = false; }
-      P.y = floorY(P.f, P.x);
-    } else if (P.st === "air") {
-      P.vy += G * dt; P.y += P.vy * dt;
-      if (!P.fell) P.x += P.dir * WALK * dt;
-      const lo = P.f === TOPF ? PLAT.xl : floors[P.f].xl, hi = P.f === TOPF ? PLAT.xr : floors[P.f].xr;
-      if (P.x < lo + 4) { P.x = lo + 4; P.dir = 1; } else if (P.x > hi - 4) { P.x = hi - 4; P.dir = -1; }
-      const sy = floorY(P.f, P.x);
-      if (P.vy > 0 && P.y >= sy && P.y <= sy + 12 && solid(P.f, P.x)) {
-        P.y = sy; P.vy = 0; P.st = "walk";
-        if (P.fell && P.f < P.jumpF) hurt("Plumps!");
-        P.fell = false;
-      } else if (P.y > sy + 12) { if (P.f > 0) { P.f--; P.fell = true; } else { P.y = sy; P.st = "walk"; } }
-    } else if (P.st === "climb") {
-      const l = P.lad, y0 = floorY(l.f, l.x), y1 = l.f + 1 === TOPF ? PLAT.y : floorY(l.f + 1, l.x), top = l.broken ? y1 + (y0 - y1) * 0.45 : y1;
-      P.y += P.ladDir * CLIMB * dt; P.run += dt;
-      if (P.ladDir < 0 && P.y <= top) {
-        if (l.broken) { P.y = top; P.st = "top"; P.waitT = 0.7; float("Sackgasse!", "#7D6FA8"); }
-        else { P.y = y1; P.f = l.f + 1; P.st = "walk"; P.lad = null; P.dir = P.f === TOPF ? 1 : -dirOf(P.f); if (P.f === TOPF) return roundDone(); }
-      } else if (P.ladDir > 0 && P.y >= y0) { P.y = y0; P.f = l.f; P.st = "walk"; P.lad = null; }
-    } else if (P.st === "top") {
-      P.waitT -= dt; if (P.waitT <= 0) { P.st = "climb"; P.ladDir = 1; }
-    }
-    if (P.inv > 0) P.inv -= dt;
-    // Sachen
-    for (const it of items) updateItem(it, dt);
-    const [bx, by, bw, bh] = playerBox();
-    for (const it of items) {
-      if (it.gone) continue;
-      if (it.k === "cloud") {
-        if (bh && overlap(bx, by, bw, bh, it.x - 14, it.y - 38, 28, 20)) { it.gone = true; burst(it.x, it.y - 28, "#C9C3DE", 10); hurt("Platsch!"); }
-        continue;
+    if (banner) { banner.t -= dt; if (banner.t <= 0) { const b = banner; banner = null; if (b.next) b.next(); } tickFx(dt); inp.uP = inp.dP = false; return; }
+    P.run += dt; if (P.inv > 0) P.inv -= dt; if (P.squash > 0) P.squash -= dt * 3; if (P.drop > 0) P.drop -= dt;
+    const mx = (inp.r ? 1 : 0) - (inp.l ? 1 : 0); if (mx) P.face = mx;
+    if (P.bub) { // in der Seifenblase
+      P.x = P.bub.x; P.y = P.bub.y + 16; P.vx = P.vy = 0;
+      if (inp.uP || mx) { popBubble(P.bub); }
+    } else if (P.climb) {
+      const c = cellC(), vx = c * T + T / 2;
+      P.x += (vx - P.x) * Math.min(1, dt * 14); P.vx = 0;
+      const vy = inp.u ? -CLIMB : inp.d ? CLIMB : 0; P.vy = 0; if (vy) P.run += dt;
+      const ny = P.y + vy * dt;
+      if (vy < 0) {
+        const top = tile(Math.floor((ny - 1) / T), c) !== "|";
+        if (top) { const rT = Math.floor((P.y - 1) / T); P.y = (rT + (tile(rT, c) === "|" ? 0 : 1)) * T; if (tile(Math.floor((P.y - 1) / T), c) !== "|") { P.climb = false; P.ground = true; } else P.y = ny; }
+        else if (!hitSolid(P.x - PW / 2, ny - PH, P.x + PW / 2, ny)) P.y = ny;
+      } else if (vy > 0) {
+        if (isSolid(tile(Math.floor(ny / T), c)) || (tile(Math.floor(ny / T), c) !== "|" && tile(Math.floor((ny - 1) / T), c) !== "|")) { P.y = Math.floor(ny / T) * T; P.climb = false; P.ground = true; }
+        else P.y = ny;
       }
-      const { x, y } = itemPos(it);
-      if (bh && overlap(bx, by, bw, bh, x - R0 + 2, y - R0 + 2, R0 * 2 - 4, R0 * 2 - 4)) {
-        if (it.k === "good") { it.gone = true; coins++; points += it.sub ? 80 : 50; sfx.coin(); burst(x, y, "#FFE08A", 8); float("+" + (it.sub ? 80 : 50), "#D99A1E"); }
-        else if (it.k === "heart") { it.gone = true; sfx.heart(); burst(x, y, "#FF7E9D", 10); if (hearts < 3) { hearts++; float("+1 ♥", "#E5486F"); } else { points += 100; float("+100", "#D99A1E"); } }
-        else if (P.inv <= 0) { it.gone = true; burst(x, y, it.k === "roll" ? "#FFD98A" : "#FFE57A", 10); hurt(it.k === "hop" ? "Quak!" : "Autsch!"); }
-      } else if ((it.k === "roll" || it.k === "hop") && P.st === "air" && !P.fell && it.f === P.jumpF && it.st === "roll" && !it.over && Math.abs(it.x - P.x) < 6 && y > P.y) {
-        it.over = true; points += 30; sfx.over(); float("Drüber! +30", "#5FA98E");
+      if (mx && !inp.u && !inp.d) { P.climb = false; P.vx = mx * WALK * 0.6; }
+      if (inp.uP && mx) { P.climb = false; P.vy = JUMP * 0.8; P.hold = 0.12; }
+    } else {
+      // Wind
+      const wch = tile(Math.floor((P.y - PH / 2) / T), cellC()), wind = wch === ">" ? 1 : wch === "<" ? -1 : 0;
+      const target = mx * WALK + wind * (85 + 35 * Math.sin(runTime * 3));
+      P.vx += (target - P.vx) * Math.min(1, dt * (P.ground ? 14 : 6));
+      // Klettern beginnen
+      if ((inp.u || inp.uP) && vineHere() && !(P.vy < -100 && !inp.uP)) { P.climb = true; P.vx = 0; P.vy = 0; P.ground = false; return afterMove(dt); }
+      if ((inp.d || inp.dP) && P.ground && tile(Math.floor(P.y / T), cellC()) === "|") { P.climb = true; P.y += 3; P.ground = false; return afterMove(dt); }
+      if (inp.dP && P.ground && tile(Math.floor(P.y / T), cellC()) === "=") { P.drop = 0.25; P.ground = false; P.y += 2; }
+      // Springen
+      if (inp.uP && (P.ground || P.coyote > 0)) { P.vy = JUMP; P.hold = 0.2; P.ground = false; P.coyote = 0; sfx.jump(); }
+      let g = G; if (inp.u && P.vy < 0 && P.hold > 0) { g *= 0.45; P.hold -= dt; }
+      P.vy = Math.min(700, P.vy + g * dt);
+      // waagerecht
+      const nx = P.x + P.vx * dt;
+      if (!hitSolid(nx - PW / 2, P.y - PH, nx + PW / 2, P.y - 0.5)) P.x = nx; else P.vx = 0;
+      P.x = Math.max(PW / 2, Math.min(WW - PW / 2, P.x));
+      // senkrecht
+      const py = P.y, ny = P.y + P.vy * dt; let landed = false;
+      if (P.vy > 0) {
+        const r = Math.floor(ny / T);
+        if (Math.floor(py / T) < r || ny % T < 0.01 || py <= r * T) {
+          for (let c = Math.floor((P.x - PW / 2 + 1) / T); c <= Math.floor((P.x + PW / 2 - 1) / T); c++) {
+            const ch = tile(r, c);
+            if (isSolid(ch) || (P.drop <= 0 && !inp.d && oneWay(r, c) && py <= r * T + 0.5) || (P.drop <= 0 && ch === "=" && py <= r * T + 0.5)) { landed = true; }
+          }
+        }
+        if (landed) { P.y = r * T; if (P.vy > 300) burst(P.x, P.y, "#fff", 3); P.vy = 0; P.ground = true; P.coyote = 0.08; }
+        else { P.y = ny; P.ground = false; }
+      } else if (P.vy < 0) {
+        if (hitSolid(P.x - PW / 2 + 1, ny - PH, P.x + PW / 2 - 1, ny - PH + 1)) { P.y = (Math.floor((ny - PH) / T) + 1) * T + PH; P.vy = 0; }
+        else P.y = ny;
+        P.ground = false;
+      } else if (P.ground) { // noch Boden unter den Füßen?
+        let s = false; const r = Math.floor(P.y / T);
+        for (let c = Math.floor((P.x - PW / 2 + 1) / T); c <= Math.floor((P.x + PW / 2 - 1) / T); c++) if (isSolid(tile(r, c)) || oneWay(r, c)) s = true;
+        if (!s) P.ground = false;
+      }
+      if (!P.ground) P.coyote -= dt;
+      // Trampolin
+      if (P.ground && tile(Math.floor(P.y / T), cellC()) === "^") { P.vy = TRAMP; P.ground = false; P.squash = 1; P.hold = 0; sfx.boing(); burst(P.x, P.y, "#FF9EBB", 6); }
+    }
+    afterMove(dt);
+  }
+  function popBubble(b) { b.gone = true; sfx.pop(); burst(b.x, b.y, "#BFE0FF", 8); if (P.bub === b) { P.bub = null; P.vy = 0; } }
+  function afterMove(dt) {
+    const pr = Math.floor((P.y - PH / 2) / T), pc = cellC();
+    // Sachen einsammeln
+    for (const [r, c] of [[pr, pc], [Math.floor((P.y - 4) / T), pc]]) {
+      const ch = tile(r, c), x = c * T + T / 2, y = r * T + T / 2;
+      if (ch === "*" || ch === "k") { grid[r][c] = "."; coins++; points += ch === "k" ? 80 : 50; sfx.coin(); burst(x, y, "#FFE08A", 8); float("+" + (ch === "k" ? 80 : 50), "#D99A1E"); }
+      else if (ch === "v") { grid[r][c] = "."; sfx.heart(); burst(x, y, "#FF7E9D", 10); if (hearts < 3) { hearts++; float("+1 ♥", "#E5486F"); } else { points += 100; float("+100", "#D99A1E"); } }
+      else if (KL.KEY[ch]) { grid[r][c] = "."; P.keys |= KL.KEY[ch]; sfx.key(); burst(x, y, KEYCOL[ch], 14); float("Schlüssel!", KEYCOL[ch]); }
+      else if (ch === "Z") return roundDone();
+    }
+    // Türen gehen auf, wenn man mit Schlüssel davor steht
+    for (const d of [-1, 1]) { const ch = tile(pr, pc + d); if (KL.DOOR[ch] && (P.keys & KL.DOOR[ch]) && !P["o" + ch]) { P["o" + ch] = 1; sfx.door(); float("Tür offen", KEYCOL[ch]); } }
+    // Gegner
+    const m = diffMul;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      e.ph += dt;
+      const sp = (e.k === "s" ? 26 : 50) * m, nx = e.x + e.dir * sp * dt, r = Math.floor((e.y - 1) / T), ca = Math.floor((nx + e.dir * 11) / T);
+      const blocked = isSolid(tile(r, ca)), floor = isSolid(tile(r + 1, ca)) || tile(r + 1, ca) === "=" || (tile(r + 1, ca) === "|" && tile(r, ca) !== "|");
+      if (blocked || !floor) e.dir *= -1; else e.x = nx;
+      if (Math.abs(e.x - P.x) < 19 && P.y > e.y - 18 && P.y - PH < e.y) {
+        if (e.k === "s" && P.vy > 60 && P.y < e.y - 6) { e.alive = false; P.vy = -340; sfx.stomp(); burst(e.x, e.y - 8, "#C9A7E8", 12); points += 50; float("+50", "#7D6FA8"); }
+        else hurt(e.k === "s" ? "Schleimig!" : "Pieks!");
       }
     }
-    items = items.filter((it) => !it.gone);
+    // Wolken und Tropfen
+    for (const cl of clouds) {
+      cl.t -= dt * (0.8 + 0.2 * m);
+      if (cl.t <= 0) { cl.t = 1.6 + Math.random() * 1.1; drops.push({ x: cl.x + (Math.random() - 0.5) * 14, y: cl.y + 8 }); }
+    }
+    for (const d of drops) {
+      d.y += 260 * dt;
+      const r = Math.floor(d.y / T), c = Math.floor(d.x / T), ch = tile(r, c);
+      if (isSolid(ch) || ch === "=" || oneWay(r, c) && d.y % T < 8) { d.gone = true; burst(d.x, r * T, "#BFE0FF", 2); continue; }
+      if (Math.abs(d.x - P.x) < PW / 2 + 2 && d.y > P.y - PH && d.y < P.y + 2) { d.gone = true; hurt("Platsch!"); }
+    }
+    drops = drops.filter((d) => !d.gone);
+    // Seifenblasen
+    for (const em of emitters) {
+      em.t -= dt;
+      if (em.t <= 0 && !bubbles.some((b) => b.em === em && !b.gone)) { em.t = 2.2; bubbles.push({ em, x: em.c * T + T / 2, y: em.r * T + T - 16, life: 3.6, ph: Math.random() * 6 }); }
+    }
+    for (const b of bubbles) {
+      if (b.gone) continue;
+      b.life -= dt; b.ph += dt; b.y -= BUB * dt; b.x = b.em.c * T + T / 2 + Math.sin(b.ph * 2.4) * 3;
+      if (b.life <= 0 || hitSolid(b.x - 4, b.y - 15 - (P.bub === b ? 30 : 0), b.x + 4, b.y - 14 - (P.bub === b ? 30 : 0))) { popBubble(b); continue; }
+      if (!P.bub && !P.climb && Math.abs(b.x - P.x) < 16 && Math.abs(b.y - (P.y - 14)) < 18) { P.bub = b; P.vy = 0; P.ground = false; sfx.pop(); }
+    }
+    bubbles = bubbles.filter((b) => !b.gone);
+    revealAround();
     tickFx(dt);
+    // Kamera
+    const ty = Math.max(0, Math.min(WH - viewH, P.y - viewH * 0.58)), tx = viewW >= WW ? 0 : Math.max(0, Math.min(WW - viewW, P.x - viewW / 2));
+    camY += (ty - camY) * Math.min(1, dt * 6); camX += (tx - camX) * Math.min(1, dt * 6);
+    inp.uP = inp.dP = false;
     hud();
   }
   function tickFx(dt) {
@@ -833,37 +777,38 @@ button { font: inherit; }
     if (shake > 0) shake -= dt;
   }
   function roundDone() {
-    const bonus = 300 * round + Math.max(0, Math.round(90 - roundTime)) * 5;
-    points += bonus; sfx.level();
-    if (!demo) { const bb = readBest(); bb.u = Math.max(bb.u || 1, Math.min(ROUNDS || 99, round + 1)); bb.w = Math.max(bb.w || 0, round); writeBest(bb); } burst(P.x, P.y - 20, "#FF8FAB", 20); burst(P.x, P.y - 20, "#FFE08A", 14);
-    items = []; tele = null; hud();
+    if (banner) return;
+    const bonus = 300 * round + Math.max(0, Math.round(150 - roundTime)) * 4;
+    points += bonus; sfx.level(); burst(P.x, P.y - 20, "#FF8FAB", 20); burst(P.x, P.y - 20, "#FFE08A", 14);
+    if (!demo) { const bb = readBest(); bb.u = Math.max(bb.u || 1, Math.min(ROUNDS || 99, round + 1)); bb.w = Math.max(bb.w || 0, round); writeBest(bb); }
+    hud();
     if (ROUNDS && round >= ROUNDS) { banner = { s: "Ganz oben!", s2: "+" + bonus + " Punkte", t: 1.4, next: () => end(true) }; return; }
     banner = { s: "Ebene " + round + " geschafft!", s2: "+" + bonus + " Punkte · weiter geht's", t: 1.8, next: () => { round++; startRound(); } };
   }
   function startRound() {
-    buildLevel(round);
-    items = []; tele = null; spawnT = 1.4; roundTime = 0;
-    Object.assign(P, { f: 0, x: 34, y: floorY(0, 34), vy: 0, dir: 1, st: "walk", lad: null, duck: false, duckT: 0, duckHeld: false, hold: false, inv: 0, upBuf: 0, fell: false });
-    banner = { s: "Ebene " + round + (ROUNDS ? " von " + ROUNDS : ""), s2: round === 1 ? "Ab nach oben zu " + BOSS + "!" : "Schneller, mehr Röhren", t: 1.3 };
+    buildLevel(round); roundTime = 0;
+    banner = { s: "Ebene " + round + (ROUNDS ? " von " + ROUNDS : ""), s2: round === 1 ? "Ganz nach oben zu " + BOSS + "!" : "Neuer Turm, neue Wege", t: 1.3 };
     lastHud = ""; hud();
   }
-
   const fmt = (sec) => Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
   let lastHud = "";
   function hud() {
-    const s = round + "|" + hearts + "|" + coins + "|" + points + "|" + Math.floor(runTime);
+    const s = round + "|" + hearts + "|" + coins + "|" + points + "|" + P.keys + "|" + Math.floor(runTime);
     if (s === lastHud) return; lastHud = s;
     $("round").textContent = ROUNDS ? round + "/" + ROUNDS : String(round);
     $("hearts").textContent = "♥".repeat(Math.max(0, hearts)) + "♡".repeat(Math.max(0, 3 - hearts));
     $("hearts").setAttribute("aria-label", hearts + " Leben");
     $("coins").textContent = String(coins);
     $("points").textContent = String(points);
+    const hasKeys = grid.some((r) => r.some((c) => KL.DOOR[c]));
+    $("keys").hidden = !hasKeys;
+    $("keys").querySelectorAll("i").forEach((i, n) => i.classList.toggle("on", !!(P.keys & (1 << n))));
     $("time").textContent = fmt(Math.floor(runTime));
   }
-
   function begin(from) {
     window.__microkResult = null;
-    round = Math.max(1, Math.min(ROUNDS || 99, Number(from) || START)); hearts = 3; coins = 0; points = 0; runTime = 0; parts = []; floats = []; shake = 0;
+    round = Math.max(1, Math.min(ROUNDS || 99, Number(from) || START));
+    hearts = 3; coins = 0; points = 0; runTime = 0; parts = []; floats = []; shake = 0;
     startRound();
     $("start").hidden = true; $("win").hidden = true;
     playing = true; over = false; paused = false; last = 0;
@@ -872,12 +817,12 @@ button { font: inherit; }
   function end(won) {
     if (!playing) return;
     playing = false; over = true; banner = null;
-    const secs = Math.floor(runTime), reached = won ? round : round;
-    window.__microkResult = { secs, moves: coins, meters: reached, points, level: reached, won };
+    const secs = Math.floor(runTime);
+    window.__microkResult = { secs, moves: coins, meters: round, points, level: round, won };
     if (demo) return;
     const b = readBest(); let rec = false;
     if (points > (b.p || 0)) { b.p = points; rec = true; }
-    if (reached > (b.r || 0)) b.r = reached;
+    if (round > (b.r || 0)) b.r = round;
     writeBest(b); showBests(); showPicks();
     const showThanks = won || !ROUNDS;
     $("win-img").hidden = !(showThanks && cfg.thanksImage);
@@ -892,52 +837,32 @@ button { font: inherit; }
   }
 
   // ── Steuerung ─────────────────────────────────────────────────
-  let press = null, holdTimer = 0;
-  function pressStart(x, y) {
-    if (!playing) return;
-    if (paused) { paused = false; return; }
-    press = { x, y, t: performance.now(), done: false, down: false };
-    clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => { if (press && !press.done) { press.done = true; press.held = true; P.hold = true; } }, 230);
-  }
-  function pressMove(x, y) {
-    if (!press || press.done) return;
-    const dx = x - press.x, dy = y - press.y;
-    if (dy < -22 && Math.abs(dy) > Math.abs(dx)) { press.done = true; actionUp(); }
-    else if (dy > 22 && Math.abs(dy) > Math.abs(dx)) { press.done = true; press.down = true; actionDown(true); }
-    else if (Math.abs(dx) > 26) { press.done = true; if (P.st === "walk" || P.st === "air") P.dir = dx > 0 ? 1 : -1; }
-  }
-  function pressEnd() {
-    clearTimeout(holdTimer);
-    if (!press) return;
-    if (!press.done) jump();
-    if (press.down) actionDown(false);
-    P.hold = false; press = null;
-  }
-  cv.addEventListener("pointerdown", (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} pressStart(e.clientX, e.clientY); });
-  cv.addEventListener("pointermove", (e) => pressMove(e.clientX, e.clientY));
-  cv.addEventListener("pointerup", pressEnd);
-  cv.addEventListener("pointercancel", pressEnd);
-  cv.addEventListener("contextmenu", (e) => e.preventDefault());
+  const press = (k, on) => {
+    if (on && paused) { paused = false; return; }
+    if (k === "u" && on && !inp.u) inp.uP = true;
+    if (k === "d" && on && !inp.d) inp.dP = true;
+    inp[k] = on;
+  };
+  document.querySelectorAll(".pad button").forEach((b) => {
+    const k = b.dataset.in, ids = new Set();
+    const set = () => { b.classList.toggle("on", ids.size > 0); press(k, ids.size > 0); };
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); ids.add(e.pointerId); try { b.releasePointerCapture(e.pointerId); } catch (x) {} set(); });
+    b.addEventListener("pointerup", (e) => { ids.delete(e.pointerId); set(); });
+    b.addEventListener("pointercancel", (e) => { ids.delete(e.pointerId); set(); });
+    b.addEventListener("pointerleave", (e) => { ids.delete(e.pointerId); set(); });
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+  cv.addEventListener("pointerdown", () => { if (paused) paused = false; });
+  const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowUp: "u", KeyW: "u", Space: "u", ArrowDown: "d", KeyS: "d" };
   addEventListener("keydown", (e) => {
     if (!playing || !$("win").hidden || !$("start").hidden) return;
     if (e.target && /^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName) && e.code === "Space" && e.target !== cv) return;
-    const c = e.code;
-    if (c === "KeyP" || c === "Escape") { paused = !paused; return; }
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight"].includes(c)) e.preventDefault();
-    if (paused) { paused = false; return; }
-    if (e.repeat) return;
-    if (c === "Space") jump();
-    else if (c === "ArrowUp" || c === "KeyW") actionUp();
-    else if (c === "ArrowDown" || c === "KeyS") actionDown(true);
-    else if ((c === "ArrowLeft" || c === "KeyA") && (P.st === "walk" || P.st === "air")) P.dir = -1;
-    else if ((c === "ArrowRight" || c === "KeyD") && (P.st === "walk" || P.st === "air")) P.dir = 1;
-    else if (c === "ShiftLeft" || c === "ShiftRight") P.hold = true;
+    if (e.code === "KeyP" || e.code === "Escape") { paused = !paused; return; }
+    const k = KEYS[e.code]; if (!k) return;
+    e.preventDefault(); if (e.repeat) return; press(k, true);
   });
-  addEventListener("keyup", (e) => {
-    if (e.code === "ArrowDown" || e.code === "KeyS") actionDown(false);
-    if (e.code === "ShiftLeft" || e.code === "ShiftRight") P.hold = false;
-  });
+  addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) press(k, false); });
+  addEventListener("blur", () => { inp.l = inp.r = inp.u = inp.d = false; });
   $("pause").addEventListener("click", () => { if (playing) paused = !paused; $("pause").blur(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && playing && !demo) paused = true; });
   $("start-btn").addEventListener("click", () => { if (!cfg.pick) begin(); });
@@ -948,74 +873,58 @@ button { font: inherit; }
   let last = 0;
   function frame(ts) {
     const dt = last ? Math.min(1 / 30, (ts - last) / 1000) : 0; last = ts;
-    if (playing && !paused) { if (demo || autoOn) autopilot(); update(dt); }
-    else if (!playing) { runTime += dt; }
+    if (playing && !paused) { if (demo || autoOn) autopilot(dt); update(dt); }
+    else if (!playing) runTime += dt;
     draw();
     requestAnimationFrame(frame);
   }
   addEventListener("resize", resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe($("stage"));
-  resize(); buildLevel(1); P.y = floorY(0, P.x); showPicks();
+  resize(); buildLevel(1); camY = WH - viewH; showPicks();
   requestAnimationFrame(frame);
   let framed = true; try { framed = window.self !== window.top; } catch (e) {}
   if (!framed) $("start-btn").focus({ preventScroll: true });
 
-  // ── Demo: Computer klettert selbst (Weg durchs Labyrinth per Breitensuche) ──
-  let demoStart = 0, autoOn = false;
-  function route() { // nächste Leiter auf dem Weg nach oben
-    const key = (f, s) => f * 10 + s, start = key(P.f, Math.max(0, segIdx(P.f, P.x)));
-    const prev = new Map([[start, null]]), q = [start];
-    while (q.length) {
-      const n = q.shift(), f = Math.floor(n / 10), s = n % 10;
-      if (f === TOPF) { let m = n, step = null; while (prev.get(m)) { step = prev.get(m); m = step.from; } return step; }
-      for (const l of ladders) {
-        if (l.broken) continue;
-        if (l.f === f && segIdx(f, l.x) === s) { const t = key(l.f + 1, Math.max(0, segIdx(l.f + 1, l.x))); if (!prev.has(t)) { prev.set(t, { from: n, l, up: true }); q.push(t); } }
-        if (l.f + 1 === f && segIdx(f, l.x) === s) { const t = key(l.f, Math.max(0, segIdx(l.f, l.x))); if (!prev.has(t)) { prev.set(t, { from: n, l, up: false }); q.push(t); } }
-      }
+  // ── Autopilot (Demo): Weg per Breitensuche, dann laufen, springen, klettern ──
+  let demoStart = 0, autoOn = false, plan = null, planT = 0, stuck = 0, lastPos = 0;
+  function autopilot(dt) {
+    const set = (k, on) => { if (on && !inp[k]) { if (k === "u") inp.uP = true; if (k === "d") inp.dP = true; } inp[k] = on; };
+    if (banner || P.bub) { set("l", false); set("r", false); set("u", false); set("d", false); return; }
+    planT -= dt;
+    const r = P.climb ? Math.floor((P.y - 1) / T) : cellR(), c = cellC();
+    if (!plan || planT <= 0 || (plan[0] && plan[0].r === r && plan[0].c === c)) {
+      plan = (P.ground || P.climb) ? KL.path(grid, P.climb ? Math.floor((P.y - 1) / T) : r, c, P.keys) : plan; planT = 0.4;
     }
-    return null;
-  }
-  function autopilot() {
-    P.hold = false;
-    if (banner || P.st !== "walk") { if (P.st === "hide" && !items.some((it) => it.f === P.f && Math.abs(it.x - P.x) < 24)) P.duckHeld = false; return; }
-    const step = route();
-    // Gefahren auf der eigenen Etage
-    for (const it of items) {
-      if (it.f !== P.f || it.st === "fall" || it.st === "lad") continue;
-      const dx = it.x - P.x, toward = dx * floors[it.f].dir <= 0 || Math.sign(dx) === P.dir;
-      const close = Math.abs(dx);
-      if (it.k === "cloud" && close < 34) { P.duckT = 0.25; }
-      if ((it.k === "roll" || it.k === "hop") && toward && close < 70) {
-        const h = holeAt(P.f, P.x);
-        if (h && close < 40) { actionDown(true); return; }
-        if (it.k === "hop") { const t = close / (it.sp + WALK), ph = it.ph + t * 5.5; if (Math.abs(Math.sin(ph)) > 0.75 && close < 40) { P.duckT = 0.3; continue; } }
-        if (close < 26 + (it.sp - 60) * 0.12 && close > 8) { jump(); return; }
-      }
-    }
-    // kleine Lücke vor den Füßen
-    const ahead = P.x + P.dir * 14;
-    if (!solid(P.f, ahead) && P.f !== TOPF) {
-      const [a, b] = segBounds(); if (ahead > a && ahead < b) { jump(); return; }
-    }
-    if (step) {
-      const dx = step.l.x - P.x;
-      if (Math.abs(dx) < 6) { step.up ? actionUp() : actionDown(true); P.duckHeld = false; }
-      else P.dir = Math.sign(dx);
-    }
+    let st = plan && plan[0];
+    if (st && st.r === r && st.c === c) { plan.shift(); st = plan[0]; }
+    if (!st) { set("l", false); set("r", false); return; }
+    const tx = st.c * T + T / 2, dx = tx - P.x;
+    let L = false, Rr = false, U = false, D = false;
+    if (st.t === "up" || st.t === "down" || st.t === "drop" || st.t === "bubble" || st.t === "tramp") {
+      if (Math.abs(dx) > 4 && !P.climb) { L = dx < 0; Rr = dx > 0; }
+      else if (st.t === "up") U = true; else if (st.t === "down" || st.t === "drop") D = true;
+    } else if (st.t === "jump") {
+      if (st.c === c && st.r < r) { U = P.ground || P.vy < 0; }
+      else { L = dx < -3; Rr = dx > 3; if (P.ground && Math.abs(dx) < T * 1.2 + 4) U = true; if (P.vy < 0) U = true; }
+    } else { L = dx < -3; Rr = dx > 3; }
+    // Gefahren: Gegner vor der Nase → drüber
+    for (const e of enemies) if (e.alive && Math.abs(e.y - P.y) < 8 && Math.abs(e.x - P.x) < 50 && Math.sign(e.x - P.x) === (Rr ? 1 : L ? -1 : Math.sign(e.x - P.x)) && P.ground) U = true;
+    if (Math.abs(P.x - lastPos) < 0.5 && P.ground && !U && !D) { stuck += dt; if (stuck > 1.2) { U = true; stuck = 0; plan = null; } } else stuck = 0;
+    lastPos = P.x;
+    if (U && !inp.u && P.ground && !vineHere()) inp.uP = true;
+    set("l", L); set("r", Rr); inp.u = U; if (U && !P.ground && P.climb === false && vineHere()) inp.uP = true; set("d", D);
   }
   const demoApi = {
     begin() { demo = true; begin(1); demoStart = performance.now(); },
     done() { return !playing || performance.now() - demoStart > 60000; },
     step() { return 200; },
-    stop() { demo = false; playing = false; over = false; banner = null; items = []; P.hold = false; $("win").hidden = true; $("start").hidden = false; },
+    stop() { demo = false; playing = false; over = false; banner = null; inp.l = inp.r = inp.u = inp.d = false; $("win").hidden = true; $("start").hidden = false; },
   };
   window.__microk = {
     type: "klettok", config: cfg, demo: demoApi,
-    _state: () => ({ round, hearts, coins, points, playing, over, f: P.f, x: Math.round(P.x), y: Math.round(P.y), st: P.st, items: items.length, ladders: ladders.map((l) => [l.f, l.x, l.broken]), segs: floors.map((f) => segsOf(f.k).length), banner: !!banner }),
-    _route: () => { const r = route(); return r && { x: r.l.x, f: r.l.f, up: r.up }; },
+    _state: () => ({ round, hearts, coins, points, playing, over, r: cellR(), c: cellC(), x: Math.round(P.x), y: Math.round(P.y), climb: P.climb, ground: P.ground, bub: !!P.bub, keys: P.keys, banner: !!banner, plan: plan && plan[0] }),
     _auto: (on) => { autoOn = !!on; }, _log: () => hurtLog.slice(), _god: (on) => { P.inv = on ? 1e9 : 0; },
-    _up: actionUp, _down: actionDown, _jump: jump,
+    _grid: () => grid.map((r) => r.join("")).join("\n"),
   };
 })();
 </script>
